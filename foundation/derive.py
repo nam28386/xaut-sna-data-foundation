@@ -1,10 +1,16 @@
 """Normalize public Derive v3 XAUT option metadata and ticker snapshots."""
 
 from datetime import datetime, timezone
+import json
 import re
+from time import time_ns
+from uuid import uuid4
 
+import httpx
+
+from .archive import SourceError
 from .derivatives import OPTION_VALUES, common, number, quote_quality, timestamp
-from .raw import canonical_json, digest
+from .raw import Record, canonical_json, digest
 
 
 def option_instrument(native, raw_ref, envelope):
@@ -60,3 +66,53 @@ def option_ticker(native, raw_ref, envelope, metadata):
         "greeks_model": None, "strike": metadata["strike"],
         "expiry_ts_ns": metadata["expiry_ts_ns"], "option_type": metadata["option_type"],
     }
+
+
+def sample_option(client, store, *, symbol, code_revision):
+    """Acquire one identified public option and write instrument and ticker Parquet."""
+    from .derivatives import SCHEMAS
+    from .replay import write_partitions
+
+    if not re.fullmatch(r"XAUT-[0-9]{8}-[0-9]+(?:\.[0-9]+)?-[CP]", symbol):
+        raise ValueError("An exact Derive XAUT option symbol is required")
+    run_id = uuid4().hex
+    results = {}
+    metadata = None
+    for method in ("get_instrument", "get_ticker"):
+        url = f"https://api.derive.xyz/v3/public/{method}"
+        params = {"instrument_name": symbol}
+        try:
+            with client.stream("POST", url, json=params, follow_redirects=False, timeout=10) as response:
+                if response.status_code != 200:
+                    raise SourceError("HTTP_ERROR", response.status_code)
+                body = bytearray()
+                for chunk in response.iter_bytes():
+                    if len(body) + len(chunk) > min(1_000_000, store.chunk_bytes // 2):
+                        raise SourceError("RESPONSE_LIMIT")
+                    body.extend(chunk)
+        except httpx.ProxyError:
+            raise SourceError("NETWORK_POLICY_OR_PROXY_FAILURE") from None
+        except httpx.TransportError:
+            raise SourceError("TRANSPORT_FAILURE") from None
+        record = Record(run_id, f"derive_{method}", "https", "rest_json",
+                        None if metadata is None else metadata["instrument_key"], 0, time_ns(),
+                        bytes(body), {}, {"endpoint": url, "params": params})
+        ref = store.append([record], code_revision=code_revision) + ":0"
+        payload = json.loads(body)
+        if payload.get("error") or not isinstance(payload.get("result"), dict):
+            raise SourceError("DERIVE_API_ERROR")
+        native = payload["result"]
+        if metadata is None:
+            metadata = option_instrument(native, ref, record.as_envelope())
+            if metadata is None or metadata["symbol"] != symbol:
+                raise SourceError("INSTRUMENT_IDENTITY_MISMATCH")
+            table, row = "instruments", metadata
+        else:
+            table, row = "option_chain", option_ticker(native, ref, record.as_envelope(), metadata)
+        results[table] = {
+            "raw_ref": ref,
+            "partitions": write_partitions([row], SCHEMAS[table], store.root.parent / "normalized" / table,
+                                           venue="derive", market_type="option", max_rows=1,
+                                           max_bytes=store.quota_bytes, store=store),
+        }
+    return {"run_id": run_id, "instrument_key": metadata["instrument_key"], "tables": results}

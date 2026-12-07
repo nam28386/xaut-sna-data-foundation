@@ -24,6 +24,7 @@ from foundation.discovery import discover, option_topics
 from foundation.historical import normalize_daily, reconcile_bars
 from foundation.raw import RawStore, Record
 from foundation.replay import write_partitions
+from scripts.report_coverage import is_accepted, overlap_windows
 
 
 NOW = 1_767_225_600_000_000_000
@@ -49,6 +50,21 @@ def input_stream(store):
 
 
 class PublicSchemaRegression(unittest.TestCase):
+    def test_coverage_requires_same_clock_scope_and_real_lineage(self):
+        coverage = {
+            ("binance:spot:XAUTUSDT", "event_utc"): {"bars": [(10, 20)], "trades": [(20, 30)]},
+            ("bybit:spot:XAUTUSDT", "receive_utc"): {"trades": [(12, 18)]},
+        }
+        self.assertEqual(overlap_windows(["bars", "trades"], coverage), [])
+        coverage["binance:spot:XAUTUSDT", "event_utc"]["trades"].append((17, 25))
+        self.assertEqual([(w["start_ns"], w["end_ns"]) for w in overlap_windows(["bars", "trades"], coverage)],
+                         [(17, 20)])
+        observation = {"capability": "l2_delta", "real_sample_observed": True, "record_count": 2,
+                       "raw_persisted": True, "schema_normalized": True, "integrity_verified": True,
+                       "artifact_refs": ["book"]}
+        self.assertFalse(is_accepted(observation, {"book": {}}))
+        self.assertFalse(is_accepted({**observation, "replay_verified": True}, {}))
+
     def test_bybit_option_ws_quote_names_preserve_native_values(self):
         key = f"bybit:option:{OPTION}:fixture"
         message = {"topic": f"tickers.{OPTION}", "type": "snapshot", "ts": NOW // 1_000_000,

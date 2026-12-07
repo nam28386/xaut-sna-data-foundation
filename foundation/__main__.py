@@ -14,6 +14,7 @@ import httpx
 from .archive import SourceError, fetch_daily, get_public
 from .capture import collect, collect_sources
 from .depth import write_depth
+from .derive import sample_option
 from .derivatives import SCHEMAS, rows as derivative_rows
 from .discovery import discover, discover_binance, instrument_rows, option_topics
 from .historical import normalize_daily, reconcile_bars
@@ -42,6 +43,8 @@ def parser_for_foundation():
     discovery.add_argument("--category", choices=("spot", "perpetual", "linear", "inverse", "option"), required=True)
     sample = commands.add_parser("sample-rest", help="Lưu phản hồi thô cho một endpoint đã cấu hình.")
     sample.add_argument("--rest-id", required=True)
+    derive = commands.add_parser("sample-derive-option", help="Lưu metadata và ticker Derive của một mã XAUT.")
+    derive.add_argument("--symbol", required=True)
     multi = commands.add_parser("collect-streams", help="Thu song song các topic đã cấu hình.")
     multi.add_argument("--streams", type=Path, required=True)
     multi.add_argument("--seconds", type=int, default=60)
@@ -76,9 +79,9 @@ def parser_for_foundation():
     compare.add_argument("--bars", type=Path, required=True)
     compare.add_argument("--trades", type=Path, required=True)
     compare.add_argument("--aggregation", choices=("individual", "aggregate"), required=True)
-    for command in (archive, historical, discovery, sample, capture, multi, replay, trades, state):
+    for command in (archive, historical, discovery, sample, derive, capture, multi, replay, trades, state):
         command.add_argument("--root", type=Path, required=True)
-        if command not in (discovery, multi):
+        if command not in (discovery, derive, multi):
             command.add_argument("--instrument-key", required=True)
         command.add_argument("--storage-authorized", action="store_true", required=True)
         command.add_argument("--quota-mib", type=int, required=True)
@@ -116,6 +119,12 @@ def run(args):
     store = RawStore(args.root, namespace="real", quota_bytes=quota, chunk_bytes=min(quota, 16 * 1024 * 1024),
                      permission_status="authorized", retention_policy=args.retention_policy)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if args.command == "sample-derive-option":
+        with httpx.Client(follow_redirects=False) as client:
+            result = sample_option(client, store, symbol=args.symbol, code_revision=revision)
+        for table in result["tables"].values():
+            table["partitions"] = partition_paths(table["partitions"])
+        return result
     if args.command == "discover":
         with httpx.Client(follow_redirects=False) as client:
             if args.venue == "binance":

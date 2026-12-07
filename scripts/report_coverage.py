@@ -1,67 +1,119 @@
-"""Generate the machine-readable coverage snapshot without promoting fixtures to live data."""
+"""Compute capability and family coverage from a bounded real-data acceptance manifest."""
 
+import argparse
+from collections import defaultdict
 import json
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-# These are tested offline fields, not statements of real provider availability.
-NORMALIZED_WITH_FIXTURE = {
-    "instrument_meta", "bars", "trades", "signed_trades", "bbo", "l2_snapshot", "l2_delta",
-    "mark_index", "funding", "liquidations", "option_meta", "option_chain", "option_quotes",
-    "option_iv_greeks", "historical_bars", "historical_trades",
-}
-REPLAY_WITH_FIXTURE = {"bbo", "l2_snapshot", "l2_delta"}
+REPLAY_REQUIRED = {"bbo", "l2_snapshot", "l2_delta", "cross_venue_quotes", "option_l2", "historical_l2"}
 
 
-def snapshot(sources, families, probe):
-    attempts = probe["rest"] + probe["websocket"]
-    if any(entry["outcome"] not in {"PROXY_BLOCKED", "PROXY_REJECTED", "SKIPPED_HOST_BLOCKED"}
-           for entry in attempts):
-        raise ValueError("Cập nhật đánh giá thực trước khi tái tạo ảnh chụp độ phủ.")
-    configured = {
-        capability for entry in sources["rest_probes"] for capability in [entry["capability"]]
-    } | {
-        capability for entry in sources["stream_plans"] + sources["archive_plans"]
-        for capability in entry["capabilities"]
+def is_accepted(observation, artifacts):
+    refs = observation.get("artifact_refs", [])
+    return (
+        observation.get("real_sample_observed") is True
+        and observation.get("record_count", 0) > 0
+        and observation.get("raw_persisted") is True
+        and observation.get("schema_normalized") is True
+        and observation.get("integrity_verified") is True
+        and bool(refs)
+        and all(ref in artifacts for ref in refs)
+        and (observation["capability"] not in REPLAY_REQUIRED or observation.get("replay_verified") is True)
+    )
+
+
+def overlap_windows(required, coverage_by_scope):
+    """Intersect half-open intervals only within a declared instrument scope and clock."""
+    result = []
+    for (scope, clock), group in sorted(coverage_by_scope.items()):
+        if not set(required) <= group.keys():
+            continue
+        shared = group[required[0]]
+        for capability in required[1:]:
+            shared = [(max(a, c), min(b, d)) for a, b in shared for c, d in group[capability]
+                      if max(a, c) < min(b, d)]
+            if not shared:
+                break
+        for first, last in sorted(set(shared)):
+            result.append({"scope": scope, "clock": clock, "start_ns": first, "end_ns": last})
+    return result
+
+
+def snapshot(sources, families, evidence):
+    observations = defaultdict(list)
+    windows = defaultdict(lambda: defaultdict(list))
+    artifacts = {record["id"]: record for record in evidence["artifacts"]}
+    capabilities = sources["capabilities"]
+    configured = {entry["capability"] for entry in sources["rest_probes"]} | {
+        key for entry in sources["stream_plans"] + sources["archive_plans"] for key in entry["capabilities"]
     } | {"cross_venue_quotes"}
-    capabilities = []
-    for capability in sources["capabilities"]:
-        external = capability == "external_event_reference"
-        normalized = capability in NORMALIZED_WITH_FIXTURE
-        replay = capability in REPLAY_WITH_FIXTURE
-        capabilities.append({
+    for row in evidence["coverage_observations"]:
+        capability = row["capability"]
+        if capability not in capabilities:
+            raise ValueError(f"Unknown capability: {capability}")
+        accepted = is_accepted(row, artifacts)
+        observations[capability].append({**row, "pipeline_accepted": accepted})
+        if not accepted:
+            continue
+        for window in row.get("windows", []):
+            first, last = window["start_ns"], window["end_ns"]
+            if type(first) is not int or type(last) is not int or first >= last:
+                raise ValueError(f"Invalid observation window for {capability}")
+            windows[window["scope"], window["clock"]][capability].append((first, last))
+
+    reports = []
+    accepted_ids = set()
+    for capability in capabilities:
+        observed = observations[capability]
+        accepted = any(row["pipeline_accepted"] for row in observed)
+        sampled = any(row.get("real_sample_observed") is True for row in observed)
+        if accepted:
+            accepted_ids.add(capability)
+        reachable = [row["source_reachable"] for row in observed if row.get("source_reachable") is not None]
+        reports.append({
             "capability": capability, "configured": capability in configured,
-            "source_reachable": None if external else False,
-            "valid_instrument_discovered": False, "real_payload_observed": False,
-            "schema_normalized": normalized, "schema_evidence": "synthetic_fixture" if normalized else None,
-            "replay_integrity_verified": replay, "replay_evidence": "synthetic_fixture" if replay else None,
-            "historical_coverage": [], "operational_coverage": [], "verified_market_data": False,
-            "status": "NOT_RUN" if external else "BLOCKED",
-            "evidence_refs": [] if external else ["E003–E006", "E012"],
+            "source_reachable": any(reachable) if reachable else None,
+            "real_sample_observed": sampled, "pipeline_accepted": accepted,
+            **{flag: any(row.get(flag) is True for row in observed) for flag in
+               ("raw_persisted", "schema_normalized", "integrity_verified", "replay_verified")},
+            "status": "ACCEPTED_SAMPLE" if accepted else "VERIFIED_SOURCE_SAMPLE" if sampled
+                      else observed[-1].get("status", "PARTIAL") if observed else "NOT_RUN",
+            "historical_coverage": [entry for row in observed for entry in row.get("historical_coverage", [])],
+            "operational_coverage": [entry for row in observed for entry in row.get("operational_coverage", [])],
+            "observations": observed,
         })
-    report = []
+
+    family_reports = []
     for family in families["families"]:
         required = family["required_capabilities"]
-        report.append({
-            "id": family["id"], "required_capabilities": required, "optional_capabilities": family["optional_capabilities"],
-            "verified_market_data_capabilities": [], "missing_capabilities": required,
-            "observation_windows": [], "data_quality": "UNOBSERVED", "status": "BLOCKED",
+        valid = overlap_windows(required, windows)
+        family_reports.append({
+            "id": family["id"], "required_capabilities": required,
+            "optional_capabilities": family["optional_capabilities"],
+            "missing_accepted_capabilities": [capability for capability in required if capability not in accepted_ids],
+            "observation_windows": valid,
+            "status": "OVERLAPPING_ACCEPTED_INPUTS" if valid else "PARTIAL",
             "interpretation_limit": family["interpretation_limit"], "frozen_caveat": family["caveat"],
         })
     return {
-        "schema_version": 1, "time_basis": "UTC", "observed_at": probe["finished_utc"],
-        "real_data_capabilities_verified": 0, "families_with_overlapping_real_inputs": 0,
-        "capabilities": capabilities, "families": report,
+        "schema_version": 2, "time_basis": "UTC", "run_id": evidence["run_id"],
+        "observed_at": evidence["finished_utc"],
+        "sample_verified_capabilities": sum(row["real_sample_observed"] for row in reports),
+        "pipeline_accepted_capabilities": len(accepted_ids),
+        "families_with_overlapping_accepted_inputs": sum(bool(row["observation_windows"]) for row in family_reports),
+        "capabilities": reports, "families": family_reports,
     }
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=ROOT / "evidence" / "real-data-acceptance-2026-12-07.json")
+    args = parser.parse_args()
     sources = json.loads((ROOT / "configs/sources.json").read_text())
     families = json.loads((ROOT / "configs/families.json").read_text())
-    probe = json.loads((ROOT / "evidence/real-integration-connectivity.json").read_text())
-    report = snapshot(sources, families, probe)
+    report = snapshot(sources, families, json.loads(args.manifest.read_text()))
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
