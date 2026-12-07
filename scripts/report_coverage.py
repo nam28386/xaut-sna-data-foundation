@@ -48,12 +48,16 @@ def overlap_windows(required, coverage_by_scope):
     for (scope, clock), group in sorted(coverage_by_scope.items()):
         if not set(required) <= group.keys():
             continue
-        shared = group[required[0]]
-        for capability in required[1:]:
-            shared = [(max(a, c), min(b, d)) for a, b in shared for c, d in group[capability]
-                      if max(a, c) < min(b, d)]
-            if not shared:
-                break
+        if all(last == first + 1 for capability in required for first, last in group[capability]):
+            points = set.intersection(*({first for first, _ in group[capability]} for capability in required))
+            shared = [(point, point + 1) for point in points]
+        else:
+            shared = group[required[0]]
+            for capability in required[1:]:
+                shared = [(max(a, c), min(b, d)) for a, b in shared for c, d in group[capability]
+                          if max(a, c) < min(b, d)]
+                if not shared:
+                    break
         for first, last in sorted(set(shared)):
             result.append({"scope": scope, "clock": clock, "start_ns": first, "end_ns": last})
     return result
@@ -89,6 +93,13 @@ def snapshot(sources, families, evidence):
                         or window["clock"] != scope["clock"] or window.get("quality_verified") is not True
                         or not instruments or not instruments <= set(scope["instrument_keys"])):
                     raise ValueError(f"Window does not meet declared clock, instrument or quality scope: {capability}")
+                if scope["mode"] == "sampled_anchor":
+                    anchors = scope["anchor_timestamps_ns"]
+                    if not anchors or any(type(point) is not int for point in anchors) or anchors != sorted(set(anchors)):
+                        raise ValueError("Invalid ordered sample anchors")
+                    series = windows[window["scope"], window["clock"]][capability]
+                    series.extend((point, point + 1) for point in anchors if first <= point < last)
+                    continue
             windows[window["scope"], window["clock"]][capability].append((first, last))
 
     reports = []
@@ -122,7 +133,9 @@ def snapshot(sources, families, evidence):
             "optional_capabilities": family["optional_capabilities"],
             "missing_accepted_capabilities": [capability for capability in required if capability not in accepted_ids],
             "observation_windows": valid,
-            **({"scope_quality": {scope: scope_registry[scope] for scope in {w["scope"] for w in valid}},
+            **({"scope_quality": {scope: {key: value for key, value in scope_registry[scope].items()
+                                          if key != "anchor_timestamps_ns"}
+                                  for scope in sorted({w["scope"] for w in valid})},
                 "point_in_time_anchors": sum(w["end_ns"] - w["start_ns"] == 1
                                              for w in valid if scope_registry[w["scope"]]["mode"] == "sampled_anchor")}
                if scope_registry is not None else {}),
