@@ -19,7 +19,7 @@ REQUIRED={"README.md","AGENTS.md","GOAL.md","uv.lock","observatory/static/app.js
           "setup.sh","start.sh","setup.ps1","start.ps1","configs/observatory-profile.example.json",
           "tests/test_release_candidate.py","docs/INSTALLATION.md","docs/DATA_BOOTSTRAP.md","docs/TROUBLESHOOTING.md",
           "docs/OPERATIONS.md","docs/RELEASE_CHECKLIST.md","prompts/INDEPENDENT_RELEASE_REVIEW.md",
-          ".github/workflows/offline.yml"}
+          ".github/ci-templates/offline.yml"}
 
 
 def main():
