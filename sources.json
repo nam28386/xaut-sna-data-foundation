@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "status": "UNVERIFIED",
+  "capabilities": [
+    "instrument_meta",
+    "bars",
+    "trades",
+    "signed_trades",
+    "bbo",
+    "l2_snapshot",
+    "l2_delta",
+    "mark_index",
+    "oi",
+    "funding",
+    "liquidations",
+    "cross_venue_quotes",
+    "option_meta",
+    "option_chain",
+    "option_quotes",
+    "option_iv_greeks",
+    "option_oi",
+    "option_trades",
+    "option_l2",
+    "dated_futures_discovery",
+    "historical_bars",
+    "historical_trades",
+    "historical_l2",
+    "external_event_reference"
+  ],
+  "probe_policy": {
+    "max_requests": 14,
+    "timeout_s": 10,
+    "max_response_bytes": 8000000,
+    "min_interval_s": 1,
+    "redirects": false,
+    "retry_policy_blocks": false
+  },
+  "rest_probes": [
+    {
+      "id": "binance_spot_meta",
+      "url": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=XAUTUSDT",
+      "kind": "binance_symbols",
+      "capability": "instrument_meta",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "binance_spot_depth",
+      "url": "https://data-api.binance.vision/api/v3/depth?symbol=XAUTUSDT&limit=50",
+      "kind": "binance_book",
+      "capability": "l2_snapshot",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "binance_spot_bars",
+      "url": "https://data-api.binance.vision/api/v3/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+      "kind": "array",
+      "capability": "bars"
+    },
+    {
+      "id": "binance_perp_meta",
+      "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+      "kind": "binance_symbols",
+      "capability": "instrument_meta",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "binance_perp_depth",
+      "url": "https://fapi.binance.com/fapi/v1/depth?symbol=XAUTUSDT&limit=50",
+      "kind": "binance_book",
+      "capability": "l2_snapshot"
+    },
+    {
+      "id": "binance_perp_bars",
+      "url": "https://fapi.binance.com/fapi/v1/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+      "kind": "array",
+      "capability": "bars"
+    },
+    {
+      "id": "binance_perp_oi",
+      "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=XAUTUSDT",
+      "kind": "binance_oi",
+      "capability": "oi",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "binance_perp_mark",
+      "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XAUTUSDT",
+      "kind": "binance_mark",
+      "capability": "mark_index",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "bybit_spot_meta",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=XAUTUSDT",
+      "kind": "bybit_list",
+      "capability": "instrument_meta",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "bybit_linear_meta",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=linear&baseCoin=XAUT",
+      "kind": "bybit_list",
+      "capability": "dated_futures_discovery",
+      "base_coin": "XAUT"
+    },
+    {
+      "id": "bybit_linear_depth",
+      "url": "https://api.bybit.com/v5/market/orderbook?category=linear&symbol=XAUTUSDT&limit=50",
+      "kind": "bybit_book",
+      "capability": "l2_snapshot",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "bybit_linear_ticker",
+      "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=XAUTUSDT",
+      "kind": "bybit_list",
+      "capability": "mark_index",
+      "symbol": "XAUTUSDT"
+    },
+    {
+      "id": "bybit_option_meta",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=option&baseCoin=XAUT",
+      "kind": "bybit_list",
+      "capability": "option_meta",
+      "symbol_prefix": "XAUT-"
+    },
+    {
+      "id": "bybit_option_chain",
+      "url": "https://api.bybit.com/v5/market/tickers?category=option&baseCoin=XAUT",
+      "kind": "bybit_list",
+      "capability": "option_chain",
+      "symbol_prefix": "XAUT-"
+    }
+  ],
+  "stream_plans": [
+    {
+      "id": "binance_spot",
+      "url": "wss://data-stream.binance.vision/stream?streams=xautusdt@trade/xautusdt@depth@100ms/xautusdt@bookTicker",
+      "capabilities": [
+        "trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "binance_perp_public",
+      "url": "wss://fstream.binance.com/public/ws/xautusdt@depth@100ms",
+      "topics": [
+        "xautusdt@depth@100ms",
+        "xautusdt@bookTicker"
+      ],
+      "capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "status": "VERIFY_ROUTING"
+    },
+    {
+      "id": "binance_perp_market",
+      "url": "wss://fstream.binance.com/market/stream?streams=xautusdt@aggTrade/xautusdt@markPrice@1s/xautusdt@forceOrder",
+      "capabilities": [
+        "trades",
+        "signed_trades",
+        "mark_index",
+        "funding",
+        "liquidations"
+      ],
+      "status": "VERIFY_ROUTING"
+    },
+    {
+      "id": "bybit_spot",
+      "url": "wss://stream.bybit.com/v5/public/spot",
+      "topics": [
+        "orderbook.50.XAUTUSDT",
+        "publicTrade.XAUTUSDT",
+        "tickers.XAUTUSDT"
+      ],
+      "capabilities": [
+        "trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "bybit_linear",
+      "url": "wss://stream.bybit.com/v5/public/linear",
+      "topics": [
+        "orderbook.50.XAUTUSDT",
+        "publicTrade.XAUTUSDT",
+        "tickers.XAUTUSDT",
+        "allLiquidation.XAUTUSDT"
+      ],
+      "capabilities": [
+        "trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta",
+        "oi",
+        "funding",
+        "mark_index",
+        "liquidations"
+      ],
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "bybit_options",
+      "url": "wss://stream.bybit.com/v5/public/option",
+      "topics": [
+        "publicTrade.XAUT",
+        "tickers.<DISCOVERED_OPTION_SYMBOL>",
+        "orderbook.25.<DISCOVERED_OPTION_SYMBOL>"
+      ],
+      "capabilities": [
+        "option_trades",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_l2"
+      ],
+      "status": "VERIFY_TOPIC_AND_SYMBOL"
+    },
+    {
+      "id": "derive_mainnet",
+      "sdk": "derive-py",
+      "capabilities": [
+        "option_meta",
+        "option_chain",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "option_l2",
+        "dated_futures_discovery"
+      ],
+      "status": "DISCOVERY_REQUIRED",
+      "note": "Use official public methods only; verify actual supported capabilities; never treat testnet as mainnet."
+    }
+  ],
+  "archive_plans": [
+    {
+      "id": "binance_daily",
+      "url": "https://data.binance.vision/data/{spot_or_futures_um}/daily/{kind}/XAUTUSDT/",
+      "capabilities": [
+        "historical_bars",
+        "historical_trades"
+      ],
+      "status": "CHECK_FILE_AND_CHECKSUM"
+    },
+    {
+      "id": "bybit_archive",
+      "url": "https://public.bybit.com/",
+      "capabilities": [
+        "historical_bars",
+        "historical_trades",
+        "historical_l2"
+      ],
+      "status": "DISCOVERY_REQUIRED"
+    },
+    {
+      "id": "tardis_metadata",
+      "url": "https://api.tardis.dev/v1/exchanges",
+      "capabilities": [
+        "historical_l2",
+        "historical_trades"
+      ],
+      "status": "VERIFY_FREE_SAMPLE_COVERAGE"
+    }
+  ]
+}

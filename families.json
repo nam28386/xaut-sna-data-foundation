@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "scope": "Input coverage only; not detectors or empirical accuracy",
+  "families": [
+    {
+      "id": "F01",
+      "name": "Information repricing",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo",
+        "cross_venue_quotes"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "caveat": "Repricing vs local liquidity shock; causal catalyst requires external timestamped evidence.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F02",
+      "name": "Liquidity vacuum / recovery",
+      "required_capabilities": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "Depth withdrawal/recovery not individual cancels.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F03",
+      "name": "Persistent execution",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "Persistence not parent order identity.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F04",
+      "name": "Absorption / exhaustion",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "High aggression/low impact/refill vs seller pause; hidden liquidity unknown.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F05",
+      "name": "Threshold / acceleration",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "liquidations"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Breach and expansion, not proof of stops.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F06",
+      "name": "Price acceptance / rejection",
+      "required_capabilities": [
+        "bars",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Reference and time beyond level.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F07",
+      "name": "Inventory rotation",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "oi"
+      ],
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "caveat": "Two-sided rotation proxy, private inventory unknown.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F08",
+      "name": "Hedge-feedback amplification",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "option_l2",
+        "mark_index",
+        "l2_delta"
+      ],
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "caveat": "No signed dealer positions or causal hedging identification.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F09",
+      "name": "Hedge-feedback damping",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "option_l2"
+      ],
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "caveat": "Do not infer net gamma from OI.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F10",
+      "name": "Flow exhaustion / reversal",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "oi",
+        "liquidations"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "Execution pause vs absorption vs opposing flow.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F11",
+      "name": "Delayed cross-market transmission",
+      "required_capabilities": [
+        "cross_venue_quotes",
+        "bbo",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "caveat": "Synchronized spot/perp is local proxy; external lead-lag causal attribution unresolved.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F12",
+      "name": "Re-initiation / competing scales",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Causal multi-scale context, no future swing confirmation.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F13",
+      "name": "Compression & release",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "signed_trades"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Direction not determined by compression.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F14",
+      "name": "Pullback anatomy",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "bbo",
+        "l2_delta"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Compare parent/child paths with prior information only.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F15",
+      "name": "Reversal topology",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Reclaim and retest, no hindsight pivots.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F16",
+      "name": "Auction transition",
+      "required_capabilities": [
+        "trades",
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "Volume-at-price and migration, no private auction participant data.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F17",
+      "name": "Hierarchy conflict",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "signed_trades",
+        "cross_venue_quotes"
+      ],
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "caveat": "Closed M1/M5/M15/H1; same feed not independent evidence.",
+      "status": "NOT_TESTED"
+    },
+    {
+      "id": "F18",
+      "name": "Wave maturity",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "interpretation_limit": "PROXY",
+      "caveat": "Marginal progress and efficiency; maturity not known final peak.",
+      "status": "NOT_TESTED"
+    }
+  ]
+}
