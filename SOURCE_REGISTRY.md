@@ -37,3 +37,10 @@ E012 đã thử lại đúng sáu hostname REST/WS chính trong hợp đồng. B
 | Tardis | Catalog có XAUTUSDT. Endpoint mẫu L2 ngày 2026-12-01 UTC trả redirect HTTPS đến `s3.us-east-1.wasabisys.com`. | `BLOCKED_PENDING_HOST_APPROVAL`. Chỉ lưu hostname, giao thức và kết quả kiểm đường dẫn; người vận hành giữ nguyên chính sách. |
 
 [Bằng chứng và giới hạn](EVIDENCE.md) · [Manifest có đường dẫn, checksum và nguồn](evidence/real-data-acceptance-2026-12-07.json)
+
+## Xác minh ngữ nghĩa trong ứng viên cuối
+
+- Binance USD-M phân biệt archive aggregate và execution. Khóa first/last trade ID nối constituent thật. Phạm vi M1 dùng timestamp execution UTC. Phép đối chiếu giữ nguyên clock và lượng gốc của aggregate. [Binance Public Data](https://github.com/binance/binance-public-data#futures) · [Binance aggregate trades](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List)
+- Bybit L50/L25 giữ snapshot và delta theo đúng topic. Timestamp publication và matching-engine book không đồng nghĩa với thời gian thay đổi riêng của giá bid/ask trong ticker. [Bybit orderbook](https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook) · [Bybit ticker](https://bybit-exchange.github.io/docs/v5/websocket/public/ticker)
+- Binance và Bybit perpetual được ghép theo cùng underlying XAUT, mã XAUTUSDT, sản phẩm perpetual và quote/settle USDT. Phép ghép dùng clock nhận và chặn quote quá 500 ms. Không cộng lượng giữa hai sàn hoặc suy ra độ trễ truyền dẫn từ phép ghép này.
+- Derive giữ mẫu độc lập với đơn vị và currency của Derive. Không ghép tape quyền chọn với Bybit như cùng hợp đồng.

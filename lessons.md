@@ -22,3 +22,8 @@
 - Giữ chênh lệch volume ở phút native. Hai chênh lệch bằng nhau và ngược dấu ở hai phút liền kề chỉ mô tả hình thái sai khác.
 - Chỉ ghép thời gian của dữ liệu qua các cửa sổ có cùng cơ sở đồng hồ và phạm vi instrument đã xác minh. Dùng as-of theo đồng hồ nhận cho BBO hai sàn và giữ giới hạn của phép ghép.
 - Bybit Option dùng trường giá/lượng/IV khác nhau giữa ticker WebSocket và REST. Giữ tuổi riêng của quote là null nếu chỉ có thời gian xuất bản.
+
+- Đối chiếu aggTrade và execution theo ID gốc trước khi kết luận mất volume. Nhóm gộp băng qua biên M1 có thể tạo hai sai khác trái dấu đúng bằng lượng execution ở phút kế tiếp.
+- Thứ tự dựng lại theo update ID có thể khác thứ tự nhận các nguồn đầu vào. Giữ timestamp nhận gốc và dùng mốc đủ đầu vào riêng khi kiểm causal/as-of.
+- Quote ticker, timestamp matching engine và trạng thái book quan sát gần nhau là ba loại bằng chứng khác nhau. Tuổi quote native vắng mặt phải giữ null.
+- Độ phủ họ theo điểm neo dùng khả năng tương thích công cụ, clock, bar đã đóng trước neo và ngưỡng độ mới book. Một tập điểm neo đạt là mẫu kỹ thuật, chưa đủ lịch sử cho nghiên cứu hành vi.

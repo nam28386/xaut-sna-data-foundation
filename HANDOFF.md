@@ -1,27 +1,34 @@
-# Bàn giao XAUT Data Foundation
+# Bàn giao Data Foundation cuối
 
-Lần nghiệm thu 07-12-2026 chạy tại /workspace/xaut-sna-data-foundation trên nhánh xaut/end-to-end-real-data-acceptance, từ baseline 553bb09ae7b78aeef108feaaf3b11be920da62ec. Cloud đang thực thi mạng restricted. Bản ứng viên gồm mã, kiểm thử và bằng chứng tổng hợp.
+Checkout /workspace/xaut-sna-data-foundation, nhánh xaut/final-data-foundation-acceptance, tiếp nối baseline 81520b9cda57a6b5ec5affeefa4d01b36f483430. Mạng Cloud restricted được thực thi. Kho tạm /workspace/scratch/xaut-real-acceptance/store giữ raw ngoài Git trong phiên được phép.
 
-**21/24 năng lực có mẫu thật, 20/24 qua pipeline và 13/18 họ có đủ đầu vào nghiệm thu trùng cửa sổ.**
+**21/24 năng lực có mẫu thật, 20/24 qua pipeline và 16/18 họ có đầu vào nghiệm thu trùng cửa sổ.**
 
-| Cổng | Trạng thái | Bằng chứng và phần còn lại |
+| Cổng | Trạng thái | Bằng chứng hoặc việc còn lại |
 |---|---|---|
-| G0 · Hợp đồng | PASS | Các ID đóng băng giữ nguyên. Đồng bộ khóa, kiểm hợp đồng và 35 kiểm thử ngoại tuyến đạt. |
-| G1 · Khám phá nguồn | PARTIAL | REST và WS XAUT thực, phân trang option hoàn tất. Kiểm riêng trạng thái thanh lý. |
-| G2 · Lịch sử | PARTIAL | Bốn ZIP Binance và tệp giao dịch Bybit đã kiểm. USD-M lệch ở bốn phút và L2 lịch sử còn mở. |
-| G3 · Thu thập | PARTIAL | Smoke 92.74 giây. Soak giới hạn ở Binance USD-M, elapsed 902.48 giây. |
-| G4 · Tái dựng | PARTIAL | 9/9 kết nối có đầu ra replay lặp lại. Bốn chênh lệch volume USD-M còn mở. |
-| G5 · Lưu trữ | PASS | SQLite integrity check, đọc Parquet và kiểm lineage đều đạt. Dùng 33256230 / 1073741824 byte. |
-| G6 · Độ phủ | PARTIAL | 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 13/18 họ có đủ đầu vào nghiệm thu trùng cửa sổ. |
-| G7 · Đánh giá độc lập | NOT_RUN | Chờ đánh giá commit ứng viên. |
-| G8 · Vận hành | NOT_RUN | Chờ runtime persistent được phép và bằng chứng 24 giờ. |
+| G0 · Hợp đồng | PASS | 43 kiểm thử đạt; các ID và hợp đồng đóng băng giữ nguyên. |
+| G1 · Khám phá nguồn | PARTIAL | Tái xác minh công cụ đang hoạt động, metadata, WS và candle REST. Còn thiếu sự kiện thanh lý nếu stream không phát payload. |
+| G2 · Lịch sử | PARTIAL | Bốn archive cũ còn nguyên; archive execution mới xác minh toàn bộ M1 USD-M. Historical L2 chờ quyền mạng. |
+| G3 · Thu thập | PARTIAL | Phiên đồng thời mất 902.08 giây theo trình điều phối. Xem giới hạn, ngắt, và thời gian book hợp lệ riêng từng kết nối. |
+| G4 · Tái dựng | PARTIAL | Hai lượt replay được đối chiếu nội dung, hash và bất biến độ sâu. Tái kiểm theo execution giải thích đủ sai khác M1 USD-M. |
+| G5 · Lưu trữ | PASS | Xác minh 25286 raw chunk và lineage Parquet. SQLite integrity check đạt. Dùng 71084205 / 1073741824 byte. |
+| G6 · Độ phủ | PARTIAL | 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 16/18 họ có đầu vào nghiệm thu trùng cửa sổ. |
+| G7 · Đánh giá độc lập | NOT_RUN | Chờ đánh giá commit được đóng băng. |
+| G8 · Vận hành 24 giờ | NOT_RUN | Chờ runtime persistent được phép và bằng chứng 24 giờ. |
+
+## Bàn giao cho người đánh giá độc lập
+
+- Checkout đúng SHA ứng viên rồi chạy uv sync --locked --python 3.12, uv run --locked python scripts/check_contracts.py và uv run --locked python -m unittest discover -s tests -v.
+- Sinh lại báo cáo bằng uv run --locked python scripts/report_coverage.py --manifest evidence/final-data-foundation-2026-12-07.json. Nếu kho được cấp quyền vẫn hiện diện, thêm --verify-local để kiểm từng đường dẫn và SHA-256. Nếu kho hết phiên, ghi rõ tình trạng và chỉ tải lại mẫu tối thiểu sau khi được phép.
+- Chạy uv run --locked python scripts/audit_usdm_volume.py --executions /workspace/scratch/xaut-real-acceptance/store/real/audit/XAUTUSDT-trades-2026-12-01.zip. Kiểm dải ID của hai nhóm băng phút, lượng sau biên, số dòng và việc giữ timestamp aggTrade.
+- Soát replay old/new và mốc input_ready_ts_ns. Kiểm cửa sổ bắt đầu sau snapshot, chỉ dùng quote đã nhận trước neo, và tách age quote native khỏi publication lag và recency của matching book.
+- Rà ID và phạm vi của từng họ. Cửa sổ quan sát ngắn chỉ chứng minh đầu vào kỹ thuật. G7 và G8 giữ NOT_RUN.
 
 ## Phần còn mở
 
-- Binance giữ phạm vi một ngày UTC. Cần xác minh nguyên nhân bốn phút USD-M lệch volume. Tardis L2 giữ `BLOCKED_PENDING_HOST_APPROVAL`. Xem [quy trình tích hợp riêng](docs/RECOVERY.md#bàn-giao-riêng-tardis-historical-l2).
-- Kết quả thanh lý là SUBSCRIBED_NO_EVENT_OBSERVED. Cửa sổ và payload ghi riêng cho mỗi nguồn.
-- Bybit thiếu timestamp tuổi của từng quote và tape đã thấy thuộc strike khác hai sổ được chọn. Derive bổ sung phạm vi một mã. Metadata công cụ định ngày có quote, expiry và settle nhưng chưa xác minh multiplier hoặc thanh khoản của một đường cong.
-- Kho /workspace/scratch/xaut-real-acceptance/store chỉ dành cho phiên Cloud hiện hành, ngoài Git. Trình thu thập không quay vòng liên tục. G7/G8 giữ NOT_RUN.
+- Thanh lý ghi SUBSCRIBED_NO_EVENT_OBSERVED. Nguồn sự kiện bên ngoài vẫn là phần mở rộng riêng.
+- Tuổi quote native có 0 dòng có timestamp xác minh trong mẫu ticker. Không gán bằng đồng hồ L25. Không suy luận hedge flow, dealer inventory hoặc gamma ký dấu.
+- Mức cao cho lịch sử L2. Tardis giữ BLOCKED_PENDING_HOST_APPROVAL. Cần duyệt chính xác s3.us-east-1.wasabisys.com và kiểm lại quyền sử dụng mẫu. [Quy trình tích hợp riêng](docs/RECOVERY.md#bàn-giao-riêng-tardis-historical-l2)
+- Mức vừa cho đối chiếu Bybit. Open của nến chính thức trong 14 mẫu bằng close phút trước; chưa dùng định nghĩa đó thay cho OHLC trade-only.
 
-Có thể tái tạo báo cáo JSON bằng uv run --locked python scripts/report_coverage.py. Các CLI backfill, normalize-history, capture, replay và audit nằm trong [hướng dẫn chạy](docs/RECOVERY.md).
-[Bằng chứng](EVIDENCE.md) · [Manifest](evidence/real-data-acceptance-2026-12-07.json) · [Độ phủ](evidence/accepted-coverage-2026-12-07.json)
+[Manifest mới](evidence/final-data-foundation-2026-12-07.json) · [Ma trận JSON](evidence/final-coverage-2026-12-07.json) · [Bằng chứng](EVIDENCE.md)

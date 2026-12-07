@@ -120,3 +120,46 @@ Các họ quan sát cơ chế vẫn chịu giới hạn hợp đồng v1. Sổ M
 **E029 — Nghiệm thu bổ sung và bàn giao.** Bybit Perpetual có 72252 dòng archive ngày 2026-12-01 UTC, timestamp giây thập phân, 0 ID trùng, 0 lần timestamp lùi theo thứ tự tệp. CRC gzip và SHA-256 cục bộ đã kiểm. Nguồn không cung cấp checksum archive. Chuẩn hóa 420 hàng chain Bybit từ raw đã lưu. Tổng cộng 9/9 kết nối cho cùng kết quả phát lại. SQLite integrity check đạt. Kiểm 10457 chunk, 12460 envelope và lineage của toàn bộ Parquet, dùng 33256230 byte trên hạn mức 1073741824 byte.
 
 Soak Binance USD-M có elapsed 902.476 giây theo trình điều phối. Manifest ghi thời gian thực, payload, trạng thái và stop reason riêng từng tuyến. Thanh lý ghi nhận SUBSCRIBED_NO_EVENT_OBSERVED. 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 13/18 họ có đủ đầu vào nghiệm thu trùng cửa sổ. G7/G8 giữ NOT_RUN.
+
+## Nghiệm thu Data Foundation cuối
+
+**E030 — Tái kiểm kho và bằng chứng đã công bố.** Checkout bắt đầu tại `81520b9cda57a6b5ec5affeefa4d01b36f483430`. Kho cũ vẫn hiện diện. Đã kiểm 10.457 chunk raw cũ, chỉ mục byte-for-byte, mọi payload hash, bản ghi SQLite tương ứng và 87 artifact cũ. Kích thước kho lúc bắt đầu là 33.256.230 byte. SQLite đã thêm bản ghi của phiên mới, vì vậy hash tệp SQLite cuối được ghi riêng. Các hash raw và Parquet cũ giữ nguyên. Định danh nguồn của vòng capture mới độc lập với phiên cũ.
+
+**E031 — Nguyên nhân bốn sai khác volume Binance USD-M.** Đã lấy archive giao dịch lẻ `XAUTUSDT-trades-2026-12-01.zip` chính thức, dài 1.104.470 byte, SHA-256 `15b14034c775bbc54d4e740d3cf98c2b9683bedfa7500eece2468784ccbe013d` khớp checksum nguồn. Đối chiếu 114.770 execution với 55.685 aggTrade theo dải ID, giá, phía maker và tổng lượng. Không có nhóm thiếu execution hoặc execution không thuộc nhóm. Dùng timestamp execution gốc thì cả 1.440 M1 khớp volume và số giao dịch.
+
+- Nhóm `16103659`, ID `31099565–31099571`, có timestamp aggTrade ở 02:27 UTC. Hai execution sau mốc 02:28 cộng 0,401 XAUT. Tổng theo timestamp aggTrade ghi toàn bộ nhóm vào phút trước.
+- Nhóm `16126489`, ID `31148170–31148180`, có timestamp aggTrade ở 12:45 UTC. Các execution sau mốc 12:46 cộng 0,346 XAUT. Tổng theo timestamp aggTrade cũng ghi toàn bộ nhóm vào phút trước.
+
+Bốn chênh lệch −0,401/+0,401 và −0,346/+0,346 của phép tính từ aggTrade được giữ nguyên. M1 dùng UTC millisecond, khoảng nửa mở đến biên phút tiếp theo. Phép kiểm không đổi timestamp, phân bổ lại volume hay sửa raw. Tái lập bằng `scripts/audit_usdm_volume.py --executions <zip trong kho>`. [Đặc tả archive công khai](https://github.com/binance/binance-public-data#futures)
+
+**E032 — Audit thời điểm đủ đầu vào L2.** Bước lùi 392.020.154 ns trong soak USD-M trước là thứ tự replay nạp snapshot REST trước delta WebSocket đã nhận sớm hơn. Delta này ở trạng thái `before_snapshot`. Giữ toàn bộ `receive_ts_ns`; trường mới `input_ready_ts_ns` là mốc sớm nhất mọi đầu vào đã có mặt ở runtime. Mốc này không lùi trên 4.672 sự kiện của phiên cũ. `available_ts_ns` vẫn null. Snapshot tham chiếu có 1.000 mức mỗi phía. Đến cuối phiên còn 403/474 mức snapshot chưa nhận cập nhật tương ứng. BBO hợp lệ trong mẫu kiểm không vượt biên giá snapshot; chưa có bằng chứng mọi mức sâu vẫn đại diện cho toàn bộ sổ sàn. Audit cùng canonical key và namespace ID trên các kết nối cũ thấy 12 bản lặp đồng nhất, không có bản lặp mâu thuẫn.
+
+**E033 — Phân biệt các đồng hồ quyền chọn.** Ticker, matching-engine book, clock nhận, độ trễ quan sát và age riêng của báo giá được giữ ở các trường riêng. Chỉ đính kèm quan sát L25 khi cùng canonical key, cả bốn giá/lượng top trùng nhau, book đã có mặt và cách ticker tối đa 500 ms. Không lấy timestamp phát bản tin hoặc mốc book để điền native quote age. Khối lượng hiển thị không bảo đảm thực thi và spread được tính trên trung điểm premium.
+
+Tardis giữ `BLOCKED_PENDING_HOST_APPROVAL`; `s3.us-east-1.wasabisys.com` không có trong allowlist hiệu lực. Không tải lại mẫu. [Quy trình Tardis](docs/RECOVERY.md#bàn-giao-riêng-tardis-historical-l2)
+
+**E034 — Soak đồng thời, nến đóng và overlap.** Phiên yêu cầu 900 giây. Trình điều phối thực tế 902.080 giây gồm thiết lập/đóng kết nối. Bảng bên dưới tách thời gian và lý do dừng theo kết nối. Tổng thời gian book hợp lệ dùng các đoạn đã kiểm và bỏ qua khoảng chờ quá 2 giây và các publication quá cũ; thống kê này phân biệt với elapsed và với khoảng đầu–cuối toàn phiên.
+
+| Topic | Khung | Stop | Elapsed giây | Book có thể dùng giây | Trade chuẩn hóa |
+|---|---:|---|---:|---:|---:|
+| xautusdt@aggTrade | 497 | DEADLINE | 902.036 | — | 496 |
+| xautusdt@depth@100ms | 4210 | DEADLINE | 902.078 | 898.320 | — |
+| publicTrade.XAUTUSDT | 444 | DEADLINE | 901.312 | — | 526 |
+| orderbook.50.XAUTUSDT | 10000 | MESSAGE_CAP | 572.517 | 565.512 | — |
+| allLiquidation.XAUTUSDT | 45 | DEADLINE | 901.220 | — | — |
+| tickers.XAUT-8DEC26-3750-C-USDT | 1211 | DEADLINE | 901.245 | — | — |
+| orderbook.25.XAUT-8DEC26-3750-C-USDT | 788 | TRANSPORT_FAILURE | 738.350 | 342.979 | — |
+| orderbook.25.XAUT-8DEC26-3750-C-USDT | 259 | DEADLINE | 161.935 | 105.884 | — |
+| publicTrade.XAUT | 62 | DEADLINE | 901.266 | — | 0 |
+
+- binance có 22 nến REST đã đóng; 14/14 phút cùng scope khớp OHLCV từ tape. Bỏ 0 revision mâu thuẫn.
+
+**E035 — Quote và L25 cùng mã.** Chọn XAUT-8DEC26-3750-C-USDT từ 35 ứng viên có báo giá hai phía và hoạt động tape gần nhất. Phiên sau chọn có 1166 ticker, 1166 hai phía và 0 trade đúng mã. 314 ticker có top L25 tương ứng trong 500 ms và 314 hàng ghép có clock matching engine. Có 1166 quan sát độ trễ publication; 0 quan sát age quote native. Trung vị spread là 1415.094339622642 bps của premium. Thanh lý là SUBSCRIBED_NO_EVENT_OBSERVED.
+
+**E036 — Kiểm tra Bybit OHLC và transport L50.** Cả 14 phút Bybit có close và volume trùng tape. Open chính thức bằng close chính thức phút trước ở 14/14 phút. High/low chính thức bằng extrema của tape cộng giá close phút trước ở 14/14 phút. Đây là mẫu quan sát về định nghĩa nến, chưa phải bằng chứng đặc tả chung. Giữ riêng kết quả nhà cung cấp và trade-only; các phút này không được dùng làm neo bar chồng lấn. Một phản hồi candle có HTTP 200 nhưng retCode 10006 đã được giữ ở raw và loại khỏi danh sách nến chuẩn hóa.
+
+L50 dùng ping protocol có sẵn hoặc chỉ ping cấp ứng dụng đều nhận 2.844 frame book, ACK và năm pong ứng dụng trong phép đối chứng 120 giây. Chưa quy nguyên nhân ngắt của phiên đồng thời cho heartbeat. Phiên L50 cô lập được dừng khi phát hiện publication backlog; raw đã commit và ranh giới CANCELLED được giữ. Phép thử ghi theo lô đầu tiên trong namespace cũ cũng dừng khi backlog kéo dài. Điều kiện khôi phục cuối sử dụng lô tối đa 24 bản tin hoặc 120 ms, duyệt dung lượng bằng scandir và namespace riêng với ngân sách 128 MiB nằm trong ngân sách tổng 1 GiB. Thời gian, stop reason và số frame từng lần thử nằm trong manifest.
+
+**E037 — Bàn giao.** 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 16/18 họ có đầu vào nghiệm thu trùng cửa sổ. Kho dùng 71084205 byte/1 GiB. Các đường dẫn, hash, số hàng, clock, ID run, ngưỡng as-of, các điểm neo và trạng thái từng cổng có trong [manifest](evidence/final-data-foundation-2026-12-07.json) và [ma trận](evidence/final-coverage-2026-12-07.json). G7 và G8 giữ NOT_RUN.
+
+Phiên tải đồng thời trước khi sửa ghi 3 trade đúng cùng mã quyền chọn. Phiên khôi phục giữ đúng mã và nhận tape công khai theo underlying, nhưng có 0 trade đúng strike trong cửa sổ mới. Không ghép trade của lần trước vào lần khôi phục để hoàn thành F08/F09. Dữ liệu Derive XAUT/USDC được chuẩn hóa lại từ raw cũ theo schema clock mở rộng và vẫn là bằng chứng bổ sung độc lập.
