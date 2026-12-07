@@ -1,5 +1,9 @@
 # XAUT SNA Data Foundation - agent contract
 
+## Phạm vi theo giai đoạn
+
+Nhánh Observatory được phép triển khai downstream offline theo [OBSERVATORY_SCOPE_V1](docs/OBSERVATORY_SCOPE_V1.md). Giữ riêng hợp đồng và cổng nghiệm thu Observatory. Các giới hạn lưu trữ, kiểm độc lập, quyền truy cập và cấm giao dịch vẫn áp dụng. Phạm vi Foundation gốc dưới đây tiếp tục chi phối mã và bằng chứng của Foundation.
+
 ## Mission
 Build an auditable, public-data-only acquisition system for XAUT spot, perpetuals, discovered dated futures and options. The downstream consumer is the 18-family SNA Behavior Atlas, but do not implement behavior detectors, signals, backtests, ML, execution, frontend or an autonomous AI analyst in this repository phase.
 

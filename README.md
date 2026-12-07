@@ -1,7 +1,14 @@
-# XAUT SNA Data Foundation
+# XAUT SNA Data Foundation và Observatory
 
-Nền tảng thu thập dữ liệu công khai cho XAUT spot, perpetual, hợp đồng định ngày khi khám phá được và quyền chọn. Phạm vi hiện tại là kiểm hợp đồng đầu vào và xác minh nguồn cho 18 họ SNA.
+Data Foundation thu, lưu và replay dữ liệu XAUT công khai theo hợp đồng đóng băng. Observatory V1 bổ sung đo lường, quan sát thử nghiệm 18 họ, Case Library và terminal offline trên nhánh riêng. Người đánh giá độc lập quyết định phát hành.
 
-Đọc [quy định dự án](AGENTS.md), [mục tiêu](GOAL.md), [hợp đồng dữ liệu](DATA_CONTRACT.md), [cổng nghiệm thu](EVAL_CONTRACT.md) và [prompt gốc](prompts/MASTER_BUILD_PROMPT.md). Xem [bàn giao](HANDOFF.md) để cài đặt Python 3.12, chạy kiểm thử và thử API công khai có giới hạn.
+```sh
+uv sync --locked --python 3.12
+uv run --locked python -m observatory demo --fixture
+uv run --locked python -m observatory serve /path/to/manifest.json
+uv run --locked python -m unittest discover -s tests -v
+```
 
-[Bằng chứng thực thi](EVIDENCE.md) · [Độ phủ từng họ](COVERAGE.md)
+[Phạm vi và kiến trúc Observatory](docs/OBSERVATORY_SCOPE_V1.md) · [Cách chạy và tra cứu](docs/OBSERVATORY_USER_GUIDE.md) · [Trạng thái nghiệm thu](docs/OBSERVATORY_ACCEPTANCE.md)
+
+[Data Foundation](DATA_CONTRACT.md) · [Cổng Foundation G0–G8](EVAL_CONTRACT.md) · [Bàn giao](HANDOFF.md)

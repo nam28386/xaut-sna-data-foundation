@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>XAUT SNA Observatory</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">◈</span><span>XAUT SNA<small>OBSERVATORY</small></span></a>
+      <nav id="nav" aria-label="Không gian làm việc"></nav>
+      <div class="side-footer"><span class="status-dot"></span> Chế độ cục bộ</div>
+    </aside>
+    <main>
+      <header class="top">
+        <div><span class="eyebrow">XAUT / NGHIÊN CỨU VI CẤU TRÚC</span><h1 id="pageTitle">Tổng quan thị trường</h1></div>
+        <span class="pill" id="dataMode">Đang đọc manifest</span>
+      </header>
+      <section class="control" aria-label="Điều khiển replay">
+        <label>Phạm vi<select id="scope"></select></label>
+        <label>Khung<select id="scale"><option>M1</option><option>M5</option><option>M15</option><option>H1</option></select></label>
+        <button id="play" class="control-button" type="button">▶ Phát lại</button>
+        <div class="replay"><label for="cursor"><span>Con trỏ replay</span><time id="cursorTime"></time></label><input type="range" id="cursor" min="0" max="1000" value="1000"></div>
+      </section>
+      <div id="notice" role="status"></div>
+      <section id="content" aria-live="polite"></section>
+      <footer class="main-footer">Quan sát thử nghiệm · Hồ sơ phát hành độc lập chưa được phê duyệt</footer>
+    </main>
+  </div>
+</body>
+</html>
