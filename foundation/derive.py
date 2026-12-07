@@ -9,7 +9,7 @@ from uuid import uuid4
 import httpx
 
 from .archive import SourceError
-from .derivatives import OPTION_VALUES, common, number, quote_quality, timestamp
+from .derivatives import OPTION_VALUES, common, number, quote_observations, quote_quality, timestamp
 from .raw import Record, canonical_json, digest
 
 
@@ -58,10 +58,13 @@ def option_ticker(native, raw_ref, envelope, metadata):
         "theta": number(pricing.get("t")), "open_interest": number(stats.get("oi")),
         "volume": number(stats.get("c")),
     })
+    published = timestamp(native.get("t"))
     return {
-        **common(raw_ref, envelope, publish=timestamp(native.get("t")),
+        **common(raw_ref, envelope, publish=published,
                  quality=quote_quality(values, None, 0)),
-        **values, "symbol": metadata["symbol"], "quote_age_ns": None,
+        **values, "symbol": metadata["symbol"],
+        **quote_observations(values, native_quote=None, published=published,
+                             received=envelope["local_receive_ts_ns"]),
         "reference": metadata["underlying_reference"], "native_quantity_unit": metadata["quantity_unit"],
         "greeks_model": None, "strike": metadata["strike"],
         "expiry_ts_ns": metadata["expiry_ts_ns"], "option_type": metadata["option_type"],

@@ -11,6 +11,7 @@ from .replay import CHECKPOINT_SCHEMA, replay_books, write_partitions
 KEYS = [
     ("raw_ref", pa.string()), ("connection_id", pa.string()), ("instrument_key", pa.string()),
     ("receive_ts_ns", pa.int64()), ("available_ts_ns", pa.int64()),
+    ("input_ready_ts_ns", pa.int64()),
 ]
 DECIMAL = pa.decimal128(38, 18)
 SCHEMAS = {
@@ -31,7 +32,7 @@ SCHEMAS = {
     ]),
     "quality_intervals": pa.schema(KEYS + [
         ("end_receive_ts_ns", pa.int64()), ("state", pa.string()), ("reason", pa.string()),
-        ("end_raw_ref", pa.string()),
+        ("end_raw_ref", pa.string()), ("end_input_ready_ts_ns", pa.int64()),
     ]),
 }
 SCHEMAS["option_book_updates"] = SCHEMAS["book_updates"]
@@ -69,6 +70,7 @@ def derived_rows(events, *, market_type, stride):
             if open_interval is not None:
                 emitted.append(("quality_intervals", {
                     **open_interval, "end_receive_ts_ns": row["receive_ts_ns"], "end_raw_ref": row["raw_ref"],
+                    "end_input_ready_ts_ns": row["input_ready_ts_ns"],
                 }))
             previous[connection] = {**base, "state": row["state"], "reason": row["reason"]}
         if row["state"] == "VALID_REPLAY":
@@ -106,7 +108,8 @@ def derived_rows(events, *, market_type, stride):
                     }))
         yield from emitted
     for entry in previous.values():
-        yield "quality_intervals", {**entry, "end_receive_ts_ns": None, "end_raw_ref": None}
+        yield "quality_intervals", {**entry, "end_receive_ts_ns": None, "end_raw_ref": None,
+                                    "end_input_ready_ts_ns": None}
 
 
 def write_depth(raw, snapshots, store, *, protocol, symbol, instrument_key, market_type, stride, max_rows):

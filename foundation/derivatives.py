@@ -46,6 +46,10 @@ SCHEMAS = {
     ]),
     "option_chain": pa.schema(COMMON + [(name, DECIMAL) for name in OPTION_VALUES] + [
         ("symbol", pa.string()), ("quote_age_ns", pa.int64()), ("reference", pa.string()),
+        ("native_quote_ts_ns", pa.int64()), ("matching_engine_book_ts_ns", pa.int64()),
+        ("transport_lag_ns", pa.int64()), ("observed_book_recency_ns", pa.int64()),
+        ("book_raw_ref", pa.string()), ("spread", DECIMAL), ("spread_bps", DECIMAL),
+        ("executable_displayed_bid_size", DECIMAL), ("executable_displayed_ask_size", DECIMAL),
         ("native_quantity_unit", pa.string()), ("greeks_model", pa.string()),
         ("strike", DECIMAL), ("expiry_ts_ns", pa.int64()), ("option_type", pa.string()),
     ]),
@@ -144,6 +148,37 @@ def quote_quality(fields, age_ns, max_age_ns):
     if age_ns > max_age_ns:
         return "STALE_QUOTE"
     return "VALID_QUOTE"
+
+
+def quote_observations(values, *, native_quote, published, received):
+    bid, ask = values["bid_price"], values["ask_price"]
+    bid_size, ask_size = values["bid_size"], values["ask_size"]
+    two_sided = bid is not None and ask is not None and 0 < bid < ask
+    spread = ask - bid if two_sided else None
+    spread_bps = (spread * 20_000 / (bid + ask)).quantize(Decimal("0.000000000001")) if two_sided else None
+    return {
+        "native_quote_ts_ns": native_quote,
+        "quote_age_ns": received - native_quote if native_quote is not None else None,
+        "transport_lag_ns": received - published if published is not None else None,
+        "matching_engine_book_ts_ns": None, "observed_book_recency_ns": None, "book_raw_ref": None,
+        "spread": spread, "spread_bps": spread_bps,
+        "executable_displayed_bid_size": bid_size if two_sided and bid_size and bid_size > 0 else None,
+        "executable_displayed_ask_size": ask_size if two_sided and ask_size and ask_size > 0 else None,
+    }
+
+
+def match_observed_option_book(quote, book, *, max_recency_ns):
+    """Attach independent book evidence without replacing any ticker clocks."""
+    ready = book["input_ready_ts_ns"]
+    received = quote["receive_ts_ns"]
+    if (max_recency_ns <= 0 or quote["instrument_key"] != book["instrument_key"]
+            or not 0 <= received - ready <= max_recency_ns
+            or (quote["bid_price"], quote["ask_price"], quote["bid_size"], quote["ask_size"])
+            != (book["best_bid"], book["best_ask"], book["bid_size"], book["ask_size"])
+            or quote["executable_displayed_bid_size"] is None or quote["executable_displayed_ask_size"] is None):
+        return quote
+    return {**quote, "matching_engine_book_ts_ns": book["event_ts_ns"],
+            "observed_book_recency_ns": received - ready, "book_raw_ref": book["raw_ref"]}
 
 
 def rest_future_observations(envelope, message, symbol):
@@ -248,7 +283,8 @@ def rows(stream, *, table, protocol, symbol, instrument_key, quantity_unit=None,
                 quality = "QUOTE_SIZE_UNKNOWN_OR_EMPTY"
             yield {
                 **common(raw_ref, envelope, event=quote_ns, publish=published, quality=quality),
-                **values, "symbol": symbol, "quote_age_ns": age, "reference": None,
+                **values, "symbol": symbol, "reference": None,
+                **quote_observations(values, native_quote=quote_ns, published=published, received=received),
                 "native_quantity_unit": quantity_unit, "greeks_model": None,
                 **{key: (metadata or {}).get(key) for key in ("strike", "expiry_ts_ns", "option_type")},
             }

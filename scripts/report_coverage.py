@@ -2,12 +2,30 @@
 
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 REPLAY_REQUIRED = {"bbo", "l2_snapshot", "l2_delta", "cross_venue_quotes", "option_l2", "historical_l2"}
+SUPPORTED_CLOCKS = {"event_utc_ns", "local_receive_utc_ns"}
+
+
+def listed_artifact(artifact):
+    return (isinstance(artifact.get("path"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", artifact.get("sha256", "")) is not None
+            and type(artifact.get("records")) is int and artifact["records"] > 0)
+
+
+def verify_local_artifacts(evidence):
+    for artifact in evidence["artifacts"]:
+        if not listed_artifact(artifact):
+            raise ValueError(f"Invalid artifact declaration: {artifact['id']}")
+        with Path(artifact["path"]).open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != artifact["sha256"]:
+                raise ValueError(f"Artifact checksum mismatch: {artifact['id']}")
 
 
 def is_accepted(observation, artifacts):
@@ -19,7 +37,7 @@ def is_accepted(observation, artifacts):
         and observation.get("schema_normalized") is True
         and observation.get("integrity_verified") is True
         and bool(refs)
-        and all(ref in artifacts for ref in refs)
+        and all(ref in artifacts and listed_artifact(artifacts[ref]) for ref in refs)
         and (observation["capability"] not in REPLAY_REQUIRED or observation.get("replay_verified") is True)
     )
 
@@ -45,6 +63,9 @@ def snapshot(sources, families, evidence):
     observations = defaultdict(list)
     windows = defaultdict(lambda: defaultdict(list))
     artifacts = {record["id"]: record for record in evidence["artifacts"]}
+    if len(artifacts) != len(evidence["artifacts"]):
+        raise ValueError("Duplicate artifact identity")
+    scope_registry = evidence.get("coverage_scopes")
     capabilities = sources["capabilities"]
     configured = {entry["capability"] for entry in sources["rest_probes"]} | {
         key for entry in sources["stream_plans"] + sources["archive_plans"] for key in entry["capabilities"]
@@ -61,6 +82,13 @@ def snapshot(sources, families, evidence):
             first, last = window["start_ns"], window["end_ns"]
             if type(first) is not int or type(last) is not int or first >= last:
                 raise ValueError(f"Invalid observation window for {capability}")
+            if scope_registry is not None:
+                scope = scope_registry.get(window["scope"])
+                instruments = set(window.get("instrument_keys", []))
+                if (not scope or window["clock"] not in SUPPORTED_CLOCKS
+                        or window["clock"] != scope["clock"] or window.get("quality_verified") is not True
+                        or not instruments or not instruments <= set(scope["instrument_keys"])):
+                    raise ValueError(f"Window does not meet declared clock, instrument or quality scope: {capability}")
             windows[window["scope"], window["clock"]][capability].append((first, last))
 
     reports = []
@@ -94,6 +122,10 @@ def snapshot(sources, families, evidence):
             "optional_capabilities": family["optional_capabilities"],
             "missing_accepted_capabilities": [capability for capability in required if capability not in accepted_ids],
             "observation_windows": valid,
+            **({"scope_quality": {scope: scope_registry[scope] for scope in {w["scope"] for w in valid}},
+                "point_in_time_anchors": sum(w["end_ns"] - w["start_ns"] == 1
+                                             for w in valid if scope_registry[w["scope"]]["mode"] == "sampled_anchor")}
+               if scope_registry is not None else {}),
             "status": "OVERLAPPING_ACCEPTED_INPUTS" if valid else "PARTIAL",
             "interpretation_limit": family["interpretation_limit"], "frozen_caveat": family["caveat"],
         })
@@ -110,10 +142,14 @@ def snapshot(sources, families, evidence):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "evidence" / "real-data-acceptance-2026-12-07.json")
+    parser.add_argument("--verify-local", action="store_true", help="Verify every listed artifact byte-for-byte.")
     args = parser.parse_args()
     sources = json.loads((ROOT / "configs/sources.json").read_text())
     families = json.loads((ROOT / "configs/families.json").read_text())
-    report = snapshot(sources, families, json.loads(args.manifest.read_text()))
+    evidence = json.loads(args.manifest.read_text())
+    if args.verify_local:
+        verify_local_artifacts(evidence)
+    report = snapshot(sources, families, evidence)
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

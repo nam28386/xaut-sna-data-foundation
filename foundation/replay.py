@@ -19,6 +19,7 @@ from .raw import canonical_json, digest, publish_file
 CHECKPOINT_SCHEMA = pa.schema([
     ("raw_ref", pa.string()), ("connection_id", pa.string()), ("instrument_key", pa.string()),
     ("ingest_seq", pa.int64()), ("receive_ts_ns", pa.int64()), ("available_ts_ns", pa.int64()),
+    ("input_ready_ts_ns", pa.int64()),
     ("event_ts_ns", pa.int64()), ("publish_ts_ns", pa.int64()), ("sequence", pa.int64()),
     ("kind", pa.string()), ("state", pa.string()), ("reason", pa.string()),
     ("state_sha256", pa.string()), ("best_bid", pa.string()), ("best_ask", pa.string()),
@@ -54,6 +55,7 @@ def book_message(protocol, kind, payload, *, expected_topic=None):
 
 def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapshots=()):
     book = OrderBook(protocol, symbol)
+    input_ready = 0
     # This join follows native update IDs, not a total order of REST and WS clocks.
     for raw_ref, envelope, payload in _with_snapshots(initial_snapshots, raw_stream):
         kind = envelope["channel"]
@@ -61,6 +63,9 @@ def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapsh
             continue
         if envelope["instrument_key"] != instrument_key:
             raise ValueError("Replay cannot mix instrument identity versions")
+        # Buffered WS deltas can predate the REST snapshot's receipt. Their
+        # native clocks stay intact and no derived state can precede its inputs.
+        input_ready = max(input_ready, envelope["local_receive_ts_ns"])
         message = None
         if kind == "boundary":
             reason = payload.decode("utf-8", errors="replace") if len(payload) <= 64 else "capture_boundary"
@@ -79,6 +84,7 @@ def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapsh
             "raw_ref": raw_ref, "connection_id": envelope["connection_id"],
             "instrument_key": instrument_key, "ingest_seq": envelope["ingest_seq"],
             "receive_ts_ns": envelope["local_receive_ts_ns"], "available_ts_ns": None,
+            "input_ready_ts_ns": input_ready,
             **asdict(event),
         }
         yield row, book, message

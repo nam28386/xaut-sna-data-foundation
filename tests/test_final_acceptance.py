@@ -1,0 +1,67 @@
+import json
+import unittest
+from decimal import Decimal as D
+
+from foundation.alignment import BackwardAsOf, closed_minutes
+from foundation.derivatives import match_observed_option_book, quote_observations
+from foundation.reconciliation import execution_minute_audit
+from foundation.replay import replay_books
+
+
+class FinalAcceptance(unittest.TestCase):
+    def test_constituent_execution_after_boundary_explains_aggregate_difference(self):
+        bars = [{"open_time": 0, "close_time": 59_999, "volume": "1", "count": 1},
+                {"open_time": 60_000, "close_time": 119_999, "volume": "0.401", "count": 1}]
+        aggregates = [{"agg_trade_id": 7, "first_trade_id": 10, "last_trade_id": 11, "transact_time": 59_948,
+                       "quantity": "1.401", "price": "4000", "is_buyer_maker": "false"}]
+        executions = [{"id": 10, "qty": "1", "time": 59_948, "price": "4000", "is_buyer_maker": "false"},
+                      {"id": 11, "qty": "0.401", "time": 60_035, "price": "4000", "is_buyer_maker": "false"}]
+        audit = execution_minute_audit(bars, aggregates, executions)
+        self.assertEqual([x["status"] for x in audit["aggregate_discrepancies"]], ["EXPLAINED", "EXPLAINED"])
+        self.assertEqual([x["timing_explanation"] for x in audit["aggregate_discrepancies"]], ["-0.401", "0.401"])
+        executions[1]["price"] = "4001"
+        audit = execution_minute_audit(bars, aggregates, executions)
+        self.assertEqual({x["status"] for x in audit["aggregate_discrepancies"]}, {"QUARANTINED"})
+
+    def test_duplicate_execution_is_rejected(self):
+        row = {"id": 10, "qty": "1", "time": 0, "price": "4000", "is_buyer_maker": "false"}
+        with self.assertRaisesRegex(ValueError, "Duplicate native execution"):
+            execution_minute_audit([], [], [row, row])
+
+    def test_snapshot_can_precede_delta_in_replay_but_not_in_observation_time(self):
+        def event(kind, timestamp, body):
+            return (kind, {"channel": kind, "instrument_key": "x", "connection_id": kind,
+                           "ingest_seq": 0, "local_receive_ts_ns": timestamp, "provenance": {}}, json.dumps(body))
+        snapshot = event("snapshot", 150, {"lastUpdateId": 10, "bids": [["1", "1"]], "asks": [["2", "1"]]})
+        delta = event("delta", 100, {"s": "XAUTUSDT", "e": "depthUpdate", "U": 10, "u": 11, "pu": 9,
+                                     "b": [["1", "2"]], "a": []})
+        rows = [r for r, _, _ in replay_books([delta], protocol="binance_usdm", symbol="XAUTUSDT",
+                                               instrument_key="x", initial_snapshots=[snapshot])]
+        self.assertEqual([r["receive_ts_ns"] for r in rows], [150, 100])
+        self.assertEqual([r["input_ready_ts_ns"] for r in rows], [150, 150])
+        self.assertEqual(rows[1]["state"], "VALID_REPLAY")
+        self.assertIsNone(rows[1]["available_ts_ns"])
+
+    def test_book_recency_does_not_fill_native_quote_age(self):
+        quote = {"instrument_key": "x", "receive_ts_ns": 100, "bid_price": D(1), "ask_price": D(2),
+                 "bid_size": D(3), "ask_size": D(4)}
+        quote.update(quote_observations(quote, native_quote=None, published=90, received=100))
+        book = {"instrument_key": "x", "input_ready_ts_ns": 95, "best_bid": D(1), "best_ask": D(2),
+                "bid_size": D(3), "ask_size": D(4), "event_ts_ns": 85, "raw_ref": "book"}
+        matched = match_observed_option_book(quote, book, max_recency_ns=20)
+        self.assertEqual((matched["observed_book_recency_ns"], matched["matching_engine_book_ts_ns"]), (5, 85))
+        self.assertEqual(matched["transport_lag_ns"], 10)
+        self.assertIsNone(matched["quote_age_ns"])
+        self.assertIsNone(match_observed_option_book(quote, {**book, "input_ready_ts_ns": 101},
+                                                     max_recency_ns=20)["book_raw_ref"])
+
+    def test_closed_candle_and_asof_exclude_unfinished_future_and_wrong_scope(self):
+        native = [[0, "1", "2", "1", "2", "3", 59_999, "0", 2, "0", "0", "0"]]
+        kwargs = dict(protocol="binance_usdm", symbol="XAUTUSDT", raw_ref="bar", instrument_key="x", safety_ns=10)
+        self.assertEqual(list(closed_minutes(native, receive_ns=60_000_000_005, **kwargs)), [])
+        row, = closed_minutes(native, receive_ns=60_000_000_010, **kwargs)
+        lookup = BackwardAsOf([row], clock="receive_ts_ns", instrument_key="x")
+        self.assertIsNone(lookup.at(60_000_000_009, max_age_ns=100))
+        self.assertIsNone(lookup.at(60_000_000_111, max_age_ns=100))
+        with self.assertRaisesRegex(ValueError, "different instrument"):
+            BackwardAsOf([row], clock="receive_ts_ns", instrument_key="y")
