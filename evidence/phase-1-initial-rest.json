@@ -1,0 +1,72 @@
+[
+  {
+    "id": "binance_spot",
+    "started_utc": "2026-12-07T06:59:06.579783+00:00",
+    "method": "GET",
+    "url": "https://api.binance.com/api/v3/exchangeInfo?symbol=XAUTUSDT",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "binance_usdm",
+    "started_utc": "2026-12-07T06:59:06.580261+00:00",
+    "method": "GET",
+    "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "bybit",
+    "started_utc": "2026-12-07T06:59:06.584985+00:00",
+    "method": "GET",
+    "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=XAUTUSDT",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "binance_archive",
+    "started_utc": "2026-12-07T06:59:06.585510+00:00",
+    "method": "HEAD",
+    "url": "https://data.binance.vision/data/spot/daily/klines/XAUTUSDT/1m/XAUTUSDT-1m-2026-12-01.zip.CHECKSUM",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "bybit_archive",
+    "started_utc": "2026-12-07T06:59:06.619038+00:00",
+    "method": "GET",
+    "url": "https://public.bybit.com/trading/XAUTUSDT/",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "bybit_market_data",
+    "started_utc": "2026-12-07T06:59:06.619254+00:00",
+    "method": "HEAD",
+    "url": "https://www.bybit.com/en/market-data",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  {
+    "id": "tardis_metadata",
+    "started_utc": "2026-12-07T06:59:06.631227+00:00",
+    "method": "GET",
+    "url": "https://api.tardis.dev/v1/exchanges/bybit",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  }
+]

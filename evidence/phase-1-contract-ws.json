@@ -1,0 +1,11 @@
+[
+  {
+    "id": "binance_spot",
+    "url": "wss://data-stream.binance.vision/ws",
+    "started_utc": "2026-12-07T07:05:29.466352+00:00",
+    "ack_count": 0,
+    "payload_count": 0,
+    "proxy_status": 403,
+    "outcome": "PROXY_REJECTED"
+  }
+]
