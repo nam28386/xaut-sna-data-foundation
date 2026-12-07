@@ -135,15 +135,20 @@ class RawStore:
     def check_capacity(self, extra_bytes, *, reserve_bytes=0):
         seen = set()
         used = 0
-        for path in self.root.parent.rglob("*"):
-            if path.is_symlink():
-                raise ValueError("Storage contains a symbolic link")
-            if path.is_file():
-                stat = path.stat()
-                identity = (stat.st_dev, stat.st_ino)
-                if identity not in seen:
-                    used += stat.st_size
-                    seen.add(identity)
+        directories = [self.root.parent]
+        while directories:
+            with os.scandir(directories.pop()) as entries:
+                for entry in entries:
+                    if entry.is_symlink():
+                        raise ValueError("Storage contains a symbolic link")
+                    if entry.is_dir(follow_symlinks=False):
+                        directories.append(entry.path)
+                    elif entry.is_file(follow_symlinks=False):
+                        stat = entry.stat(follow_symlinks=False)
+                        identity = (stat.st_dev, stat.st_ino)
+                        if identity not in seen:
+                            used += stat.st_size
+                            seen.add(identity)
         if used + extra_bytes + reserve_bytes > self.quota_bytes:
             raise ValueError("Unified storage quota exceeded")
 
