@@ -20,5 +20,9 @@ Python 3.12, uv (generate real uv.lock), asyncio, HTTPX, websockets, Parquet/PyA
 ## Evidence & execution
 Document primary API contracts, retrieval date, actual requests (without secrets), status/error, payload schema and counts, local environment, instrument identity, timestamps, observed coverage and code revision. HTTP 200, WS ACK, a synthetic fixture and a REST snapshot do not prove a live L2 stream or a historical dataset. Empty/stale data is not zero. No silent success, no synthetic production data. Preserve raw licensed data only in authorized storage outside Git. Report all results in Vietnamese, keep code and identifiers in English.
 
+## Tiếp nối trong IDE
+
+Bắt đầu từ [bàn giao IDE](docs/LOCAL_IDE_HANDOFF.md) và [prompt tiếp nối](prompts/RESUME_LOCAL_IDE.md). Đối chiếu index trạng thái với manifest và runtime thực tế, rồi chờ mục tiêu phát triển của operator.
+
 ## Exit
 Chạy suite offline và ghi bằng chứng thực tế. Probe/capture cần phạm vi quyền riêng. Cập nhật HANDOFF, EVIDENCE và lessons. Giữ cổng độc lập, thực nghiệm và vận hành theo bằng chứng.

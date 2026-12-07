@@ -9,6 +9,8 @@ bash start.sh fixture
 
 Mở `http://127.0.0.1:8765/`; Ctrl+C để dừng. [Cài Linux và Windows qua WSL2](docs/INSTALLATION.md)
 
+[Bàn giao IDE cục bộ](docs/LOCAL_IDE_HANDOFF.md) · [Prompt tiếp nối cho agent](prompts/RESUME_LOCAL_IDE.md) · [Kiểm kê dữ liệu](docs/DATA_RECOVERY_INVENTORY.md)
+
 Luồng thật gồm profile root/quota, discovery hoặc nhập archive, normalize/reconstruct Foundation, đăng ký dataset, build/replay và serve/query. [Lệnh dữ liệu thật](docs/DATA_BOOTSTRAP.md)
 
 [Kiến trúc](docs/OBSERVATORY_SCOPE_V1.md) · [Hợp đồng đo](docs/MEASUREMENT_CONTRACT_V1.md) · [Đặc tả họ](docs/BEHAVIOR_CONTRACT_V1.md) · [Schema case](docs/CASE_SCHEMA_V1.md) · [Terminal](docs/OBSERVATORY_USER_GUIDE.md)

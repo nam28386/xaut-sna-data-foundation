@@ -183,3 +183,17 @@ Phiên tải đồng thời trước khi sửa ghi 3 trade đúng cùng mã quy�
 Mã thực chạy `85547624a99b3052eb4fc748a9bd06a2f207226e`. Bộ test Linux trả 0 và đạt 85/85. Fixture có 2.366 dòng đo, 360 trạng thái và 312 case ứng viên. Dataset thật tổng hợp 47.898 dòng đo, 10.720 trạng thái và 4.455 case ứng viên. Replay cửa sổ Binance USD-M đối chiếu theo `anchor_ns` với run cả ngày cho kết quả trùng toàn bộ 302 dòng đo, 81 trạng thái và 1.218 đánh giá sau khi bỏ timestamp xử lý. Hai checksum SQLite nguồn khớp hồ sơ đã đóng băng. Ảnh công bố lấy từ fixture. Trạng thái G7/G8 và O5/O6 vẫn `NOT_RUN`.
 
 [Manifest nghiệm thu đóng gói](evidence/productization-v1.json) · [Báo cáo](docs/PRODUCTIZATION_REPORT.md)
+
+## Kiểm khi chốt repository cho IDE
+
+Trên Linux x86_64 với Python 3.12.14 và uv 0.13.9, ứng viên bàn giao chạy các lệnh sau:
+
+| Lệnh | Kết quả trước khi commit |
+| --- | --- |
+| `uv sync --locked --python 3.12` | Exit 0. Môi trường khớp lock. |
+| `uv run --locked python scripts/check_contracts.py` | Exit 0. 18 đặc tả họ, 24 năng lực, 14 phép kiểm REST theo hợp đồng. |
+| `uv run --locked python -m unittest discover -s tests -v` | Exit 0. 85/85 test đạt. |
+| `uv run --locked python scripts/check_release_tree.py` | Exit 0. Các tệp staged qua phép kiểm kiểu artifact và mẫu credential. |
+| `UV_OFFLINE=1 bash start.sh fixture` | Exit 0 cho lượt kiểm HTTP. Trang chính trả 200, `/api/health` trả `OK` và `synthetic`. Tiến trình được dừng sau kiểm. |
+
+Release tree checker dựa trên tên, loại tệp và một số mẫu credential. Đối chiếu thêm danh sách staged, nội dung tài liệu mới và quy tắc ignore; các mục bị bỏ qua quanh checkout là môi trường ảo, cache Python và log probe cục bộ. Không có workflow thực thi bắt buộc chỉ nằm trong Cloud. Kho thật chỉ được kiểm kê và đối chiếu hash. Kết quả clone lại từ GitHub và SHA cuối được ghi ở draft PR #2. [Kiểm kê dữ liệu](docs/DATA_RECOVERY_INVENTORY.md)

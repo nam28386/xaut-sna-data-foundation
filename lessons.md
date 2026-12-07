@@ -46,3 +46,8 @@
 - Chọn dataset theo catalog bất biến và remap root bằng đường dẫn con đã xác minh. Giữ checksum các manifest lịch sử để kiểm được bản sao.
 - So replay theo `anchor_ns`. Timestamp sự kiện gốc và thời điểm một quan sát xuất hiện trên đồng hồ replay có vai trò khác nhau.
 - Lưu censoring cuối run trong phần kết quả hồi cứu. Kiểm prefix bằng cách append dữ liệu và đối chiếu NOW cùng các chuyển tiếp ở cùng cursor.
+
+## Bàn giao IDE
+
+- Dùng index trạng thái ngắn trỏ vào manifest đã có. Đối chiếu SHA giao hàng bằng Git tag, remote và PR để giữ manifest độc lập với commit chứa nó.
+- Phục hồi archive qua hash nguồn và metadata; capture mới có clocks và lineage riêng. Kiểm quyền chuyển kho trước khi coi dữ liệu live gốc là khả dụng tại IDE.

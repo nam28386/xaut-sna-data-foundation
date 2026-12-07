@@ -19,3 +19,22 @@ __pycache__/
 *.csv.gz
 *.zip
 *.zst
+
+# Profile cục bộ và kết quả chạy
+*.local.json
+/datasets/
+/observatory-runs/
+/.xaut-quota.lock
+*.sqlite-journal
+*.sqlite3-journal
+*.sqlite-wal
+*.sqlite3-wal
+*.sqlite-shm
+*.sqlite3-shm
+*.duckdb.wal
+*.wal
+*.journal
+*.pem
+*.key
+/credentials.json
+/.secrets/

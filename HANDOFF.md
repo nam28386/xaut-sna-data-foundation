@@ -50,3 +50,9 @@ Nhánh `xaut/sna-observatory-v1`, phần mã tạo bằng chứng ở `6c4045be8
 Nhánh `xaut/sna-observatory-release-candidate` bắt đầu từ V1 đóng băng. Dùng profile để chọn root được cấp quyền, tạo dataset bất biến, rồi chạy build, replay và terminal. Checkout Linux sạch cài được từ lock và đạt 85/85 test. Bản chạy thật đọc lại kho tạm hiện có, tái lập tape riêng và không mở tải mới. Chromium đã kiểm 12 workspace trên fixture và dữ liệu thật. Launcher WSL2 có quy trình sử dụng và cần một lượt kiểm thực tế trên Windows.
 
 [Ma trận nghiệm thu](docs/PRODUCTIZATION_REPORT.md) · [Manifest](evidence/productization-v1.json) · [Handoff review độc lập](prompts/INDEPENDENT_RELEASE_REVIEW.md)
+
+## Chốt repository cho IDE cục bộ
+
+Bắt đầu từ ứng viên `584d1b33d525129c0340bae7ee58434642c28cb6`. Điểm vào mới tập hợp lệnh clone, môi trường khóa, fixture, quy trình dữ liệu thật và cách mở nhánh tiếp theo từ tag ứng viên. Các capture thật gốc giữ trạng thái `ORIGINAL_LIVE_DATA_NOT_PORTABLE` theo quyền hiện tại. Đối chiếu bản clone đích với SHA giao hàng ở draft PR #2.
+
+[Bàn giao IDE](docs/LOCAL_IDE_HANDOFF.md) · [Prompt tiếp nối](prompts/RESUME_LOCAL_IDE.md) · [Index trạng thái](configs/project-state.json) · [Kiểm kê dữ liệu](docs/DATA_RECOVERY_INVENTORY.md)
