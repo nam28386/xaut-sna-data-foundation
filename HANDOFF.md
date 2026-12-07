@@ -32,3 +32,9 @@ Checkout /workspace/xaut-sna-data-foundation, nhánh xaut/final-data-foundation-
 - Mức vừa cho đối chiếu Bybit. Open của nến chính thức trong 14 mẫu bằng close phút trước; chưa dùng định nghĩa đó thay cho OHLC trade-only.
 
 [Manifest mới](evidence/final-data-foundation-2026-12-07.json) · [Ma trận JSON](evidence/final-coverage-2026-12-07.json) · [Bằng chứng](EVIDENCE.md)
+
+## Bàn giao ứng viên remediation V2
+
+Nhánh phát triển `xaut/data-foundation-remediation-v2`. Revision mã tạo bằng chứng `08027b2b63602af270bf8f12879088e398df278c`. Sau khắc phục, 62/62 test đạt. Coverage strict là 21/24 mẫu, 20/24 pipeline và 16/18 họ có overlap. Sáu phiên replay tái lập 20.146 BBO và 167.266 mức checkpoint. Dùng `BookAsOf`, mask BBO/OFI và lineage từng mức depth khi phát triển Measurement Engine offline. Trong hồ sơ V2, G0 PASS, G1–G6 PARTIAL, G7/G8 NOT_RUN. Các nội dung phía trên là bàn giao của ứng viên trước đó.
+
+[Khắc phục và quy trình retest](docs/REMEDIATION_REPORT.md) · [Test thực chạy](evidence/remediation-test-results-v2.json) · [Hồi quy](evidence/remediation-real-data-v2.json) · [Coverage](evidence/remediation-coverage-v2.json) · [Readiness](docs/MEASUREMENT_READINESS_V2.md)

@@ -27,3 +27,10 @@
 - Thứ tự dựng lại theo update ID có thể khác thứ tự nhận các nguồn đầu vào. Giữ timestamp nhận gốc và dùng mốc đủ đầu vào riêng khi kiểm causal/as-of.
 - Quote ticker, timestamp matching engine và trạng thái book quan sát gần nhau là ba loại bằng chứng khác nhau. Tuổi quote native vắng mặt phải giữ null.
 - Độ phủ họ theo điểm neo dùng khả năng tương thích công cụ, clock, bar đã đóng trước neo và ngưỡng độ mới book. Một tập điểm neo đạt là mẫu kỹ thuật, chưa đủ lịch sử cho nghiên cứu hành vi.
+
+## Remediation V2
+
+- Kiểm SHA trước khi đọc artifact, sau đó đối chiếu schema, identity, raw ref, vai trò và cửa sổ theo loại dữ liệu. Phân biệt tái lập claim với kiểm artifact. Một tỷ lệ coverage giữ nguyên vẫn có thể chứa ít quan sát được chấp nhận hơn.
+- Giữ trạng thái sequence, tính đủ điều kiện BBO và quality interval theo epoch. Snapshot REST ghép vào epoch WS tương ứng và không làm input-ready lùi. Mốc input-ready của level không xác định tuổi resting quote.
+- File publish và SQLite commit có biên crash riêng. Quarantine giữ dấu vết cho file chưa commit, staging dở và catalog sai. Khóa và ngân sách chung cần áp trước khi staging, kể cả dự phòng journal.
+- Tách kết quả test của tác nhân triển khai khỏi G7 độc lập. Giữ capture 24 giờ và dữ liệu tùy chọn theo đúng quyền và trạng thái bằng chứng.

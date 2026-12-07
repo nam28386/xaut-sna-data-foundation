@@ -163,3 +163,11 @@ L50 dùng ping protocol có sẵn hoặc chỉ ping cấp ứng dụng đều nh
 **E037 — Bàn giao.** 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 16/18 họ có đầu vào nghiệm thu trùng cửa sổ. Kho dùng 71084205 byte/1 GiB. Các đường dẫn, hash, số hàng, clock, ID run, ngưỡng as-of, các điểm neo và trạng thái từng cổng có trong [manifest](evidence/final-data-foundation-2026-12-07.json) và [ma trận](evidence/final-coverage-2026-12-07.json). G7 và G8 giữ NOT_RUN.
 
 Phiên tải đồng thời trước khi sửa ghi 3 trade đúng cùng mã quyền chọn. Phiên khôi phục giữ đúng mã và nhận tape công khai theo underlying, nhưng có 0 trade đúng strike trong cửa sổ mới. Không ghép trade của lần trước vào lần khôi phục để hoàn thành F08/F09. Dữ liệu Derive XAUT/USDC được chuẩn hóa lại từ raw cũ theo schema clock mở rộng và vẫn là bằng chứng bổ sung độc lập.
+
+## Hồi quy khắc phục V2
+
+**E037 · Replay và kiểm dữ liệu V2.** Run `remediation-v2-bb012a5648474b448dc85e88bc9dc369` dùng archive và sáu kết nối đã cấp quyền. Kết quả 114.770 execution khớp volume/count của 1.440 M1, tái phát 20.146 BBO và 167.266 mức checkpoint. Parquet mới có đường dẫn riêng ngoài Git, tổng kho sau run 83.964.207 byte trên 1 GiB. Không thu thêm payload. [Manifest hồi quy](evidence/remediation-real-data-v2.json)
+
+**E038 · Coverage theo artifact và điều kiện epoch.** Strict verifier đọc schema, identity, lineage và xây lại neo từ tape/L2. 83 quan sát được nghiệm thu so với 116 khai báo của bảng cũ. Tổng 21/24 mẫu, 20/24 pipeline, 16/18 họ, F01 306, F05/F18 454 neo. 1.166 ticker Bybit có 314 L25 link và 0 dòng tuổi quote native. [Coverage V2](evidence/remediation-coverage-v2.json)
+
+**E039 · Crash consistency và giới hạn quota.** 62 test đạt trong đó có kiểm crash ở bốn biên, ghi SQLite lỗi, file thiếu/hỏng, quota staging/journal, writer cạnh tranh và collector dừng khi hết quota. Kho phiên giữ hash manifest cũ. Đây là retest của tác nhân triển khai. G7/G8 giữ NOT_RUN. [Test](evidence/remediation-test-results-v2.json) · [Phát hiện](evidence/remediation-findings-v2.json)
