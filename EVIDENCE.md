@@ -44,3 +44,13 @@ a6df7a0188fba7a0adac897e92e6df43e352b8605bb52e9c925daee5ecceaa46  evidence/phase
 ```
 
 Các giá trị băm trên thuộc tệp tổng hợp kết quả, không phải checksum thị trường. Quy trình chạy lại và tiêu chí chuyển giai đoạn ở [HANDOFF.md](HANDOFF.md). Ma trận 18 họ ở [COVERAGE.md](COVERAGE.md).
+
+## Khôi phục nhánh và triển khai kiểm thử biệt lập
+
+| Mã | Thời gian UTC | Phép kiểm | Quan sát |
+|---|---|---|---|
+| E009 | 07:29–07:37 | `git status`, `git branch -vv`, `git log -5 --oneline`, `git remote -v`, `git ls-remote --heads origin`; lần đọc chính sách Cloud mới | Đã khôi phục và xuất bản nhánh `xaut/phase-0-1` từ commit `f56957b`. `main` vẫn ở `a221579`. Máy dùng cấu hình đã xuất bản hiện hành, `restricted` và `allowed_hosts=[]`. Nháp quyền mạng revision 3 có 13 hostname, chưa có hiệu lực trên máy này. Lần khôi phục gửi 0 probe thị trường mới để tránh lặp lỗi cùng chính sách. |
+| E010 | 07:35–07:37 | `uv sync --locked --python 3.12`; `uv run --locked python scripts/check_contracts.py`; `uv run --locked python -m unittest discover -s tests -v`; CLI foundation | 23 kiểm thử ngoại tuyến đạt. HTTP và WS mô phỏng kiểm archive khớp checksum, sai checksum, duplicate, mở lại không tải lặp, giới hạn capture, snapshot/delta tách kết nối, mất chuỗi và hồi phục. SQLite, gzip JSONL, file Parquet và truy vấn DuckDB thực chạy trong thư mục tạm tổng hợp. |
+| E011 | 07:36–07:37 | Phát lại và đối chiếu fixture | Phát lại cùng đầu vào cho cùng hash. DuckDB đọc 3 checkpoint: 1 `RECOVERING`, 1 `VALID_REPLAY`, 1 `INVALID`. Parquet giao dịch giữ Decimal, tách aggregate/individual, giữ `null` cho đơn vị và thời điểm khả dụng chưa biết. Kiểm tra sửa hỏng chunk chủ động từ chối checksum lệch. |
+
+Đợt khôi phục ghi **0 payload thị trường thật**. Lịch sử P0/P1 chưa có một ngày thực xác minh. Mốc 60–120 giây và soak 15 phút chưa chạy với nguồn thật. Trạng thái đã đọc chính sách Cloud và kết quả fixture có phạm vi riêng.

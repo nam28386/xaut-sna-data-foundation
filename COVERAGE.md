@@ -51,3 +51,7 @@
 | historical_trades | BLOCKED | Danh mục Binance/Bybit, metadata Tardis | E003 |
 | historical_l2 | BLOCKED | Danh mục Bybit và metadata Tardis, mẫu miễn phí chưa kiểm | E003, E006 |
 | external_event_reference | NOT_RUN | Nguồn thời điểm công bố sự kiện XAUT/GC/USD/lãi suất cần hợp đồng riêng | — |
+
+## Cập nhật đợt khôi phục
+
+[Đăng ký nguồn](SOURCE_REGISTRY.md) ghi thêm từng venue, mã ứng viên, endpoint, xác thực, số payload, độ phủ, đồng hồ, đơn vị và tình trạng toàn vẹn. Kiểm thử kho, archive, replay và SQL trên dữ liệu tổng hợp là bằng chứng kỹ thuật [E010–E011](EVIDENCE.md#khôi-phục-nhánh-và-triển-khai-kiểm-thử-biệt-lập). Trạng thái đầu vào của 18 họ vẫn dựa trên payload từ nguồn nên bảng trên giữ nguyên.

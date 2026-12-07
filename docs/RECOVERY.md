@@ -1,0 +1,10 @@
+# Chạy tiếp sau khi có quyền mạng
+
+Tài liệu này mô tả các lệnh của nhánh hiện tại. Bản gốc `docs/BUILD_PLAN.md` và `docs/CLOUD_SETUP.md` chưa có trong Git hoặc trong tệp người dùng cung cấp.
+
+1. Mở một task mới từ cấu hình Cloud đã xuất bản có các hostname trong [danh mục](../SOURCE_REGISTRY.md), chọn repo và nhánh `xaut/phase-0-1`. Kiểm tra chính sách thực thi của task mới trước khi gửi yêu cầu.
+2. Chạy các lệnh kiểm hợp đồng trong [HANDOFF](../HANDOFF.md). Dùng bộ probe chính thức để xác nhận một điểm vào cho mỗi máy chủ cần dùng. Dựa trên phản hồi thực tế để mở rộng đến các kênh và mã liên quan. Dừng với hostname bị proxy hoặc nguồn từ chối. Kiểm quyền lưu trữ trước khi chạy lệnh tạo dữ liệu raw.
+3. Sau khi xác minh metadata, dùng `python -m foundation backfill --help` để tải đúng một tệp ZIP của ngày UTC đã đóng trên Binance, và `python -m foundation collect --help` để thu đúng một topic WS trong 60–120 giây. Cả hai yêu cầu vị trí lưu bên ngoài Git được phép, khóa nhận diện công cụ đã xác minh, dung lượng và chính sách giữ dữ liệu do người vận hành cung cấp.
+4. Dùng `python -m foundation replay --help` để ghi checkpoint Parquet, và `python -m foundation audit --help` để kiểm số dòng từng trạng thái bằng DuckDB. Với Binance depth, truyền thêm `--snapshot-connection-id` từ bản tóm tắt capture. Dùng `python -m foundation normalize-trades --help` cho trade tape. Giữ đơn vị null khi chưa xác minh.
+5. Mỗi lần xuất Parquet hiện hỗ trợ một ngày UTC theo đồng hồ nhận ở ứng dụng. Archive CSV giữ riêng ngày UTC của đồng hồ gốc. Hạn mức dung lượng hiện áp dụng cho object raw và từng bảng Parquet, chưa tính staging/SQLite vào tổng dung lượng. Thời gian lưu được ghi vào manifest; chưa có tiến trình tự xóa. Snapshot REST ban đầu được liên kết theo update ID, không giả lập thứ tự tổng thể qua hai kết nối.
+6. Sau khi có payload thật, kiểm lại vị trí timestamp tại thời điểm đọc qua thư viện, quy tắc L2 theo venue, giới hạn độ sâu và chênh lệch với REST, rồi ghi coverage từng nguồn. Chưa có tự nối lại hoặc xin snapshot mới khi gap phát sinh trong cùng phiên, chưa có soak thực, và chưa có chuẩn hóa toàn bộ option/futures state.
