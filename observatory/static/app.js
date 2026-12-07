@@ -27,7 +27,8 @@ const stateLabels={price:"Cấu trúc giá",flow:"Dòng khớp có dấu",liquid
   volatility:"Biến động",auction:"Đấu giá",cross_venue:"Liên sàn",futures:"Futures",options:"Quyền chọn",quality:"Chất lượng"};
 const colors=["#edc879","#51d3a6","#69bded","#ef8292"];
 const filters={};
-let manifest,registry,view="overview",timer,sequence=0;
+let manifest,registry,view="overview",timer,sequence=0,exact=null,diagnosticsByScale=false,showFollowup=false;
+const dataset=by("dataset"),venue=by("venue"),instrument=by("instrument");
 const decimal = v => v==null||!Number.isFinite(Number(v))?null:Number(v);
 const fmt = v => decimal(v)==null?"—":new Intl.NumberFormat("vi",{maximumFractionDigits:4}).format(Number(v));
 const utc = v => v?new Intl.DateTimeFormat("vi-VN",{timeZone:"UTC",dateStyle:"short",timeStyle:"medium"})
@@ -56,12 +57,21 @@ function table(headers,rows){
   }
   return box;
 }
+function range(){
+  const chosen=manifest?.scopes[scope.value];
+  const lower=BigInt(chosen?.first_ns||0),upper=BigInt(chosen?.last_ns||0);
+  const from=by("rangeStart").value?BigInt(Date.parse(by("rangeStart").value+"Z"))*1000000n:lower;
+  const to=by("rangeEnd").value?BigInt(Date.parse(by("rangeEnd").value+"Z"))*1000000n:upper;
+  const a=from>lower?from:lower,b=to<upper?to:upper;
+  return a>b?[a,a]:[a,b];
+}
 function cursor(){
-  const chosen=manifest?.scopes[scope.value], a=BigInt(chosen?.first_ns||0), b=BigInt(chosen?.last_ns||0);
+  const [a,b]=range();
+  if(exact!==null&&exact>=a&&exact<=b)return String(exact);
   return String(a+(b-a)*BigInt(slider.value)/1000n);
 }
 function query(extra={}){
-  return new URLSearchParams({scope:scope.value,cursor:cursor(),...extra});
+  return new URLSearchParams({dataset:dataset.value||"0",scope:scope.value,cursor:cursor(),after:String(range()[0]),...extra});
 }
 async function api(path,extra={}){
   const response=await fetch(path+"?"+query(extra)), result=await response.json();
@@ -85,7 +95,7 @@ function draw(canvas,rows,fields,candle,markers){
   const width=Math.max(canvas.clientWidth,200),height=canvas.clientHeight||270,dpr=window.devicePixelRatio||1;
   canvas.width=width*dpr;canvas.height=height*dpr;
   const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
-  const time=rows.map(r=>BigInt(r.anchor_ns)),first=BigInt(manifest.scopes[scope.value].first_ns),last=BigInt(cursor());
+  const time=rows.map(r=>BigInt(r.anchor_ns)),first=range()[0],last=BigInt(cursor());
   const span=Number(last-first)||1;
   const left=58,right=width-14,top=17,bottom=height-28;
   const get=(row,k)=>decimal(row.values[k]);
@@ -192,7 +202,7 @@ async function detail(id,target,outcomes=false){
 async function refresh(){
   if(!manifest||!scope.value)return;
   const nonce=++sequence,selected=manifest.scopes[scope.value],page=workspaces.find(r=>r[0]===view);
-  by("cursorTime").textContent=utc(cursor());by("pageTitle").textContent=page[1];
+  by("cursorTime").textContent=utc(cursor());by("exactCursor").value=cursor();by("pageTitle").textContent=page[1];
   by("notice").textContent=selected.clock==="archive_event_utc_simulated"?
     "Đồng hồ sự kiện mô phỏng · Không có L2 lịch sử":"Đồng hồ nhận collector · Dữ liệu thu theo phiên";
   const body=element("div",null,"stack");
@@ -205,18 +215,37 @@ async function refresh(){
       q.append(table(["Hạng mục","Trạng thái"],[["Tardis historical L2","BLOCKED_PENDING_HOST_APPROVAL"],
         ["Tuổi quote native","PARTIAL"],["Thanh lý","SUBSCRIBED_NO_EVENT_OBSERVED"],
         ["Tham chiếu sự kiện","NOT_RUN"],["G7 / G8","NOT_RUN"],["Quy tắc quan sát","NOT_VALIDATED"]]));
+      const limitations=manifest.dataset?.limitations||{};
+      if(Object.keys(limitations).length)q.append(table(["Nguồn","Trạng thái của dataset"],Object.entries(limitations)));
       body.append(p,q);
     }else if(view==="overview"){
-      const [rows,state,episodes]=await Promise.all([api("/api/series",{groups:page[3].join(","),scale:scale.value}),
+      const overlay=by("overlay").value;
+      const [rows,state,episodes]=await Promise.all([api("/api/series",{groups:[...new Set([...page[3],...(overlay?[overlay]:[])])].join(","),scale:scale.value}),
         api("/api/state"),api("/api/episodes")]);
       const columns=element("div",null,"columns");columns.append(chart(plots.price[0],rows,episodes),stateBox(state));
       body.append(metrics(rows),columns,chart(plots.price[1],rows));
+      const overlaySpec={M02:plots.flow[1],M03:plots.book[0],M04:plots.book[2],M08:plots.wave[0]}[overlay];
+      if(overlaySpec)body.append(chart(overlaySpec,rows));
     }else if(view==="families"){
-      const data=await api("/api/families"),card=section("Mười tám họ quan sát","Thử nghiệm · chưa kiểm định");
+      const [data,diagnostics]=await Promise.all([api("/api/families"),api("/api/diagnostics",
+        {by_scale:diagnosticsByScale?"1":"0",outcome:showFollowup?"1":"0"})]);
+      const card=section("Mười tám họ quan sát","Thử nghiệm · chưa kiểm định");
       card.append(table(["Họ","Tên gốc","Kết quả theo phạm vi","Điều kiện đề xuất"],
         Object.entries(registry.families).map(([id,f])=>[id,registry.family_contracts[id].name,
           data.filter(r=>r.family_id===id).map(r=>r.status+" ("+r.n+")").join(" · ")||"BLOCKED_BY_DATA",f.premise])));
-      body.append(card);
+      const diag=section("Chẩn đoán mật độ ứng viên","Mốc và episode có thể chồng lấn");
+      const tools=element("div",null,"filters");
+      const grouped=element("button",diagnosticsByScale?"Gộp các khung":"Tách theo khung");
+      grouped.onclick=()=>{diagnosticsByScale=!diagnosticsByScale;refresh();};
+      const outcome=element("button",showFollowup?"Ẩn thống kê hậu nghiệm":"Xem thống kê hậu nghiệm");
+      outcome.onclick=()=>{showFollowup=!showFollowup;refresh();};tools.append(grouped,outcome);
+      diag.append(tools,table(["Họ","Khung","Đủ điều kiện","Tỷ lệ kích hoạt","Episode","Chồng lấn","Có parent","Liên kết episode trước","Chất lượng","Censor quan sát","Giây quan sát"],
+        diagnostics.rows.map(r=>[r.family_id,r.scale,r.eligible_anchors,r.activation_rate==null?"—":fmt(r.activation_rate*100)+"%",
+          r.candidate_episodes,r.overlap_episodes,r.parent_linked,r.prior_episode_linked,
+          Object.entries(r.case_quality_counts||{}).map(([k,v])=>k+" "+v).join(" · "),r.quality_censored,fmt(r.mean_observed_duration_seconds)])));
+      if(showFollowup)diag.append(table(["Họ","Khung","Có hậu nghiệm","Censor khi kết thúc run"],
+        (diagnostics.retrospective||[]).map(r=>[r.family_id,r.scale,r.available_followup,r.run_censored])));
+      body.append(card,diag);
     }else if(view==="library"){
       const rows=await api("/api/cases",Object.fromEntries(Object.entries(filters).filter(([,v])=>v)));
       const card=section("Thư viện tình huống","Hồ sơ theo con trỏ"),options=element("div",null,"filters"),target=element("div");
@@ -253,12 +282,36 @@ async function refresh(){
     if(nonce===sequence)host.replaceChildren(body);
   }catch(e){if(nonce===sequence)host.replaceChildren(none(e.message));}
 }
+function populateScopes(){
+  const all=Object.entries(manifest.scopes).filter(([,x])=>x.first_ns);
+  const previous=scope.value;
+  scope.replaceChildren();
+  for(const [id,x] of all){
+    if((!venue.value||x.venue===venue.value)&&(!instrument.value||x.key.includes(":"+instrument.value+":")))
+      scope.append(new Option(id,id));
+  }
+  if([...scope.options].some(v=>v.value===previous))scope.value=previous;
+  if(!scope.value)host.replaceChildren(none("Không có phạm vi theo bộ lọc công cụ."));
+}
+async function loadDataset(){
+  manifest=await api("/api/manifest");
+  by("dataMode").textContent=manifest.mode==="synthetic"?"FIXTURE TỔNG HỢP":"DỮ LIỆU ĐÃ LƯU";
+  const rows=Object.values(manifest.scopes);
+  venue.replaceChildren(new Option("Tất cả venue",""),...[...new Set(rows.map(r=>r.venue))].sort().map(v=>new Option(v,v)));
+  instrument.replaceChildren(new Option("Tất cả instrument",""),...[...new Set(rows.map(r=>r.key.split(":")[2]))].sort().map(v=>new Option(v,v)));
+  populateScopes();
+  const preferred=[...scope.options].find(x=>x.value.startsWith("archive-binance-perpetual"));
+  if(preferred)scope.value=preferred.value;
+  reset();refresh();
+}
+function reset(){
+  exact=null;slider.value=1000;by("rangeStart").value="";by("rangeEnd").value="";
+}
 async function init(){
   try{
-    [manifest,registry]=await Promise.all([fetch("/api/manifest").then(v=>v.json()),fetch("/api/registry").then(v=>v.json())]);
-    by("dataMode").textContent=manifest.mode==="synthetic"?"FIXTURE TỔNG HỢP":"DỮ LIỆU ĐÃ LƯU";
-    for(const [id,info] of Object.entries(manifest.scopes))if(info.first_ns)scope.append(new Option(id,id));
-    if(manifest.scopes["archive-perpetual"])scope.value="archive-perpetual";
+    const [available,contract]=await Promise.all([api("/api/datasets"),api("/api/registry")]);
+    registry=contract;
+    for(const item of available)dataset.append(new Option(item.label+" · "+item.mode,item.id));
     const nav=by("nav");
     for(const [id,label,ico] of workspaces){
       const b=element("button");b.append(element("span",ico,"nav-icon"),element("span",label));
@@ -266,22 +319,34 @@ async function init(){
       b.onclick=()=>{view=id;for(const n of nav.children)n.removeAttribute("aria-current");b.setAttribute("aria-current","page");refresh();};
       nav.append(b);
     }
-    scope.onchange=()=>{slider.value=1000;refresh();};
-    scale.onchange=()=>refresh();
-    slider.oninput=()=>{by("cursorTime").textContent=utc(cursor());};
+    dataset.onchange=()=>loadDataset().catch(e=>{by("notice").textContent=e.message;});
+    venue.onchange=instrument.onchange=()=>{populateScopes();reset();refresh();};
+    scope.onchange=()=>{reset();refresh();};
+    scale.onchange=by("overlay").onchange=()=>refresh();
+    by("rangeStart").onchange=by("rangeEnd").onchange=()=>{exact=null;refresh();};
+    by("exactCursor").onchange=()=>{
+      try{
+        if(!/^[0-9]+$/.test(by("exactCursor").value))throw Error("Nhập UTC nanosecond nguyên.");
+        const value=BigInt(by("exactCursor").value),[a,b]=range();
+        if(value<a||value>b)throw Error("Neo nằm ngoài cửa sổ.");
+        exact=value;slider.value=a===b?1000:Number((value-a)*1000n/(b-a));refresh();
+      }catch(e){by("notice").textContent=e.message;}
+    };
+    slider.oninput=()=>{exact=null;by("cursorTime").textContent=utc(cursor());by("exactCursor").value=cursor();};
     slider.onchange=()=>refresh();
     const play=by("play");
     play.onclick=()=>{
       if(timer){clearInterval(timer);timer=null;play.textContent="▶ Phát lại";return;}
+      exact=null;
       if(Number(slider.value)===1000)slider.value=0;
       play.textContent="❚❚ Tạm dừng";refresh();
       timer=setInterval(()=>{
-        slider.value=Math.min(1000,Number(slider.value)+20);refresh();
+        slider.value=Math.min(1000,Number(slider.value)+20*Number(by("speed").value));refresh();
         if(Number(slider.value)===1000){clearInterval(timer);timer=null;play.textContent="▶ Phát lại";}
       },550);
     };
     let debounce;window.addEventListener("resize",()=>{clearTimeout(debounce);debounce=setTimeout(refresh,150);});
-    refresh();
-  }catch(error){by("notice").textContent="Không đọc được terminal: "+error.message;}
+    await loadDataset();
+  }catch(e){by("notice").textContent="Không đọc được terminal: "+e.message;}
 }
 init();

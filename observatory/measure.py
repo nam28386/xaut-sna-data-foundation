@@ -412,13 +412,14 @@ class PeerIndex:
 
 
 def timelines(scope):
-    end = scope.end_ns if scope.end_ns is not None else max((e.time for e in scope.events), default=0)
-    if scope.start_ns is None:
-        start = min((e.time for e in scope.events),default=end)
-    else:
-        start = scope.start_ns
+    last = max((e.time for e in scope.events),default=0)
+    first = min((e.time for e in scope.events),default=last)
+    end = min(scope.end_ns,last) if scope.end_ns is not None else last
+    start = max(scope.start_ns,first) if scope.start_ns is not None else first
     events = [e for e in scope.events if e.time <= end]
-    if scope.tick_ns and scope.clock == "collector_receive_utc":
+    if scope.tick_ns and (scope.clock == "collector_receive_utc" or not any(e.kind=="bar" for e in events)):
+        if max(0,end-start)//scope.tick_ns > 110_000:
+            raise ValueError("Replay vượt giới hạn số mốc; chọn phạm vi hẹp hơn.")
         first = (start+scope.tick_ns-1)//scope.tick_ns*scope.tick_ns
         events.extend(Event(t,"tick",{},"") for t in range(first,end+1,scope.tick_ns))
     order = {"instrument":0,"futures":1,"options":1,"book":2,"trade":3,"bar":4,"tick":5}

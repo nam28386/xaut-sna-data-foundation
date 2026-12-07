@@ -1,9 +1,7 @@
-# Goal / scope v1
+# Mục tiêu XAUT SNA
 
-Project ID: xaut-sna-data-foundation. Status: DESIGN_ONLY / LIVE_NOT_RUN / NOT_REVIEWED.
+Data Foundation V2 `17450ba7a0621f99a9411a21eb4f469b997cfddb` giữ phạm vi thu, lưu và replay dữ liệu XAUT công khai, provenance và cổng G0–G8 theo hợp đồng đóng băng.
 
-Build first a reproducible data foundation for all 18 SNA families, not family classifiers. Historical bootstrap (30 days target only after one real day verifies), bounded live capture, valid L2 replay, options chain and trades, synchronized cross-venue inputs. Target no paid API spend; cloud compute/storage may have costs. All live or historical availability is initially UNVERIFIED.
+Observatory downstream dùng 12 nhóm đo, 18 đặc tả quan sát, episode, case, replay và terminal offline. Release candidate bổ sung cài đặt, portable dataset, bootstrap hữu hạn, diagnostics và bàn giao. Phạm vi là quan sát thử nghiệm, không nhận dạng tác nhân hoặc thực hiện giao dịch, backtest lợi nhuận, tối ưu ML hay tự triển khai.
 
-P0: Binance XAUT spot and USD-M perp (instrument metadata, historical M1/trades, live trade/BBO/L2, mark/index/OI/funding); Bybit XAUT spot and linear perpetual (same, liquidation where available). P1: Bybit XAUT options chain (metadata, quotes, OI, IV, Greeks), public options trade tape and selected L2; Derive public derivatives as independent optional confirmation; historical L2 discovery (Bybit archives/Tardis free first-day samples). P2: discovery of dated futures only, optional external event/reference data for F01/F11 with separate identity and time contract. No hardcoded claims of listings or liquidity.
-
-Must support meaningful observations for F01-F18, with explicit partial/blocked mechanism labels. F07 inventory and F08/F09 hedge mechanisms are unidentifiable from public anonymous data alone. Cross-venue ordering is not causality. User's next phase is measurements, only after approval.
+[Phạm vi Observatory](docs/OBSERVATORY_SCOPE_V1.md) · [Nghiệm thu ứng viên](docs/RELEASE_CHECKLIST.md)

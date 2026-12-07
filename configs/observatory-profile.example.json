@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data_root": "/home/USER/XAUT data",
+  "output_dir": "observatory-runs",
+  "quota_bytes": 1073741824,
+  "storage_authorized": false,
+  "retention": "Operator-selected retention for this workspace"
+}

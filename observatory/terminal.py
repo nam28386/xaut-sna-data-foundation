@@ -44,10 +44,27 @@ def markdown(detail):
     return "\n".join(chunks)+"\n"
 
 
-def server_for(manifest,host="127.0.0.1",port=8765):
-    library=Library(manifest)
-    if host not in {"127.0.0.1","localhost","0.0.0.0"}:
-        raise ValueError("Chỉ hỗ trợ terminal cục bộ và cổng Cloud đã cho phép.")
+def server_for(manifest,host="127.0.0.1",port=8765,*,authorize_external=False):
+    paths=[manifest] if isinstance(manifest,(str,Path)) else list(manifest)
+    libraries={}
+    for i,path in enumerate(paths):
+        library=Library(path)
+        libraries[str(i)]=library
+    if not libraries or host not in {"127.0.0.1","localhost","0.0.0.0"}:
+        raise ValueError("Chỉ hỗ trợ terminal localhost hoặc bind có quyền riêng.")
+    if host=="0.0.0.0" and not authorize_external:
+        raise ValueError("Bind ngoài localhost cần --authorize-external-bind.")
+
+    def manifest_view(library):
+        m=library.manifest
+        allowed={"run","mode","version","revision","generated_utc","coverage_by_group","case_counts","budget_bytes",
+                 "empirical_validation","independent_release"}
+        scopes={key:{field:value for field,value in info.items() if field in
+                     {"key","venue","clock","session","first_ns","last_ns","measurements","capabilities"}}
+                for key,info in m["scopes"].items()}
+        dataset=m.get("dataset",{})
+        return {**{k:v for k,v in m.items() if k in allowed},"scopes":scopes,
+                "dataset":{k:v for k,v in dataset.items() if k in {"dataset","type","limitations","tape"}}}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,format,*args):
@@ -78,7 +95,12 @@ def server_for(manifest,host="127.0.0.1",port=8765):
 
         def do_GET(self):
             try:
+                origin=self.headers.get("Host","").split(":",1)[0].lower()
+                if host!="0.0.0.0" and origin not in {"127.0.0.1","localhost"}:
+                    return self.respond({"error":"Host loopback không hợp lệ."},status=HTTPStatus.FORBIDDEN)
                 route=urlsplit(self.path)
+                if route.scheme or route.netloc or ".." in route.path or "%" in route.path:
+                    return self.respond({"error":"Tuyến yêu cầu không hợp lệ."},status=HTTPStatus.BAD_REQUEST)
                 if len(route.query)>4096:
                     raise ValueError("Bộ lọc quá dài.")
                 q=parse_qs(route.query,max_num_fields=24)
@@ -95,10 +117,18 @@ def server_for(manifest,host="127.0.0.1",port=8765):
                 if route.path in static:
                     filename,mime=static[route.path]
                     return self.respond((ASSETS/filename).read_bytes(),kind=mime+"; charset=utf-8")
+                selection=get("dataset","0")
+                library=libraries.get(selection)
+                if library is None:
+                    raise ValueError("Dataset terminal không tồn tại.")
+                if route.path=="/api/datasets":
+                    return self.respond([{"id":key,"mode":lib.manifest["mode"],
+                                          "label":lib.manifest.get("dataset",{}).get("dataset","Observatory")+" · "+lib.manifest["run"][-8:]}
+                                         for key,lib in libraries.items()])
                 if route.path=="/api/health":
                     return self.respond({"status":"OK","mode":library.manifest["mode"],"run":library.manifest["run"]})
                 if route.path=="/api/manifest":
-                    return self.respond(library.manifest)
+                    return self.respond(manifest_view(library))
                 if route.path=="/api/registry":
                     return self.respond(config())
                 scope=get("scope")
@@ -117,6 +147,9 @@ def server_for(manifest,host="127.0.0.1",port=8765):
                     return self.respond(library.families(scope,cursor))
                 if route.path=="/api/episodes":
                     return self.respond(library.transitions(scope,cursor))
+                if route.path=="/api/diagnostics":
+                    return self.respond(library.diagnostics(scope,cursor,after=number("after",0),
+                                        by_scale=get("by_scale")=="1",followup=get("outcome")=="1"))
                 if route.path=="/api/cases":
                     return self.respond(library.search(scope=scope,cursor=cursor,family=get("family"),
                         after=number("after",0),instrument=get("instrument"),phase=get("phase"),
@@ -134,5 +167,8 @@ def server_for(manifest,host="127.0.0.1",port=8765):
                 return self.respond({"error":"Không tìm thấy tài nguyên."},status=HTTPStatus.NOT_FOUND)
             except ValueError as exc:
                 return self.respond({"error":str(exc)},status=HTTPStatus.BAD_REQUEST)
+            except Exception:
+                return self.respond({"error":"Không đọc được bảng của dataset đã chọn."},
+                                    status=HTTPStatus.INTERNAL_SERVER_ERROR)
 
     return ThreadingHTTPServer((host,port),Handler)

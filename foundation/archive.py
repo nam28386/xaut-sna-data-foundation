@@ -161,14 +161,36 @@ def fetch_daily(client, store, *, day, market, kind, instrument_key, code_revisi
             raise ValueError("Stored archive provenance mismatch")
         return provenance
     checksum_bytes = get_public(client, url + ".CHECKSUM", 1024)
+    expected_daily_digest(checksum_bytes, filename)
+    zipped = get_public(client, url, max_download)
+    return store_daily_bytes(store, zipped, checksum_bytes, day=day, market=market, kind=kind,
+                             instrument_key=instrument_key, code_revision=code_revision,
+                             max_uncompressed=max_uncompressed, max_rows=max_rows)
+
+
+def expected_daily_digest(checksum_bytes, filename):
     expected = re.fullmatch(rb"([0-9a-fA-F]{64})[ \t]+\*?" + re.escape((filename + ".zip").encode())
                             + rb"\s*", checksum_bytes)
     if expected is None:
         raise SourceError("INVALID_CHECKSUM_MANIFEST")
-    zipped = get_public(client, url, max_download)
+    return expected[1].decode().lower()
+
+
+def store_daily_bytes(store, zipped, checksum_bytes, *, day, market, kind, instrument_key, code_revision,
+                      max_uncompressed, max_rows):
+    if day >= datetime.now(timezone.utc).date() or not instrument_key:
+        raise ValueError("A closed UTC date and resolved XAUT instrument key are required")
+    url, filename = daily_url(day, market, kind)
+    run_id = f"binance:{market}:{kind}:{day.isoformat()}"
     calculated = digest(zipped)
-    if calculated != expected[1].decode().lower():
+    if calculated != expected_daily_digest(checksum_bytes, filename):
         raise SourceError("CHECKSUM_MISMATCH")
+    prior = list(store.iter_stream(run_id, "binance_archive", "https_daily"))
+    if prior:
+        if (len(prior) != 1 or prior[0][1]["instrument_key"] != instrument_key
+                or digest(prior[0][2]) != calculated):
+            raise ValueError("Stored archive provenance mismatch")
+        return prior[0][1]["provenance"]
     summary = validate_archive(zipped, filename, day, market, kind,
                                max_uncompressed=max_uncompressed, max_rows=max_rows)
     provenance = {

@@ -1,22 +1,20 @@
-# Chạy Observatory trên máy cục bộ
+# Dùng Observatory offline
 
-Từ checkout nhánh `xaut/sna-observatory-v1`, dùng Python 3.12 và lock hiện hữu:
+[Cài đặt Linux/WSL2](INSTALLATION.md) và [profile, bootstrap, import, build thật](DATA_BOOTSTRAP.md). Từ checkout, các lệnh chính:
 
 ```sh
 uv sync --locked --python 3.12
-uv run --locked python -m observatory inventory
-uv run --locked python -m observatory demo
+uv run --locked python -m observatory demo --fixture
+uv run --locked python -m observatory inventory --profile ./profile.local.json
+uv run --locked python -m observatory replay --profile ./profile.local.json --dataset DATASET_ID --from-utc 2026-12-01 --through-utc 2026-12-01
+uv run --locked python -m observatory query /path/to/manifest.json --family F13 --limit 5
+uv run --locked python -m observatory serve /path/to/manifest-A.json /path/to/manifest-B.json --port 8765
 ```
 
-`demo` thực hiện đo lường, replay, case và in đường dẫn manifest. Chạy với `--fixture` để sinh riêng dữ liệu tổng hợp nếu kho thật không còn, ví dụ `uv run --locked python -m observatory demo --fixture`. Chế độ thật dừng với lỗi truy cập khi thiếu artifact. Hãy giữ raw và Parquet ngoài Git. Mọi lần sinh thật dùng chung root/lock và hạn mức 1 GiB theo V2.
+`demo --fixture` in đường dẫn manifest fixture. Build và replay thật yêu cầu quyền lưu trữ trong profile và dataset ID. Có thể giới hạn `--venue`, `--instrument`, `--scope` hoặc mốc UTC ns. Khi tìm một trường date trong UI, các ô thời gian được hiểu theo UTC. Ô neo UTC ns giữ chữ số nguyên thay vì chuyển qua float.
 
-```sh
-uv run --locked python -m observatory replay --scope archive-perpetual
-uv run --locked python -m observatory query /path/to/manifest.json --scope archive-perpetual --family F13 --limit 5
-uv run --locked python -m observatory serve /path/to/manifest.json --port 8765
-uv run --locked python -m unittest discover -s tests -v
-```
+Terminal mặc định localhost. Chọn Dataset, Venue, Instrument hoặc phạm vi, sau đó chọn M1/M5/M15/H1. Con trỏ và tốc độ replay điều khiển mốc có thể quan sát; lớp phủ giúp thêm flow, spread, OFI hoặc wave từ cùng phạm vi. Quote stale hoặc thiếu nguồn hiển thị trạng thái thay vì giả định giá trị. L2 lịch sử không có chỉ vì có tape và nến.
 
-Mở `http://127.0.0.1:8765/` trong cùng runtime. Chọn phạm vi, khung, kéo thanh replay hoặc bấm Phát lại. Archive theo UTC event mô phỏng; live L2 giữ clock collector. Màn Sổ lệnh và liên sàn cần phạm vi live tương ứng. Các contract options/futures nằm trong các scope context. Chọn một hồ sơ trong Case Library để xem PAST, NOW, lineage, tình huống tương tự, phản đề và export. Hậu nghiệm mặc định ẩn.
+Ở Case Library, chọn bộ lọc và mở case để xem PAST, NOW, provenance, giả thuyết cạnh tranh, similar/contrasting và export. Hậu nghiệm phải mở riêng và chỉ xuất đến con trỏ. Ở workspace 18 họ, chẩn đoán hiển thị neo đủ điều kiện, tỷ lệ kích hoạt, episode, giao nhau, parent, liên kết episode trước, chất lượng và duration. Censor khi run chấm dứt nằm trong thống kê hồi cứu, không xuất hiện là transition thị trường trước mốc. Không ước lượng số quan sát thống kê độc lập từ số ứng viên.
 
-Replay hỗ trợ `--start-ns` và `--end-ns` UTC. Các input sớm hơn được dùng warm-up, nhưng phép phát điểm/case chỉ nằm trong cửa sổ chọn. Dùng `/api/health` để xác nhận run. Cloud hiện có cổng SSH; terminal phục vụ loopback, URL HTTP Cloud chưa được công bố.
+[Khắc phục lỗi](TROUBLESHOOTING.md) · [Vận hành có giới hạn](OPERATIONS.md)

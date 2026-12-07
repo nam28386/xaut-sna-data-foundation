@@ -18,6 +18,7 @@ import zipfile
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from .local_paths import authorized_path
 from .alignment import (BookAsOf, CLOCK_UNCERTAINTY_NS, MINUTE_NS, PUBLICATION_LAG_NS,
                         closed_minutes, publication_fresh_at, tapes_by_minute, valid_bbo)
 from .depth import SCHEMAS as DEPTH_SCHEMAS
@@ -90,24 +91,29 @@ def role_matches(source, row):
 
 
 class ArtifactEvidence:
-    def __init__(self, evidence):
+    def __init__(self, evidence, *, root=None, local_index=None):
         if "storage" not in evidence:
             raise ValueError("Artifact verification requires the authorized raw storage and index")
         storage = evidence["storage"]
-        self.root = Path(storage["root"]).resolve(strict=True)
+        self.recorded_root = storage["root"]
+        self.root = Path(root if root is not None else self.recorded_root).resolve(strict=True)
         self.artifacts = {}
         self.paths = {}
         self.catalog = {}
-        raw_index = storage["raw_index"]
-        path = self.path(raw_index["path"])
-        verify_digest(path, raw_index["sha256"])
-        self.raw_index = json.loads(path.read_text())
-        if len(self.raw_index) != raw_index["records"]:
-            raise ValueError("Invalid raw index count")
+        if local_index is None:
+            raw_index = storage["raw_index"]
+            path = self.path(raw_index["path"])
+            verify_digest(path, raw_index["sha256"])
+            self.raw_index = json.loads(path.read_text(encoding="utf-8"))
+            if len(self.raw_index) != raw_index["records"]:
+                raise ValueError("Invalid raw index count")
+        else:
+            self.raw_index = local_index
+        index_paths = {h: self.path(entry["path"]) for h, entry in self.raw_index.items()}
         self.streams = defaultdict(list)
         self.replay_checked = set()
         for manifest in sorted(self.root.rglob("manifest.sqlite3")):
-            manifest = self.path(manifest)
+            manifest = authorized_path(self.root, manifest, recorded_root=self.root)
             with sqlite3.connect(manifest.as_uri() + "?mode=ro", uri=True) as db:
                 for h, filename, size, count, run, source, connection, seq, permission in db.execute(
                         """SELECT sha256,path,bytes,records,run_id,source_id,connection_id,
@@ -115,10 +121,10 @@ class ArtifactEvidence:
                     if permission != "authorized" or h not in self.raw_index:
                         continue
                     chunk = manifest.parent / "raw" / filename
-                    if str(chunk) == self.raw_index[h]["path"]:
+                    if chunk == index_paths[h]:
                         if filename != f"{h}.jsonl.gz" or count != self.raw_index[h]["envelopes"]:
                             raise ValueError("Invalid raw catalog")
-                        self.catalog[h] = (self.path(chunk), size, count, run, source, connection)
+                        self.catalog[h] = (index_paths[h], size, count, run, source, connection)
                     self.streams[run, source, connection].append((seq, h))
         if self.catalog.keys() != self.raw_index.keys():
             raise ValueError("Raw index has missing authorized lineage")
@@ -128,7 +134,7 @@ class ArtifactEvidence:
             if key in self.artifacts or path in self.paths or type(artifact["records"]) is not int or artifact["records"] <= 0:
                 raise ValueError("Invalid coverage artifact declaration")
             verify_digest(path, artifact["sha256"])
-            self.artifacts[key] = artifact
+            self.artifacts[key] = {**artifact, "path": str(path)}
             self.paths[path] = key
             if path.suffix == ".parquet":
                 kind, _, _ = self.partition(path)
@@ -149,7 +155,7 @@ class ArtifactEvidence:
                         or count != artifact["records"]):
                     raise ValueError("Raw archive lineage mismatch")
             elif path.suffix == ".zip" and key == "archive:perpetual:executions":
-                token, filename = self.path(path.with_name(path.name + ".CHECKSUM")).read_text().split()
+                token, filename = authorized_path(self.root, path.with_name(path.name + ".CHECKSUM"), recorded_root=self.root).read_text().split()
                 if filename.lstrip("*") != path.name or token.lower() != artifact["sha256"]:
                     raise ValueError("Execution checksum mismatch")
                 with zipfile.ZipFile(path) as archive:
@@ -168,11 +174,10 @@ class ArtifactEvidence:
                     self.metadata[row["instrument_key"]].append(row)
 
     def path(self, path):
-        original = Path(path)
-        actual = original.resolve(strict=True)
-        if actual != original or not actual.is_relative_to(self.root) or not actual.is_file():
-            raise ValueError("Coverage artifact outside authorized storage")
-        return actual
+        candidate = Path(path)
+        if candidate.is_absolute() and candidate.is_relative_to(self.root):
+            return authorized_path(self.root, path, recorded_root=self.root)
+        return authorized_path(self.root, path, recorded_root=self.recorded_root)
 
     def partition(self, path):
         parts = path.relative_to(self.root).parts
@@ -304,18 +309,20 @@ class ArtifactEvidence:
                 row[f"{side}_size"] = getattr(book, f"level_{side}").get(price)
             yield row
 
-    def archive(self, path, key, kind):
+    @lru_cache(maxsize=32)
+    def archive(self, path, key, kind, raw_ref=None):
         day = date.fromisoformat(path)
         venue, market, _ = instrument_parts(key)
         if venue != "binance":
             return []
-        a = self.artifacts[f"archive:{market}:{kind}"]
-        ref = a["sha256"] + ":0"
+        ref = raw_ref
+        if ref is None:
+            ref = self.artifacts[f"archive:{market}:{kind}"]["sha256"] + ":0"
         e, body = self.raw(ref)
         if e["instrument_key"] != key:
             raise ValueError("Historical instrument mismatch")
         return list(archive_records(e, ref, body, day=day, market=market, kind=kind,
-                                    max_rows=a["records"], quantity_unit="XAUT"))
+                                    max_rows=e["provenance"]["records"], quantity_unit="XAUT"))
 
     @lru_cache(maxsize=32)
     def native_trades(self, ref, key):
@@ -371,6 +378,16 @@ class ArtifactEvidence:
 
     @lru_cache(maxsize=12)
     def historical_rows(self, key, raw_ref, table):
+        env, payload = self.raw(raw_ref)
+        provenance = env["provenance"]
+        if env["source_id"] in {"binance_archive_execution","bybit_archive_trade_import"}:
+            from .imported_trades import imported_trades
+            if env["instrument_key"] != key or table != "historical/trades":
+                return {}
+            archive_type = "binance-executions" if env["source_id"].startswith("binance") else "bybit-trades"
+            return {row["csv_line"]: row for row in imported_trades(
+                payload,archive_type=archive_type,day=date.fromisoformat(provenance["utc_date"]),
+                instrument_key=key,raw_ref=raw_ref,expected_sha=provenance["archive_sha256"])}
         venue, market, _ = instrument_parts(key)
         if venue == "bybit" and table == "historical/trades":
             return self.bybit_archive(raw_ref)
@@ -379,7 +396,7 @@ class ArtifactEvidence:
         e, _ = self.raw(raw_ref)
         kind = "klines" if table.endswith("/bars") else "aggTrades"
         day = e["run_id"].rsplit(":", 1)[-1]
-        return {row["csv_line"]: row for row in self.archive(day, key, kind)}
+        return {row["csv_line"]: row for row in self.archive(day, key, kind, raw_ref)}
 
     @lru_cache(maxsize=32)
     def closed_bar_rows(self, ref, key):

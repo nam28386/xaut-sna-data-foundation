@@ -11,7 +11,6 @@ VERSION = "1.0.0"
 MINUTE = 60_000_000_000
 SECOND = 1_000_000_000
 SCALES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60}
-REAL_ROOT = Path("/workspace/scratch/xaut-real-acceptance/store")
 BUDGET = 1 << 30
 STR = pa.string()
 INT = pa.int64()

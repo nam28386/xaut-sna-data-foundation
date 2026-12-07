@@ -215,11 +215,12 @@ class Episodes:
                                  "case_id":case["case_id"],"observed_ns":state["anchor_ns"],"end_ns":end,
                                  "family_id":case["primary_family"],"phase":phase,"reason":reason})
 
-    def finish(self,identity,state,phase,reason,when):
+    def finish(self,identity,state,phase,reason,when,*,retrospective=False):
         episode=self.active.pop(identity)
         case=episode["case"]
         path=episode["path"]
-        self.transition(state,case,phase,reason,end=when if phase!="CENSORING" else None)
+        if not retrospective:
+            self.transition(state,case,phase,reason,end=when if phase!="CENSORING" else None)
         field="mid" if path[0]["values"].get("mid") is not None else "close"
         values=[x["values"][field] for x in path if x["values"].get(field) is not None]
         self.outcome_path.extend({
@@ -234,14 +235,18 @@ class Episodes:
         adverse=max((-(v-values[0])*direction for v in values),default=ZERO) if direction else None
         retention=ratio(abs(move),peak) if move is not None else None
         self.outcomes.append(dict(outcome_id=case["outcome_id"],case_id=case["case_id"],scope=case["scope"],
-            observed_ns=when,end_ns=when if phase!="CENSORING" else None,status=phase,
+            observed_ns=when,end_ns=when if phase!="CENSORING" else None,
+            status="RUN_CENSORED" if retrospective else phase,
             values=values_arrow({"markout":move,"signed_markout":move*direction if move is not None and direction else None,
                                  "peak_displacement":peak if len(values)>1 else None,"adverse_excursion":adverse,
                                  "retention":retention,"decay":1-retention if retention is not None else None}),
             raw_refs=sorted({ref for x in path for ref in x["raw_refs"]}),
             normalized_refs=sorted({ref for x in path for ref in x["normalized_refs"]})))
 
-    def close(self):
+    def close(self, endpoints=None):
+        # File/run truncation is a retrospective data property, never an observed
+        # transition. A longer prefix can extend the active episode unchanged.
         for key,ep in list(self.active.items()):
             state=ep["last"]
-            self.finish(key,state,"CENSORING","Hết phạm vi replay đã chọn.",state["anchor_ns"])
+            endpoint=(endpoints or {}).get(state["scope"]) or state["anchor_ns"]
+            self.finish(key,state,"CENSORING","Hết phạm vi replay đã chọn.",endpoint,retrospective=True)

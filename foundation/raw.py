@@ -2,7 +2,6 @@
 
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
-from fcntl import flock, LOCK_EX
 from base64 import b64decode, b64encode
 import gzip
 from io import BytesIO
@@ -13,6 +12,8 @@ from pathlib import Path
 import sqlite3
 from tempfile import NamedTemporaryFile
 from time import time_ns
+
+from .storage_platform import require_storage_platform, sync_directory, writer_lock
 
 
 def canonical_json(value):
@@ -36,14 +37,6 @@ def checked_file(path, checksum):
     with path.open("rb") as source:
         if file_digest(source, "sha256").hexdigest() != checksum:
             raise ValueError(f"File checksum mismatch: {path.name}")
-
-
-def sync_directory(path):
-    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
 
 
 def publish_file(path, payload):
@@ -111,6 +104,7 @@ def payload_of(envelope):
 
 class RawStore:
     def __init__(self, root, *, namespace, quota_bytes, chunk_bytes, permission_status, retention_policy, quota_root=None):
+        require_storage_platform()
         if namespace not in {"synthetic", "real"} or not permission_status or not retention_policy:
             raise ValueError("Storage namespace, permission and retention are required")
         if namespace == "real" and permission_status != "authorized":
@@ -147,8 +141,7 @@ class RawStore:
 
     @contextmanager
     def writer(self):
-        with (self.quota_root / ".xaut-quota.lock").open("ab") as lock:
-            flock(lock, LOCK_EX)
+        with writer_lock(self.quota_root / ".xaut-quota.lock"):
             yield
 
     def prepare_database(self, db):

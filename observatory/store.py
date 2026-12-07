@@ -20,44 +20,49 @@ from foundation.raw import RawStore
 from foundation.replay import BoundedParquetBuffer
 
 from .behavior import Episodes
-from .contracts import BUDGET, REAL_ROOT, ROOT, SCHEMAS, VERSION, config
+from .contracts import BUDGET, ROOT, SCHEMAS, VERSION, config
+from .settings import fixture_root
 from .measure import simulate
 
-DEFAULT_FIXTURE_ROOT = Path("/workspace/scratch/xaut-observatory-fixture")
 
 
-def build(scopes, *, mode, root=None, selected=None, start_ns=None, end_ns=None):
+def build(scopes, *, mode, root=None, settings=None, dataset=None, selected=None, start_ns=None, end_ns=None):
     if not scopes or start_ns is not None and end_ns is not None and start_ns>=end_ns:
         raise ValueError("Phạm vi replay trống hoặc thứ tự thời gian sai.")
     if mode not in {"real","synthetic"}:
         raise ValueError("Chế độ dataset không hợp lệ.")
     by_name={s.name:s for s in scopes}
-    if selected is not None and selected not in by_name:
-        raise ValueError("Không có phạm vi replay được chọn.")
+    if len(by_name)!=len(scopes) or selected is not None and selected not in by_name:
+        raise ValueError("Scope trùng hoặc không tồn tại.")
     plan=[s for s in scopes if selected is None or s.name==selected]
     if mode=="real":
-        if root is not None and Path(root).resolve()!=REAL_ROOT:
-            raise ValueError("Dữ liệu thật phải ở đúng root đã cấp quyền.")
-        root=REAL_ROOT
+        if settings is None or dataset is None:
+            raise ValueError("Build thật cần profile và dataset đã nhập.")
+        settings.require_real()
+        base,quota_root,quota,retention=settings.output,settings.root,settings.quota_bytes,settings.retention
     else:
-        root=Path(root or DEFAULT_FIXTURE_ROOT).resolve()
-        if root.is_relative_to(REAL_ROOT) or REAL_ROOT.is_relative_to(root) or root.is_relative_to(ROOT):
-            raise ValueError("Fixture phải lưu tách biệt và ngoài Git.")
-    if not root.exists():
-        if mode=="real":
-            raise FileNotFoundError(root)
-        root.mkdir(parents=True)
+        base=fixture_root(root)
+        if any((a/".git").exists() or (a/"real"/"manifest.sqlite3").exists()
+               for a in (base,*base.parents)) or (base/"datasets").exists():
+            raise ValueError("Fixture phải nằm ngoài Git và kho thật.")
+        base.mkdir(parents=True,exist_ok=True)
+        quota_root,quota,retention=base,BUDGET,"fixture temporary"
     run=f"sna-observatory-v1-{uuid4().hex}"
     revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
-    store=RawStore(root/run, namespace=mode, quota_root=root, quota_bytes=BUDGET, chunk_bytes=16*1024**2,
-                   permission_status="authorized" if mode=="real" else "fixture",retention_policy="current Cloud task only")
+    store=RawStore(base/run, namespace=mode, quota_root=quota_root, quota_bytes=quota, chunk_bytes=min(16*1024**2,quota),
+                   permission_status="authorized" if mode=="real" else "fixture",retention_policy=retention)
     out=store.root.parent/"normalized"/"observatory-v1"
     out.mkdir(parents=True,exist_ok=False)
-    models=Episodes(run,revision)
+    logical_id=(dataset or {}).get("dataset","fixture-v1")
+    models=Episodes(logical_id,revision)
     results={table:[] for table in SCHEMAS}
     meta={}
     for original in plan:
-        scope=replace(original,start_ns=start_ns,end_ns=end_ns)
+        starts=[x for x in (original.start_ns,start_ns) if x is not None]
+        ends=[x for x in (original.end_ns,end_ns) if x is not None]
+        scope=replace(original,start_ns=max(starts) if starts else None,end_ns=min(ends) if ends else None)
+        if scope.start_ns is not None and scope.end_ns is not None and scope.start_ns>scope.end_ns:
+            continue
         n=0
         first=last=None
         for measured,states in simulate(scope,peer=by_name.get(scope.peer),contexts=[s for s in scopes if not s.tick_ns]):
@@ -74,7 +79,9 @@ def build(scopes, *, mode, root=None, selected=None, start_ns=None, end_ns=None)
                           "first_ns":str(first) if first is not None else None,
                           "last_ns":str(last) if last is not None else None,
                           "measurements":n,"capabilities":sorted(scope.capabilities)}
-    models.close()
+    if not any(v["measurements"] for v in meta.values()):
+        raise ValueError("Không có quan sát trong cửa sổ đã chọn.")
+    models.close({k:int(v["last_ns"]) for k,v in meta.items() if v["last_ns"] is not None})
     results.update(evaluations=models.evaluations,cases=models.cases,case_past=models.case_past,
                    case_now=models.case_now,episodes=models.transitions,outcomes=models.outcomes,
                    outcome_path=models.outcome_path)
@@ -91,7 +98,7 @@ def build(scopes, *, mode, root=None, selected=None, start_ns=None, end_ns=None)
               "generated_utc":datetime.now(timezone.utc).isoformat(),"scopes":meta,"artifacts":artifacts,
               "coverage_by_group":dict(Counter(row["group_id"] for row in results["measurements"])),
               "case_counts":dict(Counter(row["primary_family"] for row in models.cases)),
-              "budget_bytes":BUDGET,"empirical_validation":"NOT_RUN","independent_release":"NOT_RUN",
+              "budget_bytes":quota,"dataset":dataset or {"dataset":"fixture-v1","type":"synthetic"},"empirical_validation":"NOT_RUN","independent_release":"NOT_RUN",
               "input_sha256":{k:sha256((ROOT/k).read_bytes()).hexdigest() for k in (
                   "configs/observatory-v1.json","configs/families.json","evidence/remediation-real-data-v2.json",
                   "evidence/final-data-foundation-2026-12-07.json")}}
@@ -107,7 +114,7 @@ FEATURES = ("return","relative_volume","relative_range","flow_imbalance","spread
 class Library:
     def __init__(self, manifest):
         self.path=Path(manifest).resolve(strict=True)
-        self.manifest=json.loads(self.path.read_text())
+        self.manifest=json.loads(self.path.read_text(encoding="utf-8"))
         self.files={}
         if self.manifest["version"]!=VERSION or set(self.manifest["artifacts"])!=SCHEMAS.keys():
             raise ValueError("Manifest Observatory chưa được hỗ trợ.")
@@ -164,6 +171,7 @@ class Library:
                  FROM cases c
                  LEFT JOIN LATERAL (
                     SELECT phase FROM episodes e WHERE e.case_id=c.case_id AND e.observed_ns<=?
+                    AND e.reason<>'Hết phạm vi replay đã chọn.'
                     ORDER BY e.observed_ns DESC LIMIT 1
                  ) phase_now ON true
                  JOIN case_now n ON n.case_id=c.case_id
@@ -196,7 +204,8 @@ class Library:
                 return None
             result={"case":cases[0]}
             for name,table in (("past","case_past"),("now","case_now"),("transitions","episodes")):
-                result[name]=self.rows(db,f"SELECT * FROM {table} WHERE case_id=? AND observed_ns<=? ORDER BY observed_ns",
+                causal = " AND reason<>'Hết phạm vi replay đã chọn.'" if table=="episodes" else ""
+                result[name]=self.rows(db,f"SELECT * FROM {table} WHERE case_id=? AND observed_ns<=?{causal} ORDER BY observed_ns",
                                        [case_id,cursor])
             if outcomes:
                 out=self.rows(db,"SELECT * FROM outcomes WHERE case_id=? AND observed_ns<=?",[case_id,cursor])
@@ -232,5 +241,59 @@ class Library:
 
     def transitions(self,scope,cursor,limit=150):
         with self.connection() as db:
-            return self.rows(db,"SELECT * FROM episodes WHERE scope=? AND observed_ns<=? "
+            return self.rows(db,"SELECT * FROM episodes WHERE scope=? AND observed_ns<=? AND reason<>'Hết phạm vi replay đã chọn.' "
                              "ORDER BY observed_ns DESC LIMIT ?",[scope,cursor,limit])
+
+
+    def diagnostics(self,scope,cursor,*,after=0,by_scale=False,followup=False):
+        grouping="family_id, scale" if by_scale else "family_id"
+        case_grouping="c.primary_family, c.scale" if by_scale else "c.primary_family"
+        keys=lambda row:(row["family_id"],row.get("scale"))
+        with self.connection() as db:
+            count_rows=self.rows(db,f"""
+                SELECT {grouping}, count(*) FILTER (WHERE eligible) AS eligible_anchors,
+                       count(*) FILTER (WHERE status='CANDIDATE_DETECTED') AS candidate_anchors
+                FROM evaluations WHERE scope=? AND anchor_ns BETWEEN ? AND ?
+                GROUP BY {grouping} ORDER BY {grouping}
+            """,[scope,after,cursor])
+            scale="c.scale," if by_scale else ""
+            case_rows=self.rows(db,f"""
+                SELECT c.primary_family AS family_id,{scale} count(*) AS candidate_episodes,
+                       sum(CASE WHEN list_count(c.secondary_families)>0 THEN 1 ELSE 0 END) AS overlap_episodes,
+                       count(c.parent_case_id) AS parent_linked, count(c.previous_case_id) AS prior_episode_linked,
+                       count(*) FILTER(WHERE e.n IS NOT NULL) AS episodes_with_observed_transition,
+                       sum(coalesce(e.n,0)) AS observed_episode_transitions,
+                       sum(coalesce(e.censored,0)) AS quality_censored,
+                       avg(CAST(e.duration_ns AS DOUBLE)/1e9) AS mean_observed_duration_seconds
+                FROM cases c LEFT JOIN (
+                    SELECT case_id, count(*) AS n, max(observed_ns)-min(observed_ns) AS duration_ns,
+                           count(*) FILTER(WHERE phase='CENSORING') AS censored
+                    FROM episodes WHERE observed_ns<=? AND reason<>'Hết phạm vi replay đã chọn.' GROUP BY case_id
+                ) e USING(case_id) WHERE c.scope=? AND c.anchor_ns BETWEEN ? AND ?
+                GROUP BY {case_grouping}
+            """,[cursor,scope,after,cursor])
+            quality_rows=self.rows(db,f"""
+                SELECT c.primary_family AS family_id,{scale} c.quality,count(*) AS n
+                FROM cases c WHERE c.scope=? AND c.anchor_ns BETWEEN ? AND ?
+                GROUP BY {case_grouping}, c.quality
+            """,[scope,after,cursor])
+            by_case={keys(x):x for x in case_rows}
+            qualities={}
+            for x in quality_rows:
+                qualities.setdefault(keys(x),{})[x["quality"]]=x["n"]
+            for row in count_rows:
+                row.update(by_case.get(keys(row),{"candidate_episodes":0,"overlap_episodes":0}))
+                row["case_quality_counts"]=qualities.get(keys(row),{})
+                row["repeated_case_within_episode"]=0  # Case IDs are emitted once per episode.
+                row["activation_rate"]=(row["candidate_anchors"]/row["eligible_anchors"] if row["eligible_anchors"] else None)
+            result={"rows":count_rows,"independent_sample_size":None,"at_ns":cursor}
+            if followup:
+                result["retrospective"]=self.rows(db,f"""
+                    SELECT c.primary_family AS family_id,{scale}
+                           count(o.case_id) AS available_followup,
+                           count(o.case_id) FILTER(WHERE o.status='RUN_CENSORED') AS run_censored
+                    FROM cases c LEFT JOIN outcomes o ON c.case_id=o.case_id AND o.observed_ns<=?
+                    WHERE c.scope=? AND c.anchor_ns BETWEEN ? AND ? GROUP BY {case_grouping}
+                    ORDER BY {case_grouping}
+                """,[cursor,scope,after,cursor])
+            return result

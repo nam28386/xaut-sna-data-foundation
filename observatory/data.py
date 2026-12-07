@@ -1,33 +1,35 @@
 """Adapters for retained Foundation V2 inputs and an explicitly synthetic fixture."""
 
 from collections import defaultdict
+from datetime import datetime, timezone
 from decimal import Decimal
 from heapq import nlargest, nsmallest
 import json
-from pathlib import Path
+import pyarrow.parquet as pq
 
-from foundation.coverage import ArtifactEvidence, verify_digest
+from foundation.coverage import instrument_parts
 from foundation.depth import native_fields
 from foundation.replay import replay_books
 from foundation.trades import unique_trade_rows
 
-from .contracts import MINUTE, REAL_ROOT, ROOT, SECOND, config
+from .contracts import MINUTE, SECOND, config
+from .datasets import open_dataset
 from .measure import Event, Scope
 
 ARCHIVE_CLOCK = "archive_event_utc_simulated"
 LIVE_CLOCK = "collector_receive_utc"
-FINAL_INPUT = ROOT / "evidence/final-data-foundation-2026-12-07.json"
-REPLAY_INPUT = ROOT / "evidence/remediation-real-data-v2.json"
 
 
 def book_events(audit, session, parent):
     key = session["instrument_key"]
     venue, market, symbol, _ = key.split(":")
-    protocol = "bybit" if venue == "bybit" else "binance_usdm"
+    protocol = "bybit" if venue == "bybit" else "binance_spot" if market == "spot" else "binance_usdm"
     snapshots = []
     if session.get("snapshot_artifact"):
         ref = session["snapshot_artifact"]["chunk"]+":0"
         env, body = audit.raw(ref)
+        if env["connection_id"] != session["snapshot_artifact"]["connection_id"]:
+            raise ValueError("Snapshot khác connection đã xác minh.")
         snapshots.append((ref,env,body))
     maximum = config()["parameters"]["depth_levels"]
     frontiers = {}
@@ -59,108 +61,182 @@ def book_events(audit, session, parent):
         yield Event(row["input_ready_ts_ns"],"book",{**row,"updates":additions,"levels":levels},parent,i)
 
 
-def real_data():
-    m = json.loads(FINAL_INPUT.read_text())
-    proof = json.loads(REPLAY_INPUT.read_text())
-    if Path(m["storage"]["root"]) != REAL_ROOT:
-        raise ValueError("Unexpected authorized storage")
-    verify_digest(FINAL_INPUT,proof["input_manifest_sha256"])
-    audit = ArtifactEvidence(m)
-    scoped = []
-    soak = m["core_and_options_soak"]
-    derived = {s["connection_id"]:s for s in proof["sessions"]}
-    for data in derived.values():
-        for items in data["artifacts"].values():
-            for artifact in items:
-                verify_digest(audit.path(artifact["path"]),artifact["sha256"])
-    meta = lambda key:audit.metadata[key][0]
-    historic = defaultdict(lambda:defaultdict(list))
-    for a in m["artifacts"]:
-        if "/normalized/historical/" not in a["path"] or "venue=binance" not in a["path"]:
-            continue
-        for table,row in audit.rows(a["id"]):
-            if not audit.supports("bars" if table.endswith("/bars") else "signed_trades",table,row):
-                raise ValueError("Historical normalized record does not match its raw archive")
-            kind="bar" if table.endswith("/bars") else "trade"
-            ts=row["end_ts_ns"] if kind=="bar" else row["event_ts_ns"]
-            historic[row["instrument_key"]][kind].append(Event(ts,kind,row,a["sha256"],row["csv_line"]))
-    for key,tables in historic.items():
-        if not tables["bar"]:
-            continue
-        prod = meta(key)
-        name="archive-"+prod["market_type"]
-        scoped.append(Scope(name,key,"binance","2026-12-01",ARCHIVE_CLOCK,tables["bar"]+tables["trade"],MINUTE,
-                            prod,{"bars","trades","signed_trades"}))
-    core=[]
-    for key, tape in soak["trade_artifacts"].items():
-        prod=meta(key)
-        s=next(s for s in soak["sessions"] if s["instrument_key"]==key
-               and (s["topic"].startswith("orderbook.") or "depth@" in s["topic"]))
-        run = derived[s["connection_id"]]
-        parent = run["artifacts"]["book_updates"][0]["sha256"]
-        events = list(book_events(audit,s,parent))
-        bars = soak["bar_artifacts"].get(key,[])
-        ready_bars = []
-        for table,row in audit.rows_from(bars):
-            if not audit.supports("bars", table, row):
-                raise ValueError("Live bar does not match bound REST input")
-            artifact=next(p for p in bars if audit.partition(audit.path(p["path"]))[0]==table)
-            ready_bars.append(Event(row["receive_ts_ns"],"bar",row,audit.artifacts[audit.paths[audit.path(artifact["path"])]]["sha256"]))
-        events.extend(ready_bars)
-        all_trades=[]
-        parents={}
-        for p in tape:
-            artifact=audit.artifacts[audit.paths[audit.path(p["path"])]]
-            for _,row in audit.rows(artifact["id"]):
-                if row["instrument_key"]!=key or not audit.trade_matches(row):
-                    raise ValueError("Live trade does not match selected native input")
-                all_trades.append(row)
-                parents[row["raw_ref"]]=artifact["sha256"]
-        clean = unique_trade_rows(sorted(all_trades,key=lambda r:r["receive_ts_ns"]),max_trades=50_000)
-        for i,row in enumerate(clean):
-            events.append(Event(row["receive_ts_ns"],"trade",row,parents[row["raw_ref"]],i))
-        caps={"trades","signed_trades","bbo","l2_snapshot","l2_delta","cross_venue_quotes"}
-        if ready_bars:
-            caps.add("bars")
-        scope = Scope("live-"+prod["venue"],key,prod["venue"],s["connection_id"],LIVE_CLOCK,events,
-                      config()["parameters"]["live_step_seconds"]*SECOND,prod,caps)
-        core.append(scope)
-    if len(core)==2:
-        core[0].peer=core[1].name
-        core[1].peer=core[0].name
-    scoped.extend(core)
+def utc_day(stamp):
+    return datetime.fromtimestamp(stamp//SECOND,tz=timezone.utc).date().isoformat()
+
+
+def real_data(settings, dataset, *, venue=None, instrument=None, start_ns=None, end_ns=None):
+    """Create scoped event streams from any registered Foundation dataset."""
+    spec,audit,source_hash=open_dataset(settings,dataset)
+    tape=spec["archive_tape"]
+    history=defaultdict(list)
+    trades=defaultdict(list)
+    bars=defaultdict(list)
     contexts={}
-    for a in m["artifacts"]:
-        path = a["path"]
-        if "/futures_state/" in path:
-            kind="futures"
-        elif "/normalized/option_chain/" in path:
-            kind="options"
-        elif "/instruments/" in path and "/market_type=dated_future/" in path:
-            kind="instrument"
-        else:
+    book_connections={}
+    date_margin=24*60*MINUTE
+    total=0
+
+    def selected(key,stamp=None):
+        product,_,symbol=instrument_parts(key)
+        return (not venue or product==venue) and (not instrument or instrument in {symbol,key}) and (
+            stamp is None or (start_ns is None or stamp>=start_ns-date_margin)
+            and (end_ns is None or stamp<=end_ns))
+
+    for item in audit.artifacts.values():
+        path=audit.path(item["path"])
+        if path.suffix!=".parquet":
             continue
-        for table,row in audit.rows(a["id"]):
+        kind,venue_name,_=audit.partition(path)
+        if venue and venue_name!=venue:
+            continue
+        if kind in {"book_updates","option_book_updates"}:
+            # Raw replay below revalidates depth states. The normalized files supply
+            # stream identities and evidence of the earlier normalization step.
+            for batch in pq.ParquetFile(path).iter_batches(columns=["connection_id","instrument_key","raw_ref"]):
+                for r in batch.to_pylist():
+                    if r["connection_id"] not in book_connections and selected(r["instrument_key"]):
+                        env,_=audit.raw(r["raw_ref"])
+                        if env["channel"]!="ws_raw":
+                            continue
+                        if env["instrument_key"]!=r["instrument_key"] or env["connection_id"]!=r["connection_id"]:
+                            raise ValueError("L2 normalized không cùng danh tính với raw.")
+                        book_connections[r["connection_id"]]=(env,item["sha256"])
+            continue
+        if kind not in {"historical/bars","historical/trades","live/bars","trades",
+                        "option_trades","futures_state","option_chain","instruments"}:
+            continue
+        for table,row in audit.rows(item["id"]):
             key=row["instrument_key"]
-            if kind!="instrument" and (key not in audit.metadata or not audit.derivative_matches(row,table)):
+            stamp=row.get("receive_ts_ns") or row.get("event_ts_ns")
+            if not selected(key,stamp) or key not in audit.metadata:
                 continue
-            ts=row.get("receive_ts_ns")
-            if ts is None:
-                continue
-            metadata=meta(key)
-            if kind=="options":
-                group=(metadata["venue"],metadata["quote"],metadata["settle"],metadata.get("underlying_reference"))
-                marker="-".join(str(v or "unknown") for v in group).replace("/","-")
-                name=f"options-{marker}"
-                scope=contexts.setdefault(name,Scope(name,key,metadata["venue"],"retained-options",LIVE_CLOCK,[],None,metadata))
-                row={**row,"option_terms":{k:metadata.get(k) for k in (
-                    "base","quote","settle","quantity_unit","contract_multiplier","underlying_reference")}}
+            metadata=audit.metadata[key][0]
+            name=metadata["venue"]
+            if table.startswith("historical/"):
+                k="bar" if table.endswith("/bars") else "trade"
+                if k=="trade" and row["aggregation"]!=tape:
+                    continue
+                if not audit.supports("bars" if k=="bar" else "signed_trades",table,row):
+                    raise ValueError("Archive chuẩn hóa không khớp raw hoặc đơn vị nguồn.")
+                time=row["end_ts_ns"] if k=="bar" else row["event_ts_ns"]
+                history[key,utc_day(row["event_ts_ns"])].append(Event(time,k,row,item["sha256"],row["csv_line"]))
+            elif table=="live/bars":
+                if not audit.supports("bars",table,row):
+                    raise ValueError("Nến không khớp request REST.")
+                bars[key].append(Event(row["receive_ts_ns"],"bar",row,item["sha256"]))
+            elif table in {"trades","option_trades"}:
+                if not audit.trade_matches(row):
+                    if name=="derive":
+                        continue
+                    raise ValueError("Trade live không khớp payload đã ghi.")
+                trades[key].append(Event(row["receive_ts_ns"],"trade",row,item["sha256"]))
             else:
-                name=f"context-{metadata['venue']}-{metadata['symbol']}"
-                scope=contexts.setdefault(name,Scope(name,key,metadata["venue"],"retained-context",LIVE_CLOCK,[],None,metadata))
-            scope.events.append(Event(ts,kind,row,a["sha256"]))
-    scoped.extend(contexts.values())
-    return scoped
+                k={"futures_state":"futures","option_chain":"options","instruments":"instrument"}[table]
+                if k=="instrument" and metadata["market_type"]!="dated_future":
+                    continue
+                if not row.get("receive_ts_ns") or (k!="instrument" and not audit.derivative_matches(row,table)):
+                    continue
+                if k=="options":
+                    terms=("base","quote","settle","quantity_unit","contract_multiplier","underlying_reference")
+                    row={**row,"option_terms":{k:metadata.get(k) for k in terms}}
+                label=f"context-{name}-{metadata['symbol']}-{key.split(':')[-1][:8]}"
+                scope=contexts.setdefault(label,Scope(label,key,name,"context",LIVE_CLOCK,[],None,metadata))
+                scope.events.append(Event(row["receive_ts_ns"],k,row,item["sha256"]))
+            total+=1
+            if total>750_000:
+                raise ValueError("Dataset vượt giới hạn 750.000 dòng mỗi lượt; chọn cửa sổ UTC hoặc venue.")
+    result=list(contexts.values())
+    for (key,day),events in sorted(history.items()):
+        v,m,s=instrument_parts(key)
+        events=clean_events(events)
+        caps={"bars"} if any(e.kind=="bar" for e in events) else set()
+        if any(e.kind=="trade" for e in events):
+            caps|={"trades","signed_trades"}
+        name=f"archive-{v}-{m}-{day}-{key.split(':')[-1][:8]}"
+        result.append(Scope(name,key,v,day,ARCHIVE_CLOCK,events,MINUTE,audit.metadata[key][0],caps))
+    books=[]
+    consumed=defaultdict(set)
+    for conn,(env,parent) in sorted(book_connections.items()):
+        key=env["instrument_key"]
+        v,m,s=instrument_parts(key)
+        meta=audit.metadata[key][0]
+        session={"id":env["source_id"],"run_id":env["run_id"],"connection_id":conn,"instrument_key":key}
+        if v=="binance":
+            matches=[]
+            for (run,source,other),chunks in audit.streams.items():
+                if run==env["run_id"] and source==env["source_id"] and other!=conn:
+                    matches.extend((other,h) for _,h in sorted(set(chunks)) if (
+                        audit.chunk(h)[0][0]["channel"]=="snapshot" and audit.chunk(h)[0][0]["instrument_key"]==key))
+            if len(matches)!=1:
+                continue
+            session["snapshot_artifact"]={"chunk":matches[0][1],"connection_id":matches[0][0]}
+        events=list(book_events(audit,session,parent))
+        if not events or not any(e.row["state"]=="VALID_REPLAY" for e in events):
+            continue
+        lo,hi=events[0].time,events[-1].time
+        if not selected(key,lo) and not selected(key,hi):
+            continue
+        stream=clean_events([e for e in trades[key] if lo<=e.time<=hi])
+        consumed[key].update(e.raw for e in stream)
+        ready_bars=[e for e in bars[key] if lo<=e.time<=hi]
+        cap={"bbo","l2_snapshot","l2_delta"}
+        if stream:
+            cap|={"trades","signed_trades"}
+        if ready_bars:
+            cap.add("bars")
+        label=f"live-{v}-{m}-{conn}"
+        scope=Scope(label,key,v,conn,LIVE_CLOCK,events+stream+ready_bars,SECOND,meta,cap)
+        scope.start_ns=lo
+        scope.end_ns=hi
+        books.append(scope)
+    from .measure import cross_compatible
+    for a in books:
+        peers=[b for b in books if cross_compatible(a.metadata,b.metadata) and a.start_ns<=b.end_ns and b.start_ns<=a.end_ns]
+        if len(peers)==1:
+            a.peer=peers[0].name
+            a.capabilities.add("cross_venue_quotes")
+    result.extend(books)
+    for key,entries in trades.items():
+        v,m,_=instrument_parts(key)
+        by_connection=defaultdict(list)
+        for e in entries:
+            if e.raw not in consumed[key]:
+                by_connection[e.row["connection_id"]].append(e)
+        for conn, events in by_connection.items():
+            label=f"tape-{v}-{m}-{conn}"
+            result.append(Scope(label,key,v,conn,LIVE_CLOCK,clean_events(events),SECOND,audit.metadata[key][0],
+                                {"trades","signed_trades"}))
+    missing={
+        "historical_l2": "BLOCKED_PENDING_HOST_APPROVAL",
+        "external_event_reference": "NOT_RUN",
+        "liquidations": "SUBSCRIBED_NO_EVENT_OBSERVED" if spec["type"]=="foundation-frozen" else "UNVERIFIED",
+        "option_quotes": "PARTIAL_NATIVE_AGE_OR_TRADE",
+    }
+    if not result:
+        raise ValueError("Phạm vi đã chọn không có input có thể replay.")
+    return result,{"dataset":dataset,"sha256":source_hash,"type":spec["type"],"tape":tape,"limitations":missing}
+
+
+def clean_events(events):
+    known={}
+    for e in sorted(events,key=lambda e:(e.time,e.tie,e.raw or "")):
+        if e.kind=="trade":
+            r=e.row
+            key=("trade",r["native_id_scope"],r["native_trade_id"],r["instrument_key"],r["aggregation"])
+            previous=known.get(key)
+            if previous is not None:
+                list(unique_trade_rows([previous.row,r],max_trades=2))
+                continue
+        else:
+            key=(e.kind,e.row["event_ts_ns"],e.row["instrument_key"])
+            if key in known:
+                continue
+        known[key]=e
+    trades=[e for e in known.values() if e.kind=="trade"]
+    if len({(e.row["native_id_scope"],e.row["aggregation"],e.row["native_quantity_unit"]) for e in trades})>1:
+        raise ValueError("Phạm vi có tape, namespace hoặc đơn vị không tương thích.")
+    return list(known.values())
 
 
 def synthetic_data(minutes=140):

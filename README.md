@@ -1,14 +1,18 @@
-# XAUT SNA Data Foundation và Observatory
+# XAUT SNA Observatory
 
-Data Foundation thu, lưu và replay dữ liệu XAUT công khai theo hợp đồng đóng băng. Observatory V1 bổ sung đo lường, quan sát thử nghiệm 18 họ, Case Library và terminal offline trên nhánh riêng. Người đánh giá độc lập quyết định phát hành.
+Terminal quan sát offline cho 12 nhóm đo và 18 họ thử nghiệm trên Data Foundation V2. Repository private chứa mã, khóa dependency, fixture và bằng chứng rút gọn. Raw và Parquet thị trường ở kho được cấp quyền.
 
 ```sh
-uv sync --locked --python 3.12
-uv run --locked python -m observatory demo --fixture
-uv run --locked python -m observatory serve /path/to/manifest.json
-uv run --locked python -m unittest discover -s tests -v
+bash setup.sh
+bash start.sh fixture
 ```
 
-[Phạm vi và kiến trúc Observatory](docs/OBSERVATORY_SCOPE_V1.md) · [Cách chạy và tra cứu](docs/OBSERVATORY_USER_GUIDE.md) · [Trạng thái nghiệm thu](docs/OBSERVATORY_ACCEPTANCE.md)
+Mở `http://127.0.0.1:8765/`; Ctrl+C để dừng. [Cài Linux và Windows qua WSL2](docs/INSTALLATION.md)
 
-[Data Foundation](DATA_CONTRACT.md) · [Cổng Foundation G0–G8](EVAL_CONTRACT.md) · [Bàn giao](HANDOFF.md)
+Luồng thật gồm profile root/quota, discovery hoặc nhập archive, normalize/reconstruct Foundation, đăng ký dataset, build/replay và serve/query. [Lệnh dữ liệu thật](docs/DATA_BOOTSTRAP.md)
+
+[Kiến trúc](docs/OBSERVATORY_SCOPE_V1.md) · [Hợp đồng đo](docs/MEASUREMENT_CONTRACT_V1.md) · [Đặc tả họ](docs/BEHAVIOR_CONTRACT_V1.md) · [Schema case](docs/CASE_SCHEMA_V1.md) · [Terminal](docs/OBSERVATORY_USER_GUIDE.md)
+
+[Vận hành](docs/OPERATIONS.md) · [Xử lý sự cố](docs/TROUBLESHOOTING.md) · [Checklist](docs/RELEASE_CHECKLIST.md) · [Thay đổi](CHANGELOG.md) · [Review độc lập](prompts/INDEPENDENT_RELEASE_REVIEW.md)
+
+Foundation G7/G8 và Observatory O5/O6 giữ NOT_RUN.
