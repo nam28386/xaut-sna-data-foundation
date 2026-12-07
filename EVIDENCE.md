@@ -177,3 +177,9 @@ Phiên tải đồng thời trước khi sửa ghi 3 trade đúng cùng mã quy�
 **OEV01 · Dataset offline**. Mười hai nhóm có 30.093 dòng đo, 5.502 state và 3.667 hồ sơ ứng viên ở 16 họ. F08/F09 abstain. Case và đường giá sau neo tách bảng. Raw input lấy từ kho được cấp phép và hash hai SQLite Foundation vẫn khớp. [Artifact summary](evidence/observatory-v1.json)
 
 **OEV02 · Temporal và terminal**. 75 test đạt, gồm 62 test cũ. Replay archive một giờ khớp 302 measurement, 81 state và 1.218 đánh giá với cùng cửa sổ của build cả ngày. Chromium kiểm bản thật và fixture qua loopback, 12 workspace, case export, con trỏ và chế độ 390 px. [Nghiệm thu](docs/OBSERVATORY_ACCEPTANCE.md)
+
+## Ứng viên đóng gói Observatory
+
+Mã thực chạy `85547624a99b3052eb4fc748a9bd06a2f207226e`. Bộ test Linux trả 0 và đạt 85/85. Fixture có 2.366 dòng đo, 360 trạng thái và 312 case ứng viên. Dataset thật tổng hợp 47.898 dòng đo, 10.720 trạng thái và 4.455 case ứng viên. Replay cửa sổ Binance USD-M đối chiếu theo `anchor_ns` với run cả ngày cho kết quả trùng toàn bộ 302 dòng đo, 81 trạng thái và 1.218 đánh giá sau khi bỏ timestamp xử lý. Hai checksum SQLite nguồn khớp hồ sơ đã đóng băng. Ảnh công bố lấy từ fixture. Trạng thái G7/G8 và O5/O6 vẫn `NOT_RUN`.
+
+[Manifest nghiệm thu đóng gói](evidence/productization-v1.json) · [Báo cáo](docs/PRODUCTIZATION_REPORT.md)

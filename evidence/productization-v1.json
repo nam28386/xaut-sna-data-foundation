@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "acceptance_date_local": "2026-12-07",
+  "branch": "xaut/sna-observatory-release-candidate",
+  "validated_candidate_sha": "85547624a99b3052eb4fc748a9bd06a2f207226e",
+  "delivery_sha_reference": "SHA của commit bàn giao chứa manifest này được xác minh qua GitHub và ghi trong draft PR hoặc biên bản bàn giao. SHA thực chạy ở trường validated_candidate_sha.",
+  "frozen_observatory_v1": "46af2a31b6eac9da651316e3239659b93891f4f3",
+  "frozen_foundation_v2": "17450ba7a0621f99a9411a21eb4f469b997cfddb",
+  "unchanged_contract_sha256": {
+    "DATA_CONTRACT.md": "c9992e048b81b706c4d59e6ceb73f0b4c7aadb0da2851f98de4cf29cf5d54402",
+    "EVAL_CONTRACT.md": "462407e7fe27be5984813175e7239f6145d9c3502ed8d34c71208bccf8635a35",
+    "configs/families.json": "6318555c36ad0f8174de8bf417c89f2f26d91b966e0ef64fe1059276d5b8654d",
+    "configs/observatory-v1.json": "95604c928047e51b719faaa56ba86ed415cff9f736001d67018347413ef67eb4",
+    "docs/MEASUREMENT_CONTRACT_V1.md": "b02d0600f38b00358341bb4d432e09737fe7e8c60d889cb008679720e3211842",
+    "docs/BEHAVIOR_CONTRACT_V1.md": "001807f4295687ff99da2e112ed2a35390bd16454a19749e94d58a839dc9d449",
+    "uv.lock": "5ffe49cf92dba38e663a3977401cdd7400a9590a38979fbdb0356a639a766d7c"
+  },
+  "platform": {
+    "linux_x86_64": "VERIFIED",
+    "windows_wsl2": "DOCUMENTED_NOT_RUN",
+    "windows_native": "UNSUPPORTED",
+    "python": "3.12.14",
+    "uv": "0.13.9"
+  },
+  "fresh_checkout": {
+    "isolated_git_clone": true,
+    "checkout_path_with_spaces": true,
+    "fresh_venv": true,
+    "locked_install_exit": 0,
+    "dependency_egress": "Dependency registry used for a separate clean install to populate cache. Final source installed offline from cache.",
+    "contract_exit": 0,
+    "families": 18,
+    "capabilities": 24,
+    "rest_contract_checks": 14,
+    "unittest_exit": 0,
+    "tests": 85,
+    "failures": 0,
+    "skipped": 0,
+    "elapsed_s": 4.233
+  },
+  "synthetic": {
+    "run_id": "sna-observatory-v1-f831a477e164422bb1b54e2e6ad84f56",
+    "manifest_sha256": "902ccd99e765e7a24891a4baf11c90f2c51b4c8845d179394e4d66194b3de03a",
+    "scopes": 2,
+    "rows": {
+      "measurements": 2366,
+      "states": 360,
+      "evaluations": 5544,
+      "cases": 312,
+      "case_past": 312,
+      "case_now": 312,
+      "episodes": 1694,
+      "outcome_path": 1840,
+      "outcomes": 312
+    },
+    "artifact_bytes": 551081,
+    "browser": {
+      "mode": "synthetic",
+      "workspaces": 12,
+      "families": 18,
+      "diagnostics": true,
+      "json_md_downloads": 2,
+      "cursor_masks_later_cases": true,
+      "dataset_switch": true,
+      "mobile_width": 390,
+      "js_errors": 0,
+      "http_errors": 0
+    },
+    "tardis": {
+      "mode": "synthetic",
+      "source_status": "BLOCKED_PENDING_HOST_APPROVAL",
+      "frames": 2,
+      "states": {
+        "READY_TWO_SIDED": 2
+      },
+      "intervals": [
+        {
+          "state": "READY_TWO_SIDED",
+          "epoch": 1,
+          "reason": "applied",
+          "first_csv_line": 2,
+          "from_provider_receive_ns": 1796083200000000000,
+          "last_csv_line": 4,
+          "to_provider_receive_ns": 1796083200000001000
+        }
+      ],
+      "sequence_continuity": "UNPROVEN_PROVIDER_FORMAT"
+    },
+    "screenshots": [
+      "docs/images/observatory-release-fixture.png",
+      "docs/images/observatory-release-diagnostics-fixture.png"
+    ]
+  },
+  "real": {
+    "new_provider_downloads": 0,
+    "network": "restricted/enforced",
+    "retention": "Kho tạm đã được cấp quyền cho tác vụ hiện tại.",
+    "catalog": {
+      "name": "release-verified-v1",
+      "archive_tape": "aggregate",
+      "sha256": "e8fbfea195aba3eae4b654811b6f72b842c0499600e51fcabf6dc6b0a52739ca",
+      "artifacts": 176
+    },
+    "generic": {
+      "run_id": "sna-observatory-v1-1a9052307c3d4eac957eb69ca1261198",
+      "manifest_sha256": "ace727aa765da8618200b5ed60addf3fd3c44378c66d9136c5ccb88bc04cb406",
+      "scopes": 450,
+      "rows": {
+        "measurements": 47898,
+        "states": 10720,
+        "evaluations": 183096,
+        "cases": 4455,
+        "case_past": 4455,
+        "case_now": 4455,
+        "episodes": 20713,
+        "outcome_path": 24277,
+        "outcomes": 4455
+      },
+      "artifact_bytes": 25904641
+    },
+    "measurement_group_rows": {
+      "M10": 932,
+      "M12": 3060,
+      "M01": 5198,
+      "M02": 9450,
+      "M09": 4503,
+      "M08": 4895,
+      "M03": 5215,
+      "M04": 3770,
+      "M05": 3684,
+      "M11": 1056,
+      "M06": 3181,
+      "M07": 2954
+    },
+    "cases_by_family": {
+      "F01": 18,
+      "F02": 128,
+      "F03": 331,
+      "F04": 324,
+      "F05": 26,
+      "F06": 351,
+      "F07": 137,
+      "F08": 0,
+      "F09": 0,
+      "F10": 203,
+      "F11": 113,
+      "F12": 526,
+      "F13": 491,
+      "F14": 526,
+      "F15": 565,
+      "F16": 371,
+      "F17": 318,
+      "F18": 27
+    },
+    "diagnostics_candidate_eligible": {
+      "F04": [
+        2071,
+        2603
+      ],
+      "F06": [
+        3739,
+        3996
+      ],
+      "F11": [
+        726,
+        872
+      ],
+      "F16": [
+        2713,
+        3994
+      ]
+    },
+    "bybit": {
+      "catalog": {
+        "name": "release-bybit-tape",
+        "archive_tape": "as_reported",
+        "sha256": "be83aa40e6272f338838298d26edf2814db784d99512e53d0e3dfc2707b44662",
+        "artifacts": 19
+      },
+      "replay": {
+        "run_id": "sna-observatory-v1-52110be0001f4745982b27c195fe2c25",
+        "manifest_sha256": "cb934c7488f4e9320ea9e15a72d6bfb135df93cee0d7a591fdd4a13023f3753c",
+        "scopes": 1,
+        "rows": {
+          "measurements": 1433,
+          "states": 1439,
+          "evaluations": 25902,
+          "cases": 0,
+          "case_past": 0,
+          "case_now": 0,
+          "episodes": 0,
+          "outcome_path": 0,
+          "outcomes": 0
+        },
+        "artifact_bytes": 384321
+      }
+    },
+    "binance_executions": {
+      "import": {
+        "state": "VERIFIED_INPUT",
+        "records": 114770,
+        "partitions": 1,
+        "checksum_provenance": "provider_file"
+      },
+      "replay": {
+        "run_id": "sna-observatory-v1-9c79d6db57794b8bacb262e48e1d5757",
+        "manifest_sha256": "9f4c68d19411124c40f9f63a86aa21232edff22c4fe8ca01e40f530194d20c62",
+        "scopes": 2,
+        "rows": {
+          "measurements": 10677,
+          "states": 3696,
+          "evaluations": 56736,
+          "cases": 1746,
+          "case_past": 1746,
+          "case_now": 1746,
+          "episodes": 9855,
+          "outcome_path": 10348,
+          "outcomes": 1746
+        },
+        "artifact_bytes": 3642687
+      }
+    },
+    "window_replay": {
+      "run_id": "sna-observatory-v1-b03c6597052b4bbc9ccdf285952c9352",
+      "manifest_sha256": "5899f39539a69b37b6939c14e4be0ec4e22adebfb4711c3520bd2e95251a1673",
+      "scopes": 1,
+      "rows": {
+        "measurements": 302,
+        "states": 81,
+        "evaluations": 1218,
+        "cases": 71,
+        "case_past": 64,
+        "case_now": 71,
+        "episodes": 359,
+        "outcome_path": 341,
+        "outcomes": 71
+      },
+      "artifact_bytes": 208350,
+      "provider": "Binance USD-M XAUTUSDT",
+      "from_utc": "2026-12-01T02:00:00Z",
+      "through_utc": "2026-12-01T03:00:00Z",
+      "compared_by": "anchor_ns",
+      "excluded_columns": [
+        "processing_ts_ns"
+      ],
+      "symmetric_multiset_difference_rows": {
+        "measurements": 0,
+        "states": 0,
+        "evaluations": 0
+      }
+    },
+    "browser": {
+      "mode": "real",
+      "workspaces": 12,
+      "families": 18,
+      "diagnostics": true,
+      "json_md_downloads": 2,
+      "cursor_masks_later_cases": true,
+      "dataset_switch": false,
+      "mobile_width": 390,
+      "js_errors": 0,
+      "http_errors": 0,
+      "mounted_datasets": 1
+    },
+    "unchanged_source_sqlite_sha256": {
+      "sqlite_manifest_sha256": "9bd3d9ff433b70713671c6f551499a4b3dfa2293668ede18f56c6608e93dbf34",
+      "recovery_sqlite_manifest_sha256": "140f572bcc425ec2321c5085942503f9715eb03c3a8a7e3ca9035b37e9174073"
+    }
+  },
+  "storage": {
+    "used_before_bytes": 150998428,
+    "used_after_bytes": 190841483,
+    "growth_bytes": 39843055,
+    "quota_bytes": 1073741824,
+    "enforcement": "cooperative logical bytes",
+    "bootstrap_30d_plan": {
+      "market": "perpetual",
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "days": 30,
+      "types": [
+        "klines",
+        "aggTrades"
+      ],
+      "requests_at_most": 120,
+      "estimate_bytes": 1006632960,
+      "used_bytes": 185674215,
+      "quota_bytes": 1073741824,
+      "fits": false,
+      "availability": "UNVERIFIED_UNTIL_PROVIDER_RESPONSE"
+    }
+  },
+  "coverage": {
+    "foundation_v2_verified_samples_out_of_24": 21,
+    "foundation_v2_pipeline_out_of_24": 20,
+    "foundation_v2_families_with_overlap_out_of_18": 16,
+    "observatory_case_families_in_generic_run": 16,
+    "source": "Foundation V2 counts are frozen evidence; Observatory candidate counts are from this run."
+  },
+  "foundation_gates": {
+    "G0": "PASS",
+    "G1": "PARTIAL",
+    "G2": "PARTIAL",
+    "G3": "PARTIAL",
+    "G4": "PARTIAL",
+    "G5": "PARTIAL",
+    "G6": "PARTIAL",
+    "G7": "NOT_RUN",
+    "G8": "NOT_RUN"
+  },
+  "observatory_gates": {
+    "O0": "PASS",
+    "O1": "PARTIAL",
+    "O2": "PASS",
+    "O3": "PASS",
+    "O4": "PASS",
+    "O5": "NOT_RUN",
+    "O6": "NOT_RUN"
+  },
+  "source_completeness": {
+    "full_source_with_launchers_and_lock": true,
+    "offline_ci": "TEMPLATE_NOT_RUN",
+    "raw_real_market_data_published": false,
+    "real_case_data_published": false,
+    "real_screenshots_published": false
+  },
+  "blockers": [
+    "Tardis historical L2 BLOCKED_PENDING_HOST_APPROVAL",
+    "Derive native live trade tape unavailable in Observatory adapter; supplementary context remains available",
+    "F08/F09 lack aligned quote-age and same-strike trade evidence",
+    "M12 coverage remains partial; cross-source overlap and context are incomplete",
+    "Windows WSL2 execution, independent review, empirical evaluation, and authorized 24-hour operation pending"
+  ],
+  "independent_review": "NOT_RUN"
+}

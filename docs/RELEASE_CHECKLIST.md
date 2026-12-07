@@ -10,3 +10,5 @@
 - [ ] Phát hành và merge do operator quyết định sau review.
 
 Kết quả chạy, SHA của mã thực chạy và giới hạn nằm trong [manifest productization](../evidence/productization-v1.json). [Prompt review độc lập](../prompts/INDEPENDENT_RELEASE_REVIEW.md)
+
+[Ma trận nghiệm thu chi tiết và ảnh fixture](PRODUCTIZATION_REPORT.md)

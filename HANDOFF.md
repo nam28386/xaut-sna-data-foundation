@@ -44,3 +44,9 @@ Nhánh phát triển `xaut/data-foundation-remediation-v2`. Revision mã tạo b
 Nhánh `xaut/sna-observatory-v1`, phần mã tạo bằng chứng ở `6c4045be8e53505de2f4940e75c422fcd9e15c2e`. Bộ hạ nguồn hoạt động offline với 12 nhóm đo, 18 đặc tả, episode và case, replay, terminal và kiểm schema/hash Parquet. Run thật có 30.093 dòng đo và 3.667 hồ sơ ứng viên thử nghiệm; F08/F09 abstain. Khi kho thật hết quyền, dùng fixture có nhãn riêng. Foundation và G7/G8 giữ nguyên. Chờ người đánh giá độc lập thực hiện retest.
 
 [Kiến trúc](docs/OBSERVATORY_SCOPE_V1.md) · [Cách chạy](docs/OBSERVATORY_USER_GUIDE.md) · [Nghiệm thu và quy trình kiểm](docs/OBSERVATORY_ACCEPTANCE.md) · [Evidence](evidence/observatory-v1.json)
+
+## Bàn giao ứng viên đóng gói Observatory
+
+Nhánh `xaut/sna-observatory-release-candidate` bắt đầu từ V1 đóng băng. Dùng profile để chọn root được cấp quyền, tạo dataset bất biến, rồi chạy build, replay và terminal. Checkout Linux sạch cài được từ lock và đạt 85/85 test. Bản chạy thật đọc lại kho tạm hiện có, tái lập tape riêng và không mở tải mới. Chromium đã kiểm 12 workspace trên fixture và dữ liệu thật. Launcher WSL2 có quy trình sử dụng và cần một lượt kiểm thực tế trên Windows.
+
+[Ma trận nghiệm thu](docs/PRODUCTIZATION_REPORT.md) · [Manifest](evidence/productization-v1.json) · [Handoff review độc lập](prompts/INDEPENDENT_RELEASE_REVIEW.md)

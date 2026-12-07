@@ -40,3 +40,9 @@
 - Bảo toàn semantics clock khi chuyển từ Foundation sang state. Archive mô phỏng trên event/close time. Quote live chọn lùi theo epoch và freshness, không lấy dữ liệu tương lai để khẳng định trạng thái hiện tại.
 - Lưu NOW riêng với đường giá sau neo và trạng thái kết thúc. Truy vấn tương tự chuẩn hóa bằng tập mốc trước neo và tách cùng scope/scale. Số ứng viên của quy tắc thử nghiệm không đo hiệu quả thực nghiệm.
 - Báo thiếu dữ liệu ngay tại từng nhóm và từng họ. Historical L2, dữ liệu quyền chọn thực sự đồng thời và external reference có thể giới hạn một tính năng mà các lớp offline khác vẫn chạy.
+
+## Đóng gói Observatory
+
+- Chọn dataset theo catalog bất biến và remap root bằng đường dẫn con đã xác minh. Giữ checksum các manifest lịch sử để kiểm được bản sao.
+- So replay theo `anchor_ns`. Timestamp sự kiện gốc và thời điểm một quan sát xuất hiện trên đồng hồ replay có vai trò khác nhau.
+- Lưu censoring cuối run trong phần kết quả hồi cứu. Kiểm prefix bằng cách append dữ liệu và đối chiếu NOW cùng các chuyển tiếp ở cùng cursor.
