@@ -83,6 +83,25 @@ def evaluate(state):
     return out
 
 
+def counterevidence(family, values):
+    """Report observable qualifications without turning absence into a contradiction."""
+    evidence=[]
+    direction=sign(values.get("signed_volume"))
+    step=sign(values.get("mid_displacement")) or sign(values.get("return"))
+    if family in {"F01","F03","F04","F05","F07","F10","F11","F18"} and direction*step<0:
+        evidence.append("Dấu dòng khớp ngược hướng dịch chuyển giá tại neo.")
+    if family in {"F02","F04","F07"} and values.get("depth_deficit") is not None and values["depth_deficit"]==0:
+        evidence.append("Depth quan sát tại bước gần nhất chưa ghi nhận thiếu hụt.")
+    if family in {"F01","F11"} and values.get("relative_return") is not None and values["relative_return"]==0:
+        evidence.append("Hai venue không cho thấy chênh lệch return trên cặp quan sát gần nhất.")
+    if family in {"F06","F16"} and values.get("near_volume_share") is not None and values["near_volume_share"]<D(".5"):
+        evidence.append("Dưới một nửa lượng tape trong vùng quanh mốc tham chiếu.")
+    if family in {"F12","F14","F15","F17","F18"} and values.get("scale_disagreement"):
+        evidence.append("Các khung đủ quan sát đang cho hướng khác nhau.")
+    return evidence or ["Chưa thấy phản chứng trong các biến đối chiếu tại neo; kiểm định ngoài mẫu chưa chạy."]
+
+
+
 def key_of(*values):
     return sha256("|".join(map(str,values)).encode()).hexdigest()[:24]
 
@@ -174,7 +193,7 @@ class Episodes:
                   parent_case_id=parent["case_id"] if parent else None,previous_case_id=previous,
                   outcome_id=key_of("outcome",case_id),phase="CANDIDATE_INITIATION",
                   premise=spec["premise"],supporting=favorable or [spec["candidate"]],
-                  contradicting=["Không có kiểm định phản chứng ngoài mẫu tại neo."],
+                  contradicting=counterevidence(fid,values),
                   hypotheses=hypotheses,invalidation=spec["invalidation"],
                   vsa_notes=(f"RV={values['relative_volume']:f}, RR={values['relative_range']:f}"
                              if values.get("relative_volume") is not None and values.get("relative_range") is not None

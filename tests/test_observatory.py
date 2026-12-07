@@ -8,7 +8,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from observatory.behavior import Episodes, evaluate
+from observatory.behavior import Episodes, counterevidence, evaluate
 from observatory.contracts import MINUTE, SECOND, config
 from observatory.data import ARCHIVE_CLOCK, LIVE_CLOCK, synthetic_data
 from observatory.measure import (
@@ -138,6 +138,8 @@ class BehaviorAndIntegration(unittest.TestCase):
         engine.step(market_state(NOW+2*MINUTE,current=False))
         self.assertIn("INVALIDATION",[e["phase"] for e in engine.transitions])
         self.assertEqual(snapshot,engine.cases[0])
+        counter=counterevidence("F03",{"signed_volume":D(3),"mid_displacement":D(-2)})
+        self.assertIn("ngược hướng",counter[0])
         self.assertTrue(all(x["observed_ns"]>=NOW+2*MINUTE for x in engine.outcomes))
 
     def test_episode_gap_censor_and_causal_parent_link(self):
