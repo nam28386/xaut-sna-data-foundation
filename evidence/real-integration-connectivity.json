@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "finished_utc": "2026-12-07T08:13:08.362805+00:00",
+  "python": "3.12.14",
+  "websockets": "16.1.1",
+  "revision": "69f4325d9541f28dce3bc6cb5445e066c51a65b8",
+  "observation_seconds_per_ws": 60,
+  "rest_requests_attempted": 3,
+  "rest": [
+    {
+      "id": "binance_spot_meta",
+      "method": "GET",
+      "url": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=XAUTUSDT",
+      "started_utc": "2026-12-07T08:13:06.316890+00:00",
+      "pages": [
+        {
+          "http_status": null,
+          "proxy_connect_status": 403,
+          "curl_exit": 56,
+          "outcome": "PROXY_BLOCKED"
+        }
+      ],
+      "outcome": "PROXY_BLOCKED"
+    },
+    {
+      "id": "binance_spot_depth",
+      "method": "GET",
+      "url": "https://data-api.binance.vision/api/v3/depth?symbol=XAUTUSDT&limit=50",
+      "started_utc": "2026-12-07T08:13:06.359332+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_spot_meta"
+    },
+    {
+      "id": "binance_spot_bars",
+      "method": "GET",
+      "url": "https://data-api.binance.vision/api/v3/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+      "started_utc": "2026-12-07T08:13:06.359358+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_spot_meta"
+    },
+    {
+      "id": "binance_perp_meta",
+      "method": "GET",
+      "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+      "started_utc": "2026-12-07T08:13:06.359368+00:00",
+      "pages": [
+        {
+          "http_status": null,
+          "proxy_connect_status": 403,
+          "curl_exit": 56,
+          "outcome": "PROXY_BLOCKED"
+        }
+      ],
+      "outcome": "PROXY_BLOCKED"
+    },
+    {
+      "id": "binance_perp_depth",
+      "method": "GET",
+      "url": "https://fapi.binance.com/fapi/v1/depth?symbol=XAUTUSDT&limit=50",
+      "started_utc": "2026-12-07T08:13:07.337459+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_perp_meta"
+    },
+    {
+      "id": "binance_perp_bars",
+      "method": "GET",
+      "url": "https://fapi.binance.com/fapi/v1/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+      "started_utc": "2026-12-07T08:13:07.337492+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_perp_meta"
+    },
+    {
+      "id": "binance_perp_oi",
+      "method": "GET",
+      "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=XAUTUSDT",
+      "started_utc": "2026-12-07T08:13:07.337502+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_perp_meta"
+    },
+    {
+      "id": "binance_perp_mark",
+      "method": "GET",
+      "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XAUTUSDT",
+      "started_utc": "2026-12-07T08:13:07.337509+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_perp_meta"
+    },
+    {
+      "id": "bybit_spot_meta",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=XAUTUSDT",
+      "started_utc": "2026-12-07T08:13:07.337517+00:00",
+      "pages": [
+        {
+          "http_status": null,
+          "proxy_connect_status": 403,
+          "curl_exit": 56,
+          "outcome": "PROXY_BLOCKED"
+        }
+      ],
+      "outcome": "PROXY_BLOCKED"
+    },
+    {
+      "id": "bybit_linear_meta",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=linear&baseCoin=XAUT",
+      "started_utc": "2026-12-07T08:13:08.340015+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_meta"
+    },
+    {
+      "id": "bybit_linear_depth",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/orderbook?category=linear&symbol=XAUTUSDT&limit=50",
+      "started_utc": "2026-12-07T08:13:08.340047+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_meta"
+    },
+    {
+      "id": "bybit_linear_ticker",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=XAUTUSDT",
+      "started_utc": "2026-12-07T08:13:08.340057+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_meta"
+    },
+    {
+      "id": "bybit_option_meta",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=option&baseCoin=XAUT",
+      "started_utc": "2026-12-07T08:13:08.340064+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_meta"
+    },
+    {
+      "id": "bybit_option_chain",
+      "method": "GET",
+      "url": "https://api.bybit.com/v5/market/tickers?category=option&baseCoin=XAUT",
+      "started_utc": "2026-12-07T08:13:08.340074+00:00",
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_meta"
+    }
+  ],
+  "websocket": [
+    {
+      "id": "binance_spot_ws",
+      "url": "wss://data-stream.binance.vision/ws",
+      "started_utc": "2026-12-07T08:13:08.340091+00:00",
+      "topics": [
+        "xautusdt@trade",
+        "xautusdt@bookTicker",
+        "xautusdt@depth@100ms"
+      ],
+      "acks": 0,
+      "messages": 0,
+      "subscription_errors": 0,
+      "payloads": {
+        "xautusdt@trade": 0,
+        "xautusdt@bookTicker": 0,
+        "xautusdt@depth@100ms": 0
+      },
+      "book_message_types": {
+        "snapshot": 0,
+        "delta": 0
+      },
+      "sample_fields": {},
+      "malformed_messages": 0,
+      "proxy_connect_status": 403,
+      "outcome": "PROXY_REJECTED"
+    },
+    {
+      "id": "binance_usdm_public_ws",
+      "url": "wss://fstream.binance.com/public/ws",
+      "started_utc": "2026-12-07T08:13:08.353168+00:00",
+      "topics": [
+        "xautusdt@bookTicker",
+        "xautusdt@depth@100ms"
+      ],
+      "acks": 0,
+      "messages": 0,
+      "subscription_errors": 0,
+      "payloads": {
+        "xautusdt@bookTicker": 0,
+        "xautusdt@depth@100ms": 0
+      },
+      "book_message_types": {
+        "snapshot": 0,
+        "delta": 0
+      },
+      "sample_fields": {},
+      "malformed_messages": 0,
+      "proxy_connect_status": 403,
+      "outcome": "PROXY_REJECTED"
+    },
+    {
+      "id": "binance_usdm_market_ws",
+      "url": "wss://fstream.binance.com/market/ws",
+      "started_utc": "2026-12-07T08:13:08.357737+00:00",
+      "topics": [
+        "xautusdt@aggTrade",
+        "xautusdt@markPrice@1s",
+        "xautusdt@forceOrder"
+      ],
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "binance_usdm_public_ws"
+    },
+    {
+      "id": "bybit_spot_ws",
+      "url": "wss://stream.bybit.com/v5/public/spot",
+      "started_utc": "2026-12-07T08:13:08.357754+00:00",
+      "topics": [
+        "publicTrade.XAUTUSDT",
+        "orderbook.1.XAUTUSDT",
+        "orderbook.50.XAUTUSDT",
+        "tickers.XAUTUSDT"
+      ],
+      "acks": 0,
+      "messages": 0,
+      "subscription_errors": 0,
+      "payloads": {
+        "publicTrade.XAUTUSDT": 0,
+        "orderbook.1.XAUTUSDT": 0,
+        "orderbook.50.XAUTUSDT": 0,
+        "tickers.XAUTUSDT": 0
+      },
+      "book_message_types": {
+        "snapshot": 0,
+        "delta": 0
+      },
+      "sample_fields": {},
+      "malformed_messages": 0,
+      "proxy_connect_status": 403,
+      "outcome": "PROXY_REJECTED"
+    },
+    {
+      "id": "bybit_linear_ws",
+      "url": "wss://stream.bybit.com/v5/public/linear",
+      "started_utc": "2026-12-07T08:13:08.362785+00:00",
+      "topics": [
+        "publicTrade.XAUTUSDT",
+        "orderbook.1.XAUTUSDT",
+        "orderbook.50.XAUTUSDT",
+        "tickers.XAUTUSDT",
+        "allLiquidation.XAUTUSDT"
+      ],
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_ws"
+    },
+    {
+      "id": "bybit_option_ws",
+      "url": "wss://stream.bybit.com/v5/public/option",
+      "started_utc": "2026-12-07T08:13:08.362802+00:00",
+      "topics": [
+        "publicTrade.XAUT"
+      ],
+      "outcome": "SKIPPED_HOST_BLOCKED",
+      "blocked_by": "bybit_spot_ws"
+    }
+  ],
+  "bybit_selected_option": null
+}

@@ -54,3 +54,14 @@ Các giá trị băm trên thuộc tệp tổng hợp kết quả, không phải
 | E011 | 07:36–07:37 | Phát lại và đối chiếu fixture | Phát lại cùng đầu vào cho cùng hash. DuckDB đọc 3 checkpoint: 1 `RECOVERING`, 1 `VALID_REPLAY`, 1 `INVALID`. Parquet giao dịch giữ Decimal, tách aggregate/individual, giữ `null` cho đơn vị và thời điểm khả dụng chưa biết. Kiểm tra sửa hỏng chunk chủ động từ chối checksum lệch. |
 
 Đợt khôi phục ghi **0 payload thị trường thật**. Lịch sử P0/P1 chưa có một ngày thực xác minh. Mốc 60–120 giây và soak 15 phút chưa chạy với nguồn thật. Trạng thái đã đọc chính sách Cloud và kết quả fixture có phạm vi riêng.
+
+## Tích hợp và hoàn thiện kỹ thuật
+
+| Mã | Thời gian UTC | Phép kiểm | Kết quả |
+|---|---|---|---|
+| E012 | 08:13:08 | `uv run --locked python scripts/probe_connectivity.py --seconds 60`, commit nền `69f4325`, Python 3.12 | 3 REST thực và 3 bắt tay WS thực, cả sáu trả CONNECT 403 tại proxy. Dừng và bỏ qua 11 REST và 3 tuyến WS khác trên cùng host. Máy xác nhận đang thực thi policy `restricted`, `allowed_hosts=[]`, cùng phiên bản với cấu hình đã xuất bản hiện hành. Không có HTTP từ máy chủ nguồn, ACK hay payload. |
+| E013 | Đợt tích hợp | `uv sync --locked --python 3.12`; `uv run --locked python scripts/check_contracts.py`; `uv run --locked python -m unittest discover -s tests -v` | Giữ 23 ca nền; 7 ca tích hợp mới đạt. Kiểm SQLite, gzip, Parquet, DuckDB thật trên dữ liệu tổng hợp. Fixture archive được xác minh checksum, có dòng và hash truy được, có một khoảng volume M1 khớp aggTrade. Số giao dịch lẻ của nến vẫn tách biệt. |
+| E014 | Đợt tích hợp | Snapshot/delta, Parquet full-depth, chất lượng và tái kết nối | Fixture giữ bốn mức giá sau khi xóa một mức, tách BBO/updates/checkpoints/levels/quality, phát lại hai lần cho cùng kết quả. Fixture khác giữ frame Bybit sai thứ tự và ranh giới, đăng ký lại trên kết nối riêng và nhận snapshot mới. Cả hai thử nghiệm không dùng dữ liệu sàn. |
+| E015 | Đợt tích hợp | Mock REST instrument/options và schema phái sinh | Hai trang Bybit fixture, lọc tài sản theo identity, sinh đúng ticker/L25 cho symbol đã khám phá. Kiểm bốn trạng thái quote, đơn vị và đồng hồ thiếu giữ null, mark/index tách riêng, liquidation giữ phía native. |
+
+Tệp [lần thử kết nối](evidence/real-integration-connectivity.json) có SHA-256 `3f86aa301a40e8b1809c41093968ce51f126d437290b32bd616d257a56be7fbe`. [Độ phủ đọc bằng máy](evidence/capability-coverage.json) có SHA-256 `f74d3c3be2a4caa6d209c4c03d54fcd5c6f015cf991b113cde91122fd4ac11b2`. Hai tệp chỉ chứa tổng hợp và hợp đồng, không chứa dữ liệu thị trường thô. Xem [báo cáo kỹ thuật](docs/INTEGRATION.md) để biết phạm vi các bảng, giới hạn và phần chờ xác minh thật.

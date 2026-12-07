@@ -95,6 +95,8 @@ class OrderBook:
                 if data["s"] != self.symbol or message["type"] != kind:
                     raise ValueError("Wrong instrument or message type")
                 sequence = identifier(data["u"])
+                if "seq" in data:
+                    identifier(data["seq"])
                 event = ns_timestamp(message.get("cts"), "ms")
                 publish = ns_timestamp(message.get("ts"), "ms")
                 bids, asks = data["b"], data["a"]

@@ -114,14 +114,15 @@ def validate_archive(content, filename, day, market, kind, *, max_uncompressed, 
                             opening, high, low, close, _ = checked_decimals(row[1:6])
                             if not (0 < low <= min(opening, close) <= max(opening, close) <= high):
                                 raise SourceError("PAYLOAD_INVALID")
-                            if observed % 60_000_000_000 or close_ns != observed + 60_000_000_000 - unit_ns:
+                            if int(row[8]) < 0 or observed % 60_000_000_000 or close_ns != observed + 60_000_000_000 - unit_ns:
                                 raise SourceError("PAYLOAD_INVALID")
                         else:
                             key = int(row[0])
                             observed = ns_timestamp(int(row[5]), unit)
                             price, size = checked_decimals(row[1:3])
                             maker = row[6].lower()
-                            if price <= 0 or size <= 0 or maker not in {"true", "false"} or key < 0:
+                            if (price <= 0 or size <= 0 or maker not in {"true", "false"} or key < 0
+                                    or not 0 <= int(row[3]) <= int(row[4])):
                                 raise SourceError("PAYLOAD_INVALID")
                             sides["SELL" if maker == "true" else "BUY"] += 1
                         if not start_ns <= observed < end_ns:

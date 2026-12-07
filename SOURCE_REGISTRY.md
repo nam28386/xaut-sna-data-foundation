@@ -19,3 +19,7 @@ Trong lần kiểm ngày 07-12-2026, không có payload từ máy chủ nguồn.
 | Tham chiếu ngoài cho F01/F11 | Nguồn công bố sự kiện chính thức và tham chiếu GC/USD/lãi suất nếu phù hợp | Chưa xác định | Không có | Cần timestamp công bố gốc, quyền sử dụng và nhận dạng độc lập | **NOT_RUN**; không dùng dữ liệu ngày để suy ra độ trễ nội ngày. |
 
 Sáu mốc được theo dõi riêng là **đã cấu hình**, **đã kết nối đến nguồn**, **đã quan sát payload hợp lệ**, **đã kiểm toàn vẹn replay**, **đã xác minh archive**, và **đã kiểm vận hành**. Chỉ mốc cấu hình hoàn thành cho các tuyến P0/P1 được liệt kê. Replay fixture tổng hợp đi qua mã kiểm toàn vẹn và không thay đổi các trạng thái live.
+
+## Xác nhận lại khi tích hợp
+
+E012 đã thử lại đúng sáu hostname REST/WS chính trong hợp đồng. Ba yêu cầu REST và ba lần mở WebSocket đều bị proxy từ chối trước nguồn. Các tuyến phụ cùng host được đánh dấu bỏ qua. Chính sách được kiểm tra vẫn đang thực thi danh sách hostname tùy chỉnh trống. Tình trạng Derive, Tardis và kho lịch sử dựa trên E003–E006, chưa có lý do thử lại trên cùng chính sách. [Kết quả mới](evidence/real-integration-connectivity.json)

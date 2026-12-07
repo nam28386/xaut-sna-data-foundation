@@ -81,7 +81,10 @@ def trade_rows(stream, *, protocol, symbol, instrument_key, quantity_unit, max_t
     for raw_ref, envelope, bytes_ in stream:
         if envelope["channel"] != "ws_raw":
             continue
-        if envelope["instrument_key"] != instrument_key:
+        option_base_stream = (protocol == "bybit" and symbol.startswith("XAUT-") and
+                              envelope["instrument_key"] is None and
+                              envelope["provenance"].get("subscription") == ["publicTrade.XAUT"])
+        if envelope["instrument_key"] != instrument_key and not option_base_stream:
             raise ValueError("Trade stream crosses instrument identity versions")
         payload = json.loads(bytes_)
         if not isinstance(payload, dict):

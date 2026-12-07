@@ -11,3 +11,7 @@
 - Ghi checksum riêng cho archive tải về, gzip chunk và kết quả phát lại. Mã băm cùng fixture chứng minh khả năng tái lập của mã trong điều kiện kiểm thử.
 - Nối REST snapshot và WebSocket bằng quy tắc sequence của venue. Giữ hai kết nối và đồng hồ riêng. Phát lại trật tự native không xác nhận lúc thị trường có thể quan sát được.
 - Giá và lượng dạng Decimal cần giữ nguyên độ chính xác. Native ID chỉ duy nhất trong phạm vi được tài liệu hóa. Không gộp aggregate tape với individual tape.
+- Bản ghi chính sách đang thực thi và bản ghi thử proxy phải theo phiên. Một lần thử lại theo yêu cầu đủ chứng minh chặn vẫn tồn tại; đừng tiếp tục mở các tuyến cùng host.
+- Giữ đủ các mức giá đã quan sát và các delta có lineage. Kiểm tra độ sâu, snapshot race và reconnect với fixture, rồi xác nhận lại phạm vi quan sát bằng nguồn thật.
+- Chỉ đối chiếu nến và tape trên cùng phiên bản instrument, cùng đơn vị và cùng UTC minute. Một aggTrade có thể đại diện cho nhiều giao dịch lẻ.
+- Khám phá quyền chọn theo trang và chỉ mở ticker/L25 khi symbol đang giao dịch và metadata còn mới. Ghi trade tape theo underlying dưới dạng thô, sau đó lọc theo mã giao dịch thật.

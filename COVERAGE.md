@@ -55,3 +55,9 @@
 ## Cập nhật đợt khôi phục
 
 [Đăng ký nguồn](SOURCE_REGISTRY.md) ghi thêm từng venue, mã ứng viên, endpoint, xác thực, số payload, độ phủ, đồng hồ, đơn vị và tình trạng toàn vẹn. Kiểm thử kho, archive, replay và SQL trên dữ liệu tổng hợp là bằng chứng kỹ thuật [E010–E011](EVIDENCE.md#khôi-phục-nhánh-và-triển-khai-kiểm-thử-biệt-lập). Trạng thái đầu vào của 18 họ vẫn dựa trên payload từ nguồn nên bảng trên giữ nguyên.
+
+## Đợt tích hợp dữ liệu
+
+Lần thử tại E012 vẫn bị proxy chặn cả sáu phép kết nối thực mới. Số payload hợp lệ, ngày dữ liệu đã xác minh và cửa sổ đồng thời vẫn bằng 0. Báo cáo JSON tách `configured`, `source_reachable`, `valid_instrument_discovered`, `real_payload_observed`, `schema_normalized`, `replay_integrity_verified`, lịch sử và vận hành. Các trường kiểm schema/replay từ fixture có nguồn bằng chứng `synthetic_fixture`. Trường hợp chưa biết lịch sử và khối lượng thật được biểu diễn bằng tập cửa sổ trống, không suy ra hoạt động thị trường.
+
+[JSON 24 năng lực và 18 họ](evidence/capability-coverage.json) · [Ma trận từng venue](SOURCE_REGISTRY.md) · [Lần thử và kết quả kỹ thuật](EVIDENCE.md)

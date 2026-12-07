@@ -3,6 +3,7 @@
 import io
 import json
 from dataclasses import asdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -25,6 +26,33 @@ CHECKPOINT_SCHEMA = pa.schema([
 
 
 def checkpoint_rows(raw_stream, *, protocol, symbol, instrument_key, initial_snapshots=()):
+    for row, _, _ in replay_books(raw_stream, protocol=protocol, symbol=symbol,
+                                  instrument_key=instrument_key, initial_snapshots=initial_snapshots):
+        yield row
+
+
+def book_message(protocol, kind, payload, *, expected_topic=None):
+    try:
+        message = json.loads(payload)
+    except (ValueError, UnicodeError):
+        return kind, None
+    if kind != "ws_raw":
+        return kind, message
+    if not isinstance(message, dict):
+        return kind, None
+    if protocol == "bybit":
+        topic = message.get("topic")
+        if (not isinstance(topic, str) or not topic.startswith("orderbook.")
+                or expected_topic is not None and topic != expected_topic):
+            return None, None
+        return message.get("type", "ws_raw"), message
+    message = message.get("data", message)
+    if not isinstance(message, dict) or message.get("e") != "depthUpdate":
+        return None, None
+    return "delta", message
+
+
+def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapshots=()):
     book = OrderBook(protocol, symbol)
     # This join follows native update IDs, not a total order of REST and WS clocks.
     for raw_ref, envelope, payload in _with_snapshots(initial_snapshots, raw_stream):
@@ -33,35 +61,27 @@ def checkpoint_rows(raw_stream, *, protocol, symbol, instrument_key, initial_sna
             continue
         if envelope["instrument_key"] != instrument_key:
             raise ValueError("Replay cannot mix instrument identity versions")
+        message = None
         if kind == "boundary":
-            event = book.reset("capture_boundary")
+            reason = payload.decode("utf-8", errors="replace") if len(payload) <= 64 else "capture_boundary"
+            event = book.reset(reason)
         else:
-            try:
-                message = json.loads(payload)
-            except (ValueError, UnicodeError):
-                message = None
-            if kind == "ws_raw":
-                if not isinstance(message, dict):
-                    event = book.reset("malformed_frame")
-                elif protocol == "bybit":
-                    topic = message.get("topic")
-                    if not isinstance(topic, str) or not topic.startswith("orderbook."):
-                        continue
-                    # The capture adds only one book depth per reconstruction stream.
-                    event = book.apply(message, kind=message.get("type"))
-                else:
-                    message = message.get("data", message)
-                    if not isinstance(message, dict) or message.get("e") != "depthUpdate":
-                        continue
-                    event = book.apply(message, kind="delta")
-            else:
-                event = book.apply(message, kind=kind)
-        yield {
+            topics = envelope["provenance"].get("subscription", [])
+            depth_topics = [topic for topic in topics if topic.startswith("orderbook.")]
+            if len(depth_topics) > 1:
+                raise ValueError("Replay cannot mix Bybit book depths")
+            kind, message = book_message(protocol, kind, payload,
+                                         expected_topic=depth_topics[0] if depth_topics else None)
+            if not kind:
+                continue
+            event = book.apply(message, kind=kind)
+        row = {
             "raw_ref": raw_ref, "connection_id": envelope["connection_id"],
             "instrument_key": instrument_key, "ingest_seq": envelope["ingest_seq"],
             "receive_ts_ns": envelope["local_receive_ts_ns"], "available_ts_ns": None,
             **asdict(event),
         }
+        yield row, book, message
 
 
 def _with_snapshots(snapshots, raw_stream):
@@ -77,11 +97,11 @@ def write_checkpoints(rows, root, *, venue, market_type, max_rows, max_bytes):
                            max_rows=max_rows, max_bytes=max_bytes)
 
 
-def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_bytes):
+def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_bytes, day=None, store=None):
     """Publish one bounded result for one UTC receive date."""
     if max_rows <= 0 or max_bytes <= 0:
         raise ValueError("Positive Parquet storage limits are required")
-    if venue not in {"binance", "bybit"} or market_type not in {"spot", "perpetual", "option"}:
+    if venue not in {"binance", "bybit"} or market_type not in {"spot", "perpetual", "option", "dated_future"}:
         raise ValueError("Unknown partition identity")
     batch = []
     for row in rows:
@@ -90,11 +110,13 @@ def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_byt
         batch.append(row)
     if not batch:
         raise ValueError("No checkpoint rows")
-    days = {datetime.fromtimestamp(item["receive_ts_ns"] // 1_000_000_000, timezone.utc).date()
-            for item in batch}
-    if len(days) != 1:
-        raise ValueError("Replay publication requires one UTC receive date per partition")
-    path = Path(root) / f"venue={venue}" / f"market_type={market_type}" / f"date={days.pop()}"
+    if day is None:
+        days = {datetime.fromtimestamp(item["receive_ts_ns"] // 1_000_000_000, timezone.utc).date()
+                for item in batch}
+        if len(days) != 1:
+            raise ValueError("Replay publication requires one UTC receive date per partition")
+        day = days.pop()
+    path = Path(root) / f"venue={venue}" / f"market_type={market_type}" / f"date={day}"
     path.mkdir(parents=True, exist_ok=True)
     data = io.BytesIO()
     pq.write_table(pa.Table.from_pylist(batch, schema=schema), data)
@@ -104,11 +126,32 @@ def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_byt
     used = sum(item.stat().st_size for item in Path(root).rglob("*.parquet"))
     if used + (0 if output.exists() else len(content)) > max_bytes:
         raise ValueError("Checkpoint storage quota exceeded")
-    publish_file(output, content)
+    if store is None:
+        publish_file(output, content)
+    else:
+        store.publish_normalized(output, content)
     hashed_rows = [
         {key: str(value) if isinstance(value, Decimal) else value for key, value in row.items()} for row in batch
     ]
     return output, digest(canonical_json(hashed_rows))
+
+
+def write_partitions(rows, schema, root, *, venue, market_type, max_rows, max_bytes,
+                     partition_clock="receive_ts_ns", store=None):
+    partitions = defaultdict(list)
+    for index, row in enumerate(rows):
+        if index == max_rows:
+            raise ValueError("Normalized row limit exceeded")
+        instant = row[partition_clock]
+        if type(instant) is not int:
+            raise ValueError("The partition clock is unknown")
+        day = datetime.fromtimestamp(instant // 1_000_000_000, timezone.utc).date()
+        partitions[day].append(row)
+    return [
+        write_partition(partitions[day], schema, root, venue=venue, market_type=market_type,
+                        max_rows=max_rows, max_bytes=max_bytes, day=day, store=store)
+        for day in sorted(partitions)
+    ]
 
 
 def summarize_checkpoints(path):

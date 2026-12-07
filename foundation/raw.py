@@ -132,6 +132,31 @@ class RawStore:
         with closing(sqlite3.connect(self.database, timeout=5)) as db, db:
             yield db
 
+    def check_capacity(self, extra_bytes, *, reserve_bytes=0):
+        seen = set()
+        used = 0
+        for path in self.root.parent.rglob("*"):
+            if path.is_symlink():
+                raise ValueError("Storage contains a symbolic link")
+            if path.is_file():
+                stat = path.stat()
+                identity = (stat.st_dev, stat.st_ino)
+                if identity not in seen:
+                    used += stat.st_size
+                    seen.add(identity)
+        if used + extra_bytes + reserve_bytes > self.quota_bytes:
+            raise ValueError("Unified storage quota exceeded")
+
+    def publish_normalized(self, path, payload):
+        expected = self.root.parent / "normalized"
+        target = Path(path).absolute()
+        if not target.is_relative_to(expected) or target.resolve() != target:
+            raise ValueError("Normalized output must remain in its storage namespace")
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            self.check_capacity(0 if target.exists() else len(payload))
+            publish_file(target, payload)
+
     def append(self, records, *, code_revision):
         if not code_revision:
             raise ValueError("Code revision is required")
@@ -169,10 +194,9 @@ class RawStore:
             ).fetchone()[0]
             if previous is not None and first.ingest_seq <= previous:
                 raise ValueError("Raw chunk overlaps committed ingest sequences")
-            # Account for published orphan chunks as well as committed chunks.
-            used = sum(item.stat().st_size for item in self.root.glob("*.jsonl.gz"))
-            if used + (0 if path.exists() else len(compressed)) > self.quota_bytes:
-                raise ValueError("Raw storage quota exceeded")
+            # Leave space for SQLite journal pages during manifest publication.
+            page_size = db.execute("PRAGMA page_size").fetchone()[0]
+            self.check_capacity(0 if path.exists() else len(compressed), reserve_bytes=16 * page_size)
             publish_file(path, compressed)
             db.execute(
                 """INSERT INTO chunks (
