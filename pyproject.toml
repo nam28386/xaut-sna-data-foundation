@@ -1,0 +1,9 @@
+[project]
+name = "xaut-sna-data-foundation"
+version = "0.1.0"
+description = "Starter contracts and bounded public market data probes"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
