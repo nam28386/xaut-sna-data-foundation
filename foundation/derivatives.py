@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pyarrow as pa
 
+from .alignment import BOOK_RECENCY_NS, CLOCK_UNCERTAINTY_NS, PUBLICATION_LAG_NS, publication_fresh_at
 from .book import ns_timestamp
 from .raw import canonical_json, digest
 
@@ -179,6 +180,16 @@ def match_observed_option_book(quote, book, *, max_recency_ns):
         return quote
     return {**quote, "matching_engine_book_ts_ns": book["event_ts_ns"],
             "observed_book_recency_ns": received - ready, "book_raw_ref": book["raw_ref"]}
+
+
+def align_observed_option_book(quote, book):
+    """Attach same-session book context without imputing quote age."""
+    received = quote["receive_ts_ns"]
+    if not publication_fresh_at(quote["publish_ts_ns"], received, received, max_lag_ns=PUBLICATION_LAG_NS,
+                                clock_uncertainty_ns=CLOCK_UNCERTAINTY_NS):
+        return quote
+    observed = book.at(received)
+    return match_observed_option_book(quote, observed, max_recency_ns=BOOK_RECENCY_NS) if observed else quote
 
 
 def rest_future_observations(envelope, message, symbol):

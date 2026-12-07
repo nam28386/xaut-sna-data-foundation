@@ -13,7 +13,7 @@ from websockets.exceptions import InvalidProxyStatus, InvalidStatus, WebSocketEx
 
 from .archive import SourceError
 from .book import OrderBook
-from .raw import Record, canonical_json
+from .raw import QuotaExceeded, Record, canonical_json
 from .replay import book_message
 
 
@@ -175,6 +175,8 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
     task = None
     snapshot = None
     snapshot_state = None
+    boundary_persisted = False
+    uncommitted_frames = 0
     snapshot_task = None
     monitor = monitor_for(spec)
     pending = []
@@ -283,21 +285,31 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
         raise
     except (OSError, WebSocketException):
         summary = "TRANSPORT_FAILURE"
+    except QuotaExceeded:
+        summary = "QUOTA_EXHAUSTED"
+        uncommitted_frames = len(batch.records)
     except ValueError:
         summary = "CAPTURE_ERROR"
         raise
     finally:
-        if pending:
-            drain_depth()
-        if count:
-            batch.append(Record(
-                run_id, spec["id"], connection_id, "boundary", instrument_key,
-                count, time_ns(), summary.encode(), {}, {"endpoint": spec["url"]},
-            ))
-            batch.flush()
+        if summary != "QUOTA_EXHAUSTED":
+            try:
+                if pending:
+                    drain_depth()
+                if count:
+                    batch.append(Record(
+                        run_id, spec["id"], connection_id, "boundary", instrument_key,
+                        count, time_ns(), summary.encode(), {}, {"endpoint": spec["url"]},
+                    ))
+                    batch.flush()
+                    boundary_persisted = True
+            except QuotaExceeded:
+                summary = "QUOTA_EXHAUSTED"
+                uncommitted_frames = sum(record.channel == "ws_raw" for record in batch.records)
     return {
         "run_id": run_id, "connection_id": connection_id, "source_id": spec["id"],
         "received_frames": count, "chunks": batch.chunks, "stop_reason": summary,
+        "boundary_persisted": boundary_persisted, "uncommitted_frames": uncommitted_frames,
         "snapshot": snapshot, "snapshot_state": snapshot_state,
         "elapsed_seconds": round(monotonic() - started, 6), "message_cap": max_messages,
         "book": None if monitor is None else {

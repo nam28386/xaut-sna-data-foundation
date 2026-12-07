@@ -111,3 +111,23 @@ def trade_rows(stream, *, protocol, symbol, instrument_key, quantity_unit, max_t
                 "taker_side": trade.side, "aggregation": trade.aggregation,
                 "quality": "NORMALIZED" if quantity_unit is not None else "UNKNOWN_QUANTITY_UNIT",
             }
+
+
+def unique_trade_rows(rows, *, max_trades):
+    """Merge compatible partitions without collapsing aggregates into executions."""
+    seen = {}
+    for row in rows:
+        identity = tuple(row[name] for name in (
+            "instrument_key", "native_id_scope", "native_trade_id", "aggregation",
+        ))
+        economics = tuple(row[name] for name in (
+            "event_ts_ns", "price", "quantity", "native_quantity_unit", "taker_side",
+        ))
+        if identity in seen:
+            if seen[identity] != economics:
+                raise ValueError("Conflicting native trade identity across partitions")
+            continue
+        if len(seen) >= max_trades:
+            raise ValueError("Merged trade row limit exceeded")
+        seen[identity] = economics
+        yield row

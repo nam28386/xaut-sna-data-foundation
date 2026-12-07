@@ -2,10 +2,10 @@
 
 import argparse
 from collections import defaultdict
-import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,12 +20,11 @@ def listed_artifact(artifact):
 
 
 def verify_local_artifacts(evidence):
-    for artifact in evidence["artifacts"]:
-        if not listed_artifact(artifact):
-            raise ValueError(f"Invalid artifact declaration: {artifact['id']}")
-        with Path(artifact["path"]).open("rb") as source:
-            if hashlib.file_digest(source, "sha256").hexdigest() != artifact["sha256"]:
-                raise ValueError(f"Artifact checksum mismatch: {artifact['id']}")
+    """Validate local content and return observations derived from available artifacts."""
+    sys.path.insert(0, str(ROOT))
+    from foundation.coverage import verified_projection
+
+    return verified_projection(evidence)
 
 
 def is_accepted(observation, artifacts):
@@ -166,14 +165,16 @@ def snapshot(sources, families, evidence):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "evidence" / "real-data-acceptance-2026-12-07.json")
-    parser.add_argument("--verify-local", action="store_true", help="Verify every listed artifact byte-for-byte.")
+    parser.add_argument("--verify-local", action="store_true", help="Verify typed artifacts, raw lineage and observation support.")
     args = parser.parse_args()
     sources = json.loads((ROOT / "configs/sources.json").read_text())
     families = json.loads((ROOT / "configs/families.json").read_text())
     evidence = json.loads(args.manifest.read_text())
     if args.verify_local:
-        verify_local_artifacts(evidence)
+        evidence = verify_local_artifacts(evidence)
     report = snapshot(sources, families, evidence)
+    report["reproduction_mode"] = ("ARTIFACT_VERIFIED_REPRODUCTION" if args.verify_local
+                                   else "MANIFEST_ONLY_REPRODUCTION")
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

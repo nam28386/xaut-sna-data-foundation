@@ -6,6 +6,7 @@ from dataclasses import asdict
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal
+from itertools import chain
 from pathlib import Path
 
 import duckdb
@@ -13,7 +14,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from .book import OrderBook
-from .raw import canonical_json, digest, publish_file
+from .raw import QuotaExceeded, canonical_json, digest, publish_file
 
 
 CHECKPOINT_SCHEMA = pa.schema([
@@ -56,8 +57,21 @@ def book_message(protocol, kind, payload, *, expected_topic=None):
 def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapshots=()):
     book = OrderBook(protocol, symbol)
     input_ready = 0
+    stream = iter(raw_stream)
+    first = next(stream, None)
+    stream_id = ((first[1]["run_id"], first[1]["source_id"], first[1]["connection_id"])
+                 if first and "run_id" in first[1] else None)
+    stream = chain((first,), stream) if first else ()
+    epoch = first[1]["connection_id"] if first else None
+    epoch_generation = 0
     # This join follows native update IDs, not a total order of REST and WS clocks.
-    for raw_ref, envelope, payload in _with_snapshots(initial_snapshots, raw_stream):
+    for bootstrap, (raw_ref, envelope, payload) in _with_snapshots(initial_snapshots, stream):
+        if stream_id is not None:
+            run, source, connection = stream_id
+            if (envelope["run_id"], envelope["source_id"]) != (run, source) or (
+                not bootstrap and envelope["connection_id"] != connection
+            ):
+                raise ValueError("Replay cannot mix capture streams")
         kind = envelope["channel"]
         if kind not in {"snapshot", "delta", "boundary", "ws_raw"}:
             continue
@@ -85,22 +99,38 @@ def replay_books(raw_stream, *, protocol, symbol, instrument_key, initial_snapsh
             "instrument_key": instrument_key, "ingest_seq": envelope["ingest_seq"],
             "receive_ts_ns": envelope["local_receive_ts_ns"], "available_ts_ns": None,
             "input_ready_ts_ns": input_ready,
+            "stream_epoch": f"{epoch or envelope['connection_id']}:{epoch_generation}",
+            "input_role": "rest_bootstrap" if bootstrap else "stream",
             **asdict(event),
         }
         yield row, book, message
+        if kind == "boundary" or event.state == "INVALID":
+            epoch_generation += 1
 
 
 def _with_snapshots(snapshots, raw_stream):
     for row in snapshots:
         if row[1]["channel"] != "snapshot":
             raise ValueError("Bootstrap stream must only contain REST snapshots")
-        yield row
-    yield from raw_stream
+        yield True, row
+    for row in raw_stream:
+        yield False, row
 
 
 def write_checkpoints(rows, root, *, venue, market_type, max_rows, max_bytes):
     return write_partition(rows, CHECKPOINT_SCHEMA, root, venue=venue, market_type=market_type,
                            max_rows=max_rows, max_bytes=max_bytes)
+
+
+class BoundedParquetBuffer(io.BytesIO):
+    def __init__(self, limit):
+        super().__init__()
+        self.limit = limit
+
+    def write(self, data):
+        if self.tell() + len(data) > self.limit:
+            raise QuotaExceeded("Parquet serialization exceeds its byte limit")
+        return super().write(data)
 
 
 def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_bytes, day=None, store=None):
@@ -125,7 +155,7 @@ def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_byt
         day = days.pop()
     path = Path(root) / f"venue={venue}" / f"market_type={market_type}" / f"date={day}"
     path.mkdir(parents=True, exist_ok=True)
-    data = io.BytesIO()
+    data = BoundedParquetBuffer(max_bytes)
     pq.write_table(pa.Table.from_pylist(batch, schema=schema), data)
     content = data.getvalue()
     checksum = digest(content)

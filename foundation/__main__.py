@@ -85,6 +85,7 @@ def parser_for_foundation():
             command.add_argument("--instrument-key", required=True)
         command.add_argument("--storage-authorized", action="store_true", required=True)
         command.add_argument("--quota-mib", type=int, required=True)
+        command.add_argument("--quota-root", type=Path)
         command.add_argument("--retention-policy", required=True)
     return parser
 
@@ -117,7 +118,7 @@ def run(args):
         )}
     quota = args.quota_mib * 1024 * 1024
     store = RawStore(args.root, namespace="real", quota_bytes=quota, chunk_bytes=min(quota, 16 * 1024 * 1024),
-                     permission_status="authorized", retention_policy=args.retention_policy)
+                     permission_status="authorized", retention_policy=args.retention_policy, quota_root=args.quota_root)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if args.command == "sample-derive-option":
         with httpx.Client(follow_redirects=False) as client:
