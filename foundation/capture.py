@@ -17,6 +17,10 @@ from .raw import Record, canonical_json
 from .replay import book_message
 
 
+DEPTH_BATCH_SIZE = 24
+DEPTH_BATCH_WAIT = 0.12
+
+
 class Batch:
     def __init__(self, store, code_revision):
         self.store = store
@@ -173,8 +177,30 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
     snapshot_state = None
     snapshot_task = None
     monitor = monitor_for(spec)
+    pending = []
+    pending_since = 0.0
     started = monotonic()
     budget = seconds if _remaining is None else _remaining
+
+    def drain_depth():
+        nonlocal snapshot, snapshot_state, snapshot_task, summary
+        # The monitor consumes only committed frames, in their original order.
+        batch.flush()
+        if snapshot_task is not None and snapshot_task.done() and not snapshot_task.cancelled():
+            snapshot, snapshot_state = finish_snapshot(snapshot_task, store, run_id, spec["id"], monitor)
+            snapshot_task = None
+        if not snapshot_state:
+            for record in pending:
+                if monitor.reason:
+                    break
+                monitor.observe(record.payload, record.local_receive_ts_ns)
+        pending.clear()
+        if snapshot_state or monitor.reason:
+            if summary != "CANCELLED":
+                summary = snapshot_state or "CONTINUITY_FAILURE"
+            return True
+        return False
+
     try:
         # Bybit Options uses the application heartbeat below.
         ping_interval = None if spec["id"] == "bybit_option_ws" else 20
@@ -190,31 +216,42 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
                             fetch_binance_snapshot(spec, store, run_id, instrument_key, code_revision)
                         )
                     while count < max_messages:
-                        message = await ws.recv()
+                        if pending:
+                            wait = pending_since + DEPTH_BATCH_WAIT - monotonic()
+                            if wait <= 0:
+                                if drain_depth():
+                                    break
+                                continue
+                            try:
+                                async with asyncio.timeout(wait):
+                                    message = await ws.recv()
+                            except TimeoutError:
+                                if drain_depth():
+                                    break
+                                continue
+                        else:
+                            message = await ws.recv()
                         received = time_ns()
                         payload = message.encode("utf-8") if isinstance(message, str) else message
-                        batch.append(Record(
+                        record = Record(
                             run_id, spec["id"], connection_id, "ws_raw",
                             None if spec["topics"] == ["publicTrade.XAUT"] else instrument_key,
                             count, received, payload, {},
                             {"endpoint": spec["url"], "subscription": spec["topics"]},
-                        ))
+                        )
+                        batch.append(record)
                         count += 1
                         if monitor is not None:
-                            # Initial commits precede parsing and the recovery decision.
-                            batch.flush()
-                            if snapshot_task is not None and snapshot_task.done():
-                                snapshot, snapshot_state = finish_snapshot(snapshot_task, store, run_id, spec["id"], monitor)
-                                snapshot_task = None
-                                if snapshot_state:
-                                    summary = snapshot_state
-                                    break
-                            monitor.observe(payload, received)
-                            if monitor.reason:
-                                summary = "CONTINUITY_FAILURE"
+                            if not pending:
+                                pending_since = monotonic()
+                            pending.append(record)
+                            if (count <= 2 or len(pending) >= DEPTH_BATCH_SIZE
+                                    or (snapshot_task is not None and snapshot_task.done())) and drain_depth():
                                 break
-                            # Even a synchronous fixture cannot starve the snapshot task.
+                            # Let the snapshot and other receivers progress.
                             await asyncio.sleep(0)
+                    if pending:
+                        drain_depth()
                     if snapshot_task is not None:
                         try:
                             await snapshot_task
@@ -250,6 +287,8 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
         summary = "CAPTURE_ERROR"
         raise
     finally:
+        if pending:
+            drain_depth()
         if count:
             batch.append(Record(
                 run_id, spec["id"], connection_id, "boundary", instrument_key,

@@ -1,9 +1,13 @@
 import json
 import unittest
 from decimal import Decimal as D
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from foundation.alignment import BackwardAsOf, closed_minutes
+from foundation.capture import collect
 from foundation.derivatives import match_observed_option_book, quote_observations
+from foundation.raw import RawStore
 from foundation.reconciliation import execution_minute_audit
 from foundation.replay import replay_books
 from scripts.report_coverage import snapshot
@@ -90,3 +94,38 @@ class FinalAcceptance(unittest.TestCase):
         window["instrument_keys"] = ["wrong"]
         with self.assertRaisesRegex(ValueError, "instrument or quality scope"):
             snapshot(sources, families, evidence)
+
+
+class CaptureBatchRegression(unittest.IsolatedAsyncioTestCase):
+    async def test_batched_book_frames_and_terminal_boundary_are_durable_in_order(self):
+        class Socket:
+            async def __aenter__(self):
+                self.sequence = 9
+                return self
+
+            async def __aexit__(self, *_):
+                pass
+
+            async def send(self, _):
+                pass
+
+            async def recv(self):
+                self.sequence += 1
+                return json.dumps({"topic": "orderbook.50.XAUTUSDT",
+                                   "type": "snapshot" if self.sequence == 10 else "delta",
+                                   "data": {"s": "XAUTUSDT", "u": self.sequence, "b": [["1", "1"]],
+                                            "a": [["2", "1"]]}})
+
+        spec = {"id": "fixture", "venue": "bybit", "url": "wss://example.invalid",
+                "topics": ["orderbook.50.XAUTUSDT"]}
+        with TemporaryDirectory() as path:
+            store = RawStore(path, namespace="synthetic", quota_bytes=2**20, chunk_bytes=2**16,
+                             permission_status="synthetic_fixture", retention_policy="temporary")
+            with patch("foundation.capture.connect", return_value=Socket()):
+                result = await collect(spec, store, instrument_key="fixture", code_revision="fixture",
+                                       seconds=60, max_messages=9)
+            retained = list(store.iter_stream(result["run_id"], "fixture", result["connection_id"]))
+        self.assertEqual([row[1]["ingest_seq"] for row in retained], list(range(10)))
+        self.assertEqual(retained[-1][2], b"MESSAGE_CAP")
+        self.assertEqual(result["book"]["valid_updates"], 9)
+        self.assertLess(len(result["chunks"]), 9)
