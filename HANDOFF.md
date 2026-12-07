@@ -1,31 +1,23 @@
 # Bàn giao XAUT Data Foundation
 
-Nhánh tiếp nối `xaut/real-data-integration` xuất phát từ `69f4325` trên `xaut/phase-0-1`. Remote `main` ở `68a0011`, merge PR #1 có cây giống commit nền. Chưa có bản gốc `docs/BUILD_PLAN.md` hoặc `docs/CLOUD_SETUP.md` trong Git ở lần đối chiếu. Các hợp đồng và ID đóng băng giữ nguyên.
+Lần chạy 07-12-2026 dùng checkout Git tại `/workspace/xaut-sna-data-foundation`, nhánh `xaut/real-data-integration`, commit nền `553bb09ae7b78aeef108feaaf3b11be920da62ec` khớp đầu nhánh remote. Cloud đang thực thi `restricted`, với 13 hostname thị trường trong cấu hình cùng preset quản lý gói. Mọi thời điểm trong chứng từ theo UTC. Các hợp đồng v1 giữ nguyên.
 
 | Cổng | Trạng thái | Bằng chứng và việc còn lại |
 |---|---|---|
-| G0 · Hợp đồng | PASS | Python 3.12, 18 họ, 24 capability, 14 REST, 30 kiểm thử ngoại tuyến. |
-| G1 · Khám phá nguồn | BLOCKED | Lần thử mới 3 REST và 3 WS bị proxy từ chối. Cần đúng mã, REST hợp lệ và ACK kèm payload mỗi channel. |
-| G2 · Lịch sử | BLOCKED | Chưa lấy được archive thật. Phần checksum, lưu lại và Parquet đã kiểm fixture. Xác minh đủ bốn tệp của một ngày UTC trước mốc 30 ngày. L2 lịch sử kiểm riêng. |
-| G3 · Capture | NOT_RUN | Thu nhiều luồng và nối lại đã kiểm fixture. Cần smoke thực 60–120 giây và soak 15 phút khi được phép. |
-| G4 · Reconstruction | PARTIAL | Có bảng dữ liệu đầy đủ trong phạm vi độ sâu quan sát, quy tắc snapshot/delta, gap, resubscribe và định dạng thời gian. Fixture pass; chưa đối chiếu tại nguồn live, chưa so trade/bar thật. |
-| G5 · Storage | PARTIAL | Đã ghi và truy vấn SQLite, gzip JSONL và Parquet trên kho tổng hợp. Có ngân sách cho toàn namespace. Retention chỉ ghi metadata, chưa chạy trên kho thật. |
-| G6 · Độ phủ | PARTIAL | Đã tạo ma trận 18 họ và bộ JSON 24 capability. Chưa xác minh capability nào bằng dữ liệu thị trường. |
-| G7 · Đánh giá độc lập | NOT_RUN | Dùng [prompt đánh giá độc lập](prompts/INDEPENDENT_REVIEW_PROMPT.md) để kiểm commit đã đóng băng. |
-| G8 · Vận hành | NOT_RUN | Chưa có runtime, quyền lưu trữ và bằng chứng vận hành 24 giờ. |
+| G0 · Hợp đồng | PASS | Đồng bộ khóa với Python 3.12.14. 18 họ, 24 năng lực, 14 REST theo hợp đồng. 30/30 kiểm thử ở baseline, 31/31 ở bản sửa. E016. |
+| G1 · Khám phá nguồn | PARTIAL | 14 REST chính kết nối đến nguồn. Sáu tuyến WebSocket chính có payload. Xác nhận XAUT Spot/perp, quyền chọn và hợp đồng định ngày được quan sát. Hai kênh thanh lý có ACK và 0 payload. E017–E019, E021. |
+| G2 · Lịch sử | PARTIAL | 4 manifest checksum Binance của ngày 2026-12-01 UTC, 100 dòng mẫu giao dịch Bybit. Cần tải và kiểm bốn ZIP, đối chiếu volume và tách kiểm L2 lịch sử. Tardis redirect ra ngoài allowlist. E020. |
+| G3 · Thu thập | PARTIAL | Probe có cửa sổ 60 giây và khung thật. Chờ smoke lưu raw 60–120 giây rồi soak 15 phút theo giới hạn được duyệt. E017, E021. |
+| G4 · Tái dựng | PARTIAL | Fixture kiểm nối sequence, gap, resync và replay xác định. Đã nhận snapshot/delta thật. Chưa chạy phát lại thật để đo gap, sổ chéo, trạng thái hợp lệ hoặc đối chiếu giao dịch/nến. E013–E014, E017–E018. |
+| G5 · Lưu trữ | PARTIAL | SQLite, gzip, Parquet và truy vấn DuckDB đạt trên fixture. Chưa chạy trên raw hoặc Parquet thị trường thật. E010–E011, E013, E016. |
+| G6 · Độ phủ | PARTIAL | 20/24 năng lực có mẫu nguồn, 8/18 họ có đầu vào trùng cửa sổ trong phạm vi probe. Nghiệm thu qua pipeline thực tế 0/24, 0/18. E017–E021. |
+| G7 · Đánh giá độc lập | NOT_RUN | Chưa có commit ứng viên đóng băng và báo cáo kiểm tra độc lập. [Prompt đánh giá](prompts/INDEPENDENT_REVIEW_PROMPT.md). |
+| G8 · Vận hành | NOT_RUN | Chưa có runtime persistent được phép và bằng chứng 24 giờ về uptime, gap, dung lượng và sổ hợp lệ. |
 
-## Tiếp tục trong task mới
+## Tiếp tục nghiệm thu
 
-Tại lần đọc gần nhất, máy vẫn thực thi cấu hình đã xuất bản với `allowed_hosts=[]`. Rà soát và lưu nháp 13 hostname đã chuẩn bị trong cài đặt Codex Cloud, xuất bản, rồi mở task mới chọn nhánh GitHub `xaut/real-data-integration` và xác nhận chính sách đang áp dụng.
+Đang chờ phê duyệt kho tạm `/workspace/scratch/xaut-real-acceptance/store` ngoài Git, giới hạn 1 GiB trong phiên Cloud và chỉ dùng dữ liệu được nhà cung cấp cho phép. Sau khi có quyền, dùng lại [lệnh có sẵn](docs/RECOVERY.md) để khám phá metadata, lấy bốn archive Binance ngày 2026-12-01 UTC, xuất Parquet, đối chiếu volume qua DuckDB rồi thu và phát lại WS thật theo scope nhỏ. Xác minh tài liệu đơn vị và timestamp riêng cho Spot, USD-M và Bybit. Derive đã có dữ liệu thật qua API v3, hiện chưa có adapter chuẩn hóa trong repo.
 
-```sh
-export UV_CACHE_DIR=/tmp/xaut-foundation-uv-cache
-uv sync --locked --python 3.12
-uv run --locked python scripts/check_contracts.py
-uv run --locked python -m unittest discover -s tests -v
-uv run --locked python scripts/probe_connectivity.py --seconds 60
-```
+Để kiểm mẫu Tardis cần hostname đích được quản trị viên duyệt. Bản ghi chỉ lưu hostname redirect và không giữ URL có chữ ký. Phạm vi dữ liệu các kênh thanh lý, chất lượng replay L2, lịch sử đầy đủ, và Parquet/DuckDB thực tế còn mở.
 
-Khi có phản hồi nguồn hợp lệ, dùng [hướng dẫn chạy](docs/RECOVERY.md) để lấy một ngày Spot/USD-M M1 và aggTrade, và chạy smoke có giới hạn. Chỉ lưu raw vào kho bên ngoài Git đã được phép. Kiểm Derive SDK mainnet, Bybit/Tardis lịch sử L2, độ mới của option, đơn vị hợp đồng và vùng phủ thật ở từng nguồn. Không dùng thiếu dữ liệu làm số 0 và không gộp trade tape aggregate với individual.
-
-[Báo cáo tích hợp và schema](docs/INTEGRATION.md) · [Bằng chứng](EVIDENCE.md) · [Ma trận nguồn](SOURCE_REGISTRY.md) · [Độ phủ](COVERAGE.md)
+[Bằng chứng](EVIDENCE.md) · [Độ phủ](COVERAGE.md) · [Hướng dẫn chạy](docs/RECOVERY.md)

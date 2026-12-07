@@ -65,3 +65,34 @@ Các giá trị băm trên thuộc tệp tổng hợp kết quả, không phải
 | E015 | Đợt tích hợp | Mock REST instrument/options và schema phái sinh | Hai trang Bybit fixture, lọc tài sản theo identity, sinh đúng ticker/L25 cho symbol đã khám phá. Kiểm bốn trạng thái quote, đơn vị và đồng hồ thiếu giữ null, mark/index tách riêng, liquidation giữ phía native. |
 
 Tệp [lần thử kết nối](evidence/real-integration-connectivity.json) có SHA-256 `3f86aa301a40e8b1809c41093968ce51f126d437290b32bd616d257a56be7fbe`. [Độ phủ đọc bằng máy](evidence/capability-coverage.json) có SHA-256 `f74d3c3be2a4caa6d209c4c03d54fcd5c6f015cf991b113cde91122fd4ac11b2`. Hai tệp chỉ chứa tổng hợp và hợp đồng, không chứa dữ liệu thị trường thô. Xem [báo cáo kỹ thuật](docs/INTEGRATION.md) để biết phạm vi các bảng, giới hạn và phần chờ xác minh thật.
+
+## Khôi phục runtime và kiểm dữ liệu thật ngày 07-12-2026
+
+Checkout vật lý sạch tại `/workspace/xaut-sna-data-foundation`, nhánh `xaut/real-data-integration`, commit `553bb09ae7b78aeef108feaaf3b11be920da62ec`. `git ls-remote --exit-code origin refs/heads/xaut/real-data-integration` trả cùng SHA. Cloud báo `restricted`, `enforced`, quan sát hiện hành, revision 1, có 13 hostname thị trường được cấu hình và preset quản lý gói. Không dùng khóa API. Chọn ngày UTC 2026-12-01 vì cả bốn đường dẫn ứng viên đã có trong cấu hình, giúp kiểm đúng một ngày đã đóng trên cả hai sản phẩm.
+
+| Mã | Phép kiểm | Quan sát |
+|---|---|---|
+| E016 | `uv sync --locked --python 3.12`, `uv run --locked python scripts/check_contracts.py`, `uv run --locked python -m unittest discover -s tests -v` | Python 3.12.14, đồng bộ thành công, 18 họ, 24 năng lực và 14 phép thử REST theo hợp đồng. 30/30 kiểm thử đạt trên baseline, 31/31 sau bản sửa probe. |
+| E017 | `uv run --locked python scripts/probe_connectivity.py --seconds 60` | 14/14 GET qua proxy CONNECT 200 và origin 200, có metadata XAUT chính xác. Sáu tuyến WS nhận 4.465 khung đúng mã và dạng trong tổng 4.471 khung. Năm tuyến có ACK probe nhận diện được và đủ 60 giây. Option Bybit nhận 51 khung trong 41,256 giây rồi kết nối đóng. Không ghi frame thô. |
+| E018 | Kiểm REST theo ngữ nghĩa và danh mục | 17 nến M1 đã đóng đạt kiểm schema, giá và timestamp trong bốn mẫu Spot/perp. 40 giao dịch spot/perp có phía native, hai BBO Binance hai phía và ba snapshot REST hợp lệ có sequence trong đợt bổ sung. Có mark/index, OI và funding thật. Bybit trả hợp đồng định ngày, tiêu biểu `XAUTUSDT-11DEC26` có loại `LinearFutures`. Truy vấn theo `baseCoin` có thể trả sản phẩm khác category, nên phân loại bằng `contractType`. |
+| E019 | Quyền chọn Bybit và Derive | Bybit trả 486 bản ghi metadata XAUT trong một trang không còn cursor, 420 ticker XAUT, 364 báo giá hai phía có giá và lượng dương, 226 OI dương và 10 giao dịch REST hợp lệ. Có trường IV và delta/gamma/vega/theta ở 420 ticker, số trường hiện diện không thể hiện mọi IV đều dương hay quote còn mới. Derive mainnet trả 100 bản ghi option XAUT ở trang đầu, 52 ticker kỳ hạn 25-12-2026 (28 hai phía, 7 một phía, 17 không có giá dương), 34 OI dương, 50 bản ghi giao dịch XAUT và 22 khung sổ lệnh hai phía qua WS sau ACK. Derive dùng phương thức công khai của API v3 theo SDK, chưa tích hợp vào pipeline. |
+| E020 | Lịch sử và mẫu công khai | Binance trả 4 manifest checksum đúng tên ZIP cho ngày 2026-12-01 UTC. Chưa tải ZIP, chưa đối chiếu SHA-256 với ZIP, schema hay volume. Bybit trả 206 cho tệp giao dịch công khai của ngày này. Đọc 100/100 dòng hợp lệ trong RAM, thời gian UTC 00:00:00,067800–00:00:28,903900. Trang danh mục L2 Bybit trả 301 về trang chủ. Tardis trả metadata đúng mã và ba phản hồi 302 cho mẫu L2 miễn phí. Mẫu Bybit chuyển đến `s3.us-east-1.wasabisys.com`, ngoài allowlist hiện hành. Không theo redirect. |
+
+| Tuyến WS của probe gốc | ACK | Khung giao dịch | Khung BBO | Khung L2 | Khung khác |
+|---|---:|---:|---:|---:|---|
+| Binance Spot | 1 | 14 | 284 | 258 delta | — |
+| Binance USD-M public | 1 | — | 979 | 295 delta | — |
+| Binance USD-M market | 1 | 28 aggTrade | — | — | 60 mark; 0 thanh lý |
+| Bybit Spot | 1 | 13 | 199 | 682 L50 | 69 ticker |
+| Bybit linear | 1 | 6 | 285 | 1.053 L50 | 189 ticker; 0 thanh lý |
+| Bybit Option | 0 do parser gốc | 1 | — | 1 L25 | 49 ticker |
+
+Đếm khung WS theo mã và dạng của payload. Một khung Bybit có thể chứa nhiều bản ghi giao dịch. Giá trị 0 của hai tuyến thanh lý chỉ mô tả cửa sổ probe. Mọi khung depth Binance trong bảng là delta WS. Bybit L50 có snapshot và delta. Chưa đối chiếu sequence của các khung với snapshot thực hoặc chạy phát lại để đo gap, sổ chéo hay tỷ lệ thời gian sổ hợp lệ.
+
+[Bằng chứng tổng hợp và hash phản hồi](evidence/runtime-recovery-2026-12-07.json) · [Độ phủ lần chạy](evidence/runtime-coverage-2026-12-07.json)
+
+**E021 — Kiểm lại Bybit Option và kiểm cửa sổ đồng thời.** Mẫu điều khiển trực tiếp xác nhận `COMMAND_RESP` có `successTopics` cho đủ ba topic. Phiên thử có cả ping giao thức và ping ứng dụng nhận pong ứng dụng nhưng client vẫn gửi close 1011 với lý do `keepalive ping timeout`. Phiên đối chứng chỉ dùng heartbeat ứng dụng dừng đúng hạn sau 60 giây. Bản sửa giới hạn thiết lập này ở tuyến Bybit Option trong probe và trình thu thập. Lần kiểm lại đủ bộ topic dừng đúng hạn sau 60,003 giây, có 1 ACK xác nhận ba topic, 1 khung giao dịch, 74 ticker và 1 snapshot L25. Chưa xác minh continuity của L25.
+
+Probe song song Binance Spot và Bybit Spot nhận lần lượt 341 và 206 khung BBO trong 60 giây cùng 30 và 3 khung giao dịch. Giao của khoảng nhận cả bốn topic là 09:17:27,197026–09:17:37,642066 UTC. Một phép kiểm REST Bybit Spot riêng xác minh 124 nến M1 đã đóng, 60 giao dịch có phía native và 55 giao dịch nằm trong 5 nến M1 đã đóng theo timestamp sàn. Mẫu có đủ M1 cho 24 khoảng M5, 8 khoảng M15 và 1 khoảng H1. Chưa xuất các nến đa khung.
+
+Phiên chỉ lưu số đếm, trường schema, timestamp tổng hợp, checksum và định danh công cụ khi lập bằng chứng. Bước dùng `--storage-authorized` đang đợi phê duyệt kho tạm. Chưa sinh Parquet hay SQLite từ thị trường thật và chưa chạy DuckDB trên đầu ra thật. Các kết quả nguồn không thay cho nghiệm thu pipeline.

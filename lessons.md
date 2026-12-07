@@ -15,3 +15,6 @@
 - Giữ đủ các mức giá đã quan sát và các delta có lineage. Kiểm tra độ sâu, snapshot race và reconnect với fixture, rồi xác nhận lại phạm vi quan sát bằng nguồn thật.
 - Chỉ đối chiếu nến và tape trên cùng phiên bản instrument, cùng đơn vị và cùng UTC minute. Một aggTrade có thể đại diện cho nhiều giao dịch lẻ.
 - Khám phá quyền chọn theo trang và chỉ mở ticker/L25 khi symbol đang giao dịch và metadata còn mới. Ghi trade tape theo underlying dưới dạng thô, sau đó lọc theo mã giao dịch thật.
+- Bybit Option gửi ACK `COMMAND_RESP` với danh sách `successTopics`. So đối chiếu từng topic yêu cầu và gửi heartbeat ứng dụng như trình thu thập hiện có.
+- Đích redirect của tệp mẫu có thể nằm ngoài allowlist dù metadata và endpoint ban đầu truy cập được. Chỉ ghi hostname đích, không lưu URL có chữ ký.
+- Khi Bybit Option trả pong ứng dụng mà client vẫn tự ngắt, đối chiếu mã đóng và ping giao thức. Thử đối chứng với heartbeat ứng dụng trên riêng tuyến này trước khi đổi cài đặt capture.

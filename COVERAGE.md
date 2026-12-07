@@ -1,6 +1,6 @@
 # Độ phủ đầu vào của 18 họ SNA
 
-Ảnh chụp trạng thái ngày 2026-12-07 trên Codex Cloud. ID và yêu cầu bắt buộc/tùy chọn lấy nguyên từ [hợp đồng v1](configs/families.json). Các ID cột dữ liệu giữ nguyên để đối chiếu tự động. **0/24 capability VERIFIED** và **0/18 họ có đủ đầu vào đã xác minh**. Trạng thái này phản ánh khả năng kiểm tra trong phiên, không suy ra nguồn dữ liệu không tồn tại. Xem [bằng chứng](EVIDENCE.md).
+Ảnh chụp ngày 07-12-2026. Probe xác minh mẫu nguồn ở **20/24 năng lực** và tìm thấy đầu vào trùng cửa sổ ở **8/18 họ** trong phạm vi mẫu. Nghiệm thu qua pipeline lưu trữ, chuẩn hóa và phát lại hiện là **0/24 năng lực và 0/18 họ**. Yêu cầu đóng băng ở [hợp đồng v1](configs/families.json).
 
 | Họ | Bắt buộc | Tùy chọn | Đầu vào bắt buộc | Giới hạn diễn giải |
 |---|---|---|---|---|
@@ -25,32 +25,32 @@
 
 ## Trạng thái từng capability
 
-| Capability | Trạng thái | Dữ liệu hoặc nguồn cần kiểm | Bằng chứng |
+| Capability | Trạng thái | Mẫu quan sát và giới hạn | Bằng chứng |
 |---|---|---|---|
-| instrument_meta | BLOCKED | Binance Spot/USD-M, Bybit Spot/linear | E003, E005 |
-| bars | BLOCKED | REST Binance và Bybit spot/perp | E003, E005 |
-| trades | BLOCKED | Trade tape Binance/Bybit spot/perp | E004, E005 |
-| signed_trades | BLOCKED | Trade tape và ngữ nghĩa native của phía chủ động | E004–E006 |
-| bbo | BLOCKED | Book ticker Binance và BBO Bybit | E004, E005 |
-| l2_snapshot | BLOCKED | REST snapshot Binance, Bybit snapshot theo topic | E003–E005 |
-| l2_delta | BLOCKED | Binance/Bybit public WS và đồng bộ với snapshot | E004, E005 |
-| mark_index | BLOCKED | Premium index Binance và ticker Bybit linear | E003, E004 |
-| oi | BLOCKED | Binance và Bybit linear | E003, E004 |
-| funding | BLOCKED | Binance và Bybit linear | E003, E004 |
-| liquidations | BLOCKED | Binance và Bybit linear, theo ngữ nghĩa kênh | E004 |
-| cross_venue_quotes | BLOCKED | BBO và thời gian có thể đối chiếu giữa các nguồn | E004, E005 |
-| option_meta | BLOCKED | Bybit khám phá baseCoin XAUT. Derive SDK chưa chạy | E003, E004, E006 |
-| option_chain | BLOCKED | Ticker Bybit theo baseCoin và expiry/strike. Derive SDK chưa chạy | E003, E004 |
-| option_quotes | BLOCKED | Bid/ask và kích thước theo quyền chọn XAUT | E003, E004 |
-| option_iv_greeks | BLOCKED | Các trường IV/Greeks và đơn vị của quyền chọn XAUT | E003, E004 |
-| option_oi | BLOCKED | OI theo strike/expiry và đơn vị của quyền chọn XAUT | E003, E004 |
-| option_trades | BLOCKED | Trade tape quyền chọn Bybit, topic publicTrade.XAUT | E003, E004, E006 |
-| option_l2 | BLOCKED | Topic quyền chọn được chọn từ mã đang giao dịch đã xác minh | E003, E004 |
-| dated_futures_discovery | BLOCKED | Metadata Binance và Bybit linear/inverse. Không giả định niêm yết | E003 |
-| historical_bars | BLOCKED | Checksum ZIP ứng viên Binance M1 và danh mục Bybit | E003 |
-| historical_trades | BLOCKED | Danh mục Binance/Bybit, metadata Tardis | E003 |
-| historical_l2 | BLOCKED | Danh mục Bybit và metadata Tardis, mẫu miễn phí chưa kiểm | E003, E006 |
-| external_event_reference | NOT_RUN | Nguồn thời điểm công bố sự kiện XAUT/GC/USD/lãi suất cần hợp đồng riêng | — |
+| instrument_meta | VERIFIED_SOURCE_SAMPLE | Đúng XAUTUSDT trên Binance và Bybit, phân biệt Spot/Perpetual. | E017 |
+| bars | VERIFIED_SOURCE_SAMPLE | Nến M1 đã đóng trên Binance và Bybit, có 124 nến M1 Bybit Spot trong phép kiểm đồng bộ. | E018/E021 |
+| trades | VERIFIED_SOURCE_SAMPLE | Giao dịch Spot và Perpetual trên Binance và Bybit. | E017/E018 |
+| signed_trades | VERIFIED_SOURCE_SAMPLE | REST Spot/perp của Binance và Bybit có phía theo trường native. | E018/E021 |
+| bbo | VERIFIED_SOURCE_SAMPLE | BBO Binance và Bybit Spot/perp, mẫu REST Binance có giá/lượng hai phía hợp lệ. | E017/E018 |
+| l2_snapshot | VERIFIED_SOURCE_SAMPLE | Snapshot có sequence và giá/lượng hai phía hợp lệ; đã thấy snapshot Bybit qua WS. | E017/E018 |
+| l2_delta | VERIFIED_SOURCE_SAMPLE | Khung delta nguồn đúng mã và dạng. Chờ nối sequence và replay thật. | E017 |
+| mark_index | VERIFIED_SOURCE_SAMPLE | Mark và index tách trường ở Binance USD-M và Bybit linear. | E018 |
+| oi | VERIFIED_SOURCE_SAMPLE | Có OI từ Binance USD-M và Bybit linear; chưa gộp đơn vị. | E018 |
+| funding | VERIFIED_SOURCE_SAMPLE | Mỗi sàn có 5 bản ghi funding history XAUTUSDT. | E018 |
+| liquidations | PARTIAL | ACK hai tuyến; 0 payload thanh lý trong cửa sổ quan sát. | E017 |
+| cross_venue_quotes | VERIFIED_SOURCE_SAMPLE | BBO Binance Spot và Bybit Spot trùng cửa sổ đồng hồ nhận; độ lệch đồng hồ nguồn chưa đo. | E021 |
+| option_meta | VERIFIED_SOURCE_SAMPLE | Metadata Bybit 486 bản ghi XAUT và Derive 100 ở trang đầu. | E017/E019 |
+| option_chain | VERIFIED_SOURCE_SAMPLE | Ticker Bybit 420 và Derive 52 ở một kỳ hạn. | E019 |
+| option_quotes | VERIFIED_SOURCE_SAMPLE | Bybit 364 báo giá hai phía có lượng dương, Derive 28 có giá hai phía dương. | E019 |
+| option_iv_greeks | VERIFIED_SOURCE_SAMPLE | Có IV và delta/gamma/vega/theta theo trường nguồn; chưa đo độ mới và chất lượng mô hình. | E019 |
+| option_oi | VERIFIED_SOURCE_SAMPLE | OI dương ở 226 ticker Bybit và 34 ticker Derive. | E019 |
+| option_trades | VERIFIED_SOURCE_SAMPLE | Bybit 10 bản ghi REST hợp lệ, Derive trả 50 bản ghi đúng mã. | E019 |
+| option_l2 | VERIFIED_SOURCE_SAMPLE | L25 Bybit có snapshot, Derive có 22 khung sổ lệnh hai phía ở một mã. | E019/E021 |
+| dated_futures_discovery | VERIFIED_SOURCE_SAMPLE | Metadata Bybit có hợp đồng LinearFutures XAUTUSDT-11DEC26 và ngày đáo hạn. | E017/E018 |
+| historical_bars | PARTIAL | Có manifest checksum Binance; chưa tải và kiểm ZIP. | E020 |
+| historical_trades | VERIFIED_SOURCE_SAMPLE | Mẫu Bybit 100 dòng đầu của ngày 2026-12-01 UTC; chưa xác minh cả tệp. | E020 |
+| historical_l2 | BLOCKED | Có metadata và redirect Tardis ra ngoài allowlist; chưa có dòng L2 lịch sử. | E020 |
+| external_event_reference | NOT_RUN | Chưa chọn và kiểm nguồn tham chiếu ngoài. | — |
 
 ## Cập nhật đợt khôi phục
 
@@ -61,3 +61,11 @@
 Lần thử tại E012 vẫn bị proxy chặn cả sáu phép kết nối thực mới. Số payload hợp lệ, ngày dữ liệu đã xác minh và cửa sổ đồng thời vẫn bằng 0. Báo cáo JSON tách `configured`, `source_reachable`, `valid_instrument_discovered`, `real_payload_observed`, `schema_normalized`, `replay_integrity_verified`, lịch sử và vận hành. Các trường kiểm schema/replay từ fixture có nguồn bằng chứng `synthetic_fixture`. Trường hợp chưa biết lịch sử và khối lượng thật được biểu diễn bằng tập cửa sổ trống, không suy ra hoạt động thị trường.
 
 [JSON 24 năng lực và 18 họ](evidence/capability-coverage.json) · [Ma trận từng venue](SOURCE_REGISTRY.md) · [Lần thử và kết quả kỹ thuật](EVIDENCE.md)
+
+## Độ phủ quan sát trong lần chạy mới
+
+- F06, F12, F14, F15 và F16 có 55 giao dịch đúng mã và phía native rơi trong 5 nến M1 đã đóng của Bybit Spot. F13 có 124 nến M1 đã đóng. F17 có đầu vào M1 liên tục đủ cho 24 cửa sổ M5, 8 cửa sổ M15 và 1 cửa sổ H1, còn chờ xác minh nến đa khung đã chuẩn hóa.
+- F03 có trade/BBO chồng lấn trên Binance Spot. F11 có trade/BBO từ Binance và Bybit Spot chồng lấn ít nhất 10 giây theo đồng hồ nhận tại cùng runtime. Chưa đo sai lệch đồng hồ sàn hay độ trễ truyền dẫn.
+- Các họ cần L2 đã tái dựng, dữ liệu quyền chọn đồng bộ với cơ sở, hoặc đủ bar/trade/BBO trong cùng cửa sổ còn thiếu chứng cứ. Khả năng quan sát đầu vào không xác nhận cơ chế SNA.
+
+[Độ phủ JSON của lần chạy](evidence/runtime-coverage-2026-12-07.json) · [Bằng chứng nguồn và probe](evidence/runtime-recovery-2026-12-07.json)

@@ -175,8 +175,10 @@ async def collect(spec, store, *, instrument_key, code_revision, seconds, max_me
     started = monotonic()
     budget = seconds if _remaining is None else _remaining
     try:
+        # Bybit Options uses the application heartbeat below.
+        ping_interval = None if spec["id"] == "bybit_option_ws" else 20
         async with connect(spec["url"], open_timeout=min(8, budget), close_timeout=2,
-                           max_size=1_048_576, max_queue=16) as ws:
+                           max_size=1_048_576, max_queue=16, ping_interval=ping_interval) as ws:
             try:
                 async with asyncio.timeout(max(0, budget - (monotonic() - started))):
                     await ws.send(json.dumps(request))

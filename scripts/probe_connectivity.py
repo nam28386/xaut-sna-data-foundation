@@ -230,6 +230,15 @@ def summarize_message(venue, raw, row, digest, received):
             field = "acks" if payload.get("success") is True else "subscription_errors"
             row[field] += 1
             return
+        if payload.get("type") == "COMMAND_RESP":
+            data = payload.get("data")
+            if isinstance(data, dict) and isinstance(data.get("successTopics"), list):
+                accepted = {topic for topic in data["successTopics"] if isinstance(topic, str)}
+                requested = row["payloads"].keys()
+                row["ack_topics"] = sorted(requested & accepted)
+                field = "acks" if payload.get("success") is True and requested <= accepted else "subscription_errors"
+                row[field] += 1
+            return
         topic = payload.get("topic")
         if not isinstance(topic, str) or not bybit_matches(topic, payload):
             return
@@ -247,6 +256,12 @@ def summarize_message(venue, raw, row, digest, received):
     digest.update(encoded)
 
 
+async def bybit_heartbeat(ws):
+    while True:
+        await asyncio.sleep(20)
+        await ws.send('{"op":"ping"}')
+
+
 async def inspect_ws(spec, blocks, seconds):
     url = spec["url"]
     host = urlsplit(url).hostname
@@ -260,15 +275,21 @@ async def inspect_ws(spec, blocks, seconds):
     digest = hashlib.sha256()
     loop = asyncio.get_running_loop()
     try:
-        async with connect(url, open_timeout=8, close_timeout=2, max_size=1_048_576, max_queue=16) as ws:
+        # Bybit Options answers application pings but may leave protocol pings unanswered.
+        ping_interval = None if spec["id"] == "bybit_option_ws" else 20
+        async with connect(url, open_timeout=8, close_timeout=2, max_size=1_048_576, max_queue=16,
+                           ping_interval=ping_interval) as ws:
             request = (
                 {"method": "SUBSCRIBE", "params": spec["topics"], "id": 1} if spec["venue"] == "binance"
                 else {"op": "subscribe", "args": spec["topics"]}
             )
             started = loop.time()
+            heartbeat = None
             try:
                 async with asyncio.timeout(seconds):
                     await ws.send(json.dumps(request))
+                    if spec["venue"] == "bybit":
+                        heartbeat = asyncio.create_task(bybit_heartbeat(ws))
                     while row["messages"] < MAX_MESSAGES:
                         raw = await ws.recv()
                         received = timestamp()
@@ -281,6 +302,9 @@ async def inspect_ws(spec, blocks, seconds):
             else:
                 row["stop"] = "MESSAGE_CAP"
             finally:
+                if heartbeat is not None:
+                    heartbeat.cancel()
+                    await asyncio.gather(heartbeat, return_exceptions=True)
                 row["observation_seconds"] = round(loop.time() - started, 3)
         row["outcome"] = (
             "ACK_AND_SHAPED_PAYLOAD" if row["acks"] and any(row["payloads"].values())
