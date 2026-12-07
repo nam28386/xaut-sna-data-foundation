@@ -6,6 +6,7 @@ from foundation.alignment import BackwardAsOf, closed_minutes
 from foundation.derivatives import match_observed_option_book, quote_observations
 from foundation.reconciliation import execution_minute_audit
 from foundation.replay import replay_books
+from scripts.report_coverage import snapshot
 
 
 class FinalAcceptance(unittest.TestCase):
@@ -65,3 +66,27 @@ class FinalAcceptance(unittest.TestCase):
         self.assertIsNone(lookup.at(60_000_000_111, max_age_ns=100))
         with self.assertRaisesRegex(ValueError, "different instrument"):
             BackwardAsOf([row], clock="receive_ts_ns", instrument_key="y")
+
+    def test_coverage_admits_only_declared_quality_checked_anchors(self):
+        sources = {"capabilities": ["trades", "bbo"], "rest_probes": [], "stream_plans": [], "archive_plans": []}
+        families = {"families": [{"id": "fixture", "required_capabilities": ["trades", "bbo"],
+                                  "optional_capabilities": [], "interpretation_limit": "fixture", "caveat": ""}]}
+        window = {"scope": "same", "clock": "local_receive_utc_ns", "start_ns": 10, "end_ns": 25,
+                  "instrument_keys": ["x"], "quality_verified": True}
+        observed = {"artifact_refs": ["fixture"], "record_count": 2, "real_sample_observed": True,
+                    "raw_persisted": True, "schema_normalized": True, "integrity_verified": True,
+                    "replay_verified": True}
+        evidence = {"run_id": "fixture", "finished_utc": "fixture",
+                    "artifacts": [{"id": "fixture", "path": "/tmp/fixture", "sha256": "a" * 64, "records": 2}],
+                    "coverage_scopes": {"same": {"clock": "local_receive_utc_ns", "instrument_keys": ["x"],
+                                                 "mode": "sampled_anchor", "anchor_timestamps_ns": [10, 20]}},
+                    "coverage_observations": [
+                        {**observed, "capability": "bbo", "windows": [window]},
+                        {**observed, "capability": "trades", "windows": [{**window, "start_ns": 19, "end_ns": 22}]},
+                    ]}
+        result = snapshot(sources, families, evidence)
+        self.assertEqual(result["families"][0]["point_in_time_anchors"], 1)
+        self.assertEqual(result["families"][0]["observation_windows"][0]["start_ns"], 20)
+        window["instrument_keys"] = ["wrong"]
+        with self.assertRaisesRegex(ValueError, "instrument or quality scope"):
+            snapshot(sources, families, evidence)
