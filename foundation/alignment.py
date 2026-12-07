@@ -8,6 +8,15 @@ from decimal import Decimal
 MINUTE_NS = 60_000_000_000
 
 
+def publication_fresh_at(published_ns, received_ns, anchor_ns, *, max_lag_ns, clock_uncertainty_ns):
+    """Mask missing, implausibly forward or delayed source publication clocks."""
+    if max_lag_ns < 0 or clock_uncertainty_ns < 0:
+        raise ValueError("Invalid publication-lag limits")
+    return (published_ns is not None and received_ns <= anchor_ns
+            and published_ns - received_ns <= clock_uncertainty_ns
+            and anchor_ns - published_ns <= max_lag_ns)
+
+
 def closed_minutes(message, *, protocol, symbol, raw_ref, instrument_key, receive_ns, safety_ns):
     """Decode closed candles as observed by this collector, with a clock guard."""
     if safety_ns < 0:

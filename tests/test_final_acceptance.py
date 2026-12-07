@@ -4,7 +4,7 @@ from decimal import Decimal as D
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from foundation.alignment import BackwardAsOf, closed_minutes
+from foundation.alignment import BackwardAsOf, closed_minutes, publication_fresh_at
 from foundation.capture import collect
 from foundation.derivatives import match_observed_option_book, quote_observations
 from foundation.raw import RawStore
@@ -94,6 +94,13 @@ class FinalAcceptance(unittest.TestCase):
         window["instrument_keys"] = ["wrong"]
         with self.assertRaisesRegex(ValueError, "instrument or quality scope"):
             snapshot(sources, families, evidence)
+
+    def test_local_recency_cannot_admit_backlogged_publication(self):
+        limits = {"max_lag_ns": 150, "clock_uncertainty_ns": 70}
+        self.assertFalse(publication_fresh_at(10, 1000, 1001, **limits))
+        self.assertFalse(publication_fresh_at(1080, 1000, 1001, **limits))
+        self.assertFalse(publication_fresh_at(None, 1000, 1001, **limits))
+        self.assertTrue(publication_fresh_at(900, 1000, 1001, **limits))
 
 
 class CaptureBatchRegression(unittest.IsolatedAsyncioTestCase):
