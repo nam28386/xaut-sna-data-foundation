@@ -128,16 +128,27 @@ def snapshot(sources, families, evidence):
     for family in families["families"]:
         required = family["required_capabilities"]
         valid = overlap_windows(required, windows)
+        point_samples = defaultdict(list)
+        displayed = valid
+        if scope_registry is not None:
+            displayed = []
+            for item in valid:
+                if scope_registry[item["scope"]]["mode"] == "sampled_anchor":
+                    point_samples[item["scope"]].append(item["start_ns"])
+                else:
+                    displayed.append(item)
+            displayed.extend({"scope": scope, "clock": scope_registry[scope]["clock"], "mode": "sampled_anchor_span",
+                              "start_ns": points[0], "end_ns": points[-1] + 1, "point_count": len(points)}
+                             for scope, points in sorted(point_samples.items()))
         family_reports.append({
             "id": family["id"], "required_capabilities": required,
             "optional_capabilities": family["optional_capabilities"],
             "missing_accepted_capabilities": [capability for capability in required if capability not in accepted_ids],
-            "observation_windows": valid,
+            "observation_windows": displayed,
             **({"scope_quality": {scope: {key: value for key, value in scope_registry[scope].items()
                                           if key != "anchor_timestamps_ns"}
                                   for scope in sorted({w["scope"] for w in valid})},
-                "point_in_time_anchors": sum(w["end_ns"] - w["start_ns"] == 1
-                                             for w in valid if scope_registry[w["scope"]]["mode"] == "sampled_anchor")}
+                "point_in_time_anchors": len({point for points in point_samples.values() for point in points})}
                if scope_registry is not None else {}),
             "status": "OVERLAPPING_ACCEPTED_INPUTS" if valid else "PARTIAL",
             "interpretation_limit": family["interpretation_limit"], "frozen_caveat": family["caveat"],
