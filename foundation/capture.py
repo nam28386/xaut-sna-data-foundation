@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import sqlite3
 from time import monotonic, time_ns
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -296,6 +297,12 @@ async def collect_sources(streams, store, *, code_revision, seconds, max_message
                 )
             except SourceError as exc:
                 report = {"source_id": spec["id"], "stop_reason": exc.state, "http_status": exc.status,
+                          "received_frames": 0}
+            except sqlite3.OperationalError as exc:
+                if getattr(exc, "sqlite_errorcode", None) not in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+                    raise
+                # A contended manifest must not cancel unrelated capture tasks.
+                report = {"source_id": spec["id"], "stop_reason": "STORAGE_BUSY",
                           "received_frames": 0}
             except (OSError, ValueError) as exc:
                 report = {"source_id": spec["id"], "stop_reason": "STORAGE_OR_CAPTURE_ERROR",

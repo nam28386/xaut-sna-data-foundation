@@ -6,6 +6,7 @@ from decimal import Decimal
 from hashlib import sha256
 import io
 import json
+import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -17,6 +18,7 @@ import httpx
 from foundation.archive import daily_url, fetch_daily
 from foundation.capture import collect_sources
 from foundation.depth import SCHEMAS as BOOK_SCHEMAS, write_depth
+from foundation.derive import option_instrument, option_ticker
 from foundation.derivatives import rows as derivatives
 from foundation.discovery import discover, option_topics
 from foundation.historical import normalize_daily, reconcile_bars
@@ -44,6 +46,32 @@ def fixture_delta(first, final, bids=()):
 
 def input_stream(store):
     return store.iter_stream("fixture", "source", "stream")
+
+
+class PublicSchemaRegression(unittest.TestCase):
+    def test_bybit_option_ws_quote_names_preserve_native_values(self):
+        key = f"bybit:option:{OPTION}:fixture"
+        message = {"topic": f"tickers.{OPTION}", "type": "snapshot", "ts": NOW // 1_000_000,
+                   "data": {"symbol": OPTION, "bidPrice": "1", "askPrice": "2", "bidSize": "3",
+                            "askSize": "4", "bidIv": "0.2", "askIv": "0.3", "markPriceIv": "0.25"}}
+        record = raw(0, "ws_raw", message, key=key)
+        entry, = derivatives([("ref", record.as_envelope(), record.payload)], table="option_chain",
+                             protocol="bybit", symbol=OPTION, instrument_key=key)
+        self.assertEqual((entry["bid_price"], entry["ask_size"], entry["mark_iv"]),
+                         (Decimal(1), Decimal(4), Decimal("0.25")))
+        self.assertEqual(entry["quality"], "QUOTE_AGE_UNKNOWN")
+
+    def test_derive_expiry_seconds_and_ticker_milliseconds(self):
+        native = {"instrument_name": "XAUT-20260101-4000-C", "base_currency": "XAUT",
+                  "instrument_type": "option", "quote_currency": "USDC",
+                  "option_details": {"strike": "4000", "expiry": NOW // 1_000_000_000,
+                                     "option_type": "C", "index": "XAUT-USD"}}
+        envelope = raw(0, "rest_json", {}).as_envelope()
+        metadata = option_instrument(native, "meta", envelope)
+        ticker = option_ticker({"t": NOW // 1_000_000, "a": "2", "b": "1"}, "ticker",
+                               {**envelope, "instrument_key": metadata["instrument_key"]}, metadata)
+        self.assertEqual((ticker["expiry_ts_ns"], ticker["publish_ts_ns"]), (NOW, NOW))
+        self.assertEqual(ticker["quote_age_ns"], None)
 
 
 class DepthIntegration(unittest.TestCase):
@@ -192,6 +220,16 @@ class OptionsIntegration(unittest.TestCase):
 
 
 class MultiStreamIntegration(unittest.IsolatedAsyncioTestCase):
+    async def test_contended_manifest_does_not_cancel_other_streams(self):
+        busy = sqlite3.OperationalError("database is locked")
+        busy.sqlite_errorcode = sqlite3.SQLITE_BUSY
+        spec = {"id": "fixture", "url": "wss://example.invalid/ws", "topics": ["orderbook.50.XAUTUSDT"]}
+        finished = {"received_frames": 1, "stop_reason": "DEADLINE"}
+        with TemporaryDirectory() as root, patch("foundation.capture.collect", side_effect=[busy, finished]):
+            result = await collect_sources([(spec, INSTRUMENT), (spec, INSTRUMENT)], store_at(root),
+                                           code_revision="fixture", seconds=60, max_messages=5, max_reconnects=0)
+        self.assertEqual([item["stop_reason"] for item in result["streams"]], ["STORAGE_BUSY", "DEADLINE"])
+
     async def test_raw_gap_evidence_survives_automatic_resubscription(self):
         class Socket:
             def __init__(self, frames):

@@ -3,6 +3,7 @@
 from decimal import Decimal
 import json
 import re
+from urllib.parse import parse_qs, urlsplit
 
 import pyarrow as pa
 
@@ -22,9 +23,18 @@ OPTION_VALUES = {
     "last_price": "lastPrice", "underlying_price": "underlyingPrice", "delta": "delta",
     "gamma": "gamma", "vega": "vega", "theta": "theta", "open_interest": "openInterest", "volume": "volume24h",
 }
+BYBIT_WS_OPTION_VALUES = {
+    **OPTION_VALUES,
+    "bid_price": "bidPrice", "ask_price": "askPrice", "bid_size": "bidSize", "ask_size": "askSize",
+    "bid_iv": "bidIv", "ask_iv": "askIv", "mark_iv": "markPriceIv",
+}
 FUTURE_VALUES = {
     "mark_price": ("markPrice", "p"), "index_price": ("indexPrice", "i"), "funding_rate": ("fundingRate", "r"),
     "open_interest": ("openInterest",), "premium": ("premium",),
+}
+FUTURE_REST_LISTS = {
+    "binance_usdm_funding", "binance_funding_info", "binance_premium_index_klines",
+    "bybit_linear_oi", "bybit_linear_funding",
 }
 SCHEMAS = {
     "instruments": pa.schema(COMMON + [
@@ -138,10 +148,19 @@ def quote_quality(fields, age_ns, max_age_ns):
 
 def rest_future_observations(envelope, message, symbol):
     source = envelope["source_id"]
-    if source == "binance_usdm_funding" and isinstance(message, list):
+    if source in {"binance_usdm_funding", "binance_funding_info"} and isinstance(message, list):
         for item in message:
             if item.get("symbol") == symbol:
                 yield {**item, "time": item.get("fundingTime")}, source
+    elif source == "binance_premium_index_klines" and isinstance(message, list):
+        endpoint = envelope["provenance"].get("endpoint", "")
+        if parse_qs(urlsplit(endpoint).query).get("symbol") != [symbol]:
+            return
+        for item in message:
+            if len(item) != 12:
+                raise ValueError("Unexpected Binance premium index bar schema")
+            if timestamp(item[6]) < envelope["local_receive_ts_ns"]:
+                yield {"symbol": symbol, "time": item[6], "premium": item[4]}, source
     elif source in {"bybit_linear_oi", "bybit_linear_funding"} and isinstance(message, dict) and message.get("retCode") == 0:
         result = message.get("result", {})
         if result.get("symbol") != symbol and source == "bybit_linear_oi":
@@ -160,11 +179,11 @@ def future_row(native, sensor, published, raw_ref, envelope, symbol, quantity_un
         values[key] = number(next((native[name] for name in names if name in native), None))
     if sensor != "markPriceUpdate" and "lastFundingRate" in native:
         values["funding_rate"] = number(native["lastFundingRate"])
-    if not any(value is not None for value in values.values()):
-        return None
     period = native.get("fundingIntervalHour", native.get("fundingIntervalHours"))
     if period is not None and (not str(period).isdecimal() or int(period) <= 0):
         raise ValueError("Invalid native funding interval")
+    if period is None and not any(value is not None for value in values.values()):
+        return None
     return {
         **common(raw_ref, envelope, event=timestamp(native.get("time")), publish=published,
                  quality="PARTIAL_OBSERVATION" if any(value is None for value in values.values()) else "NORMALIZED"),
@@ -188,7 +207,7 @@ def rows(stream, *, table, protocol, symbol, instrument_key, quantity_unit=None,
             raise ValueError("Normalization cannot mix metadata versions")
         message = json.loads(payload)
         rest_state = envelope["channel"] == "rest_json" and table == "futures_state"
-        if rest_state and envelope["source_id"] in {"binance_usdm_funding", "bybit_linear_oi", "bybit_linear_funding"}:
+        if rest_state and envelope["source_id"] in FUTURE_REST_LISTS:
             for observation, sensor in rest_future_observations(envelope, message, symbol):
                 row = future_row(observation, sensor, None, raw_ref, envelope, symbol, quantity_unit)
                 if row is not None:
@@ -217,7 +236,9 @@ def rows(stream, *, table, protocol, symbol, instrument_key, quantity_unit=None,
         if native.get("symbol", native.get("s")) != symbol:
             continue
         if table == "option_chain":
-            values = {key: number(native.get(source)) for key, source in OPTION_VALUES.items()}
+            # Bybit WS snapshots use different field names from the REST chain.
+            native_fields = BYBIT_WS_OPTION_VALUES if channel == f"tickers.{symbol}" else OPTION_VALUES
+            values = {key: number(native.get(source, native.get(OPTION_VALUES[key]))) for key, source in native_fields.items()}
             quote_ns = timestamp(native.get("timestamp"))
             received = envelope["local_receive_ts_ns"]
             age = received - quote_ns if quote_ns is not None else None

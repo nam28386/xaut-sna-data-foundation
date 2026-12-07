@@ -101,7 +101,8 @@ def write_partition(rows, schema, root, *, venue, market_type, max_rows, max_byt
     """Publish one bounded result for one UTC receive date."""
     if max_rows <= 0 or max_bytes <= 0:
         raise ValueError("Positive Parquet storage limits are required")
-    if venue not in {"binance", "bybit"} or market_type not in {"spot", "perpetual", "option", "dated_future"}:
+    if (venue not in {"binance", "bybit", "derive"} or market_type not in {"spot", "perpetual", "option", "dated_future"}
+            or venue == "derive" and market_type != "option"):
         raise ValueError("Unknown partition identity")
     batch = []
     for row in rows:
