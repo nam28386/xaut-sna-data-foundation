@@ -3,7 +3,12 @@ name = "xaut-sna-data-foundation"
 version = "0.1.0"
 description = "Starter contracts and bounded public market data probes"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "duckdb>=1.4,<2",
+    "httpx>=0.28,<0.29",
+    "pyarrow>=21,<25",
+    "websockets>=16,<17",
+]
 
 [tool.uv]
 package = false

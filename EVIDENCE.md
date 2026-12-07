@@ -1,11 +1,56 @@
-# Evidence register
+# Sổ bằng chứng
 
-- E000: user-selected XAUT data foundation scope and 18-family input map; design, not empirical evidence.
-- E001: official documentation links in SOURCE_REGISTRY.md; planned sources, not runtime evidence.
-- E002: starter offline structural checks and synthetic test results (see packaging verification below). No real feed test.
-- Runtime evidence rows to append: evidence_id | UTC time | environment | source/instrument/channel | command (redacted) | observed status/count | source schema/version | data hash/manifest pointer | quality limitations | gate.
+## Phạm vi và trạng thái
 
-No raw exchange data or credentials in this file or Git. Any external artifacts require permission and persistent storage outside Git.
+- **VERIFIED** nghĩa là đã quan sát được đầu vào đúng mã, đúng sản phẩm và đạt tiêu chí của phép kiểm. **PARTIAL** nghĩa là có bằng chứng thực tế cho một phần yêu cầu. **BLOCKED** nghĩa là điều kiện cần bị chặn và có dấu vết chứng minh. **NOT_RUN** nghĩa là phép kiểm chưa chạy.
+- Ngày 2026-12-07, Codex Cloud, Python 3.12.14, curl 8.14.1. Log bên dưới dùng UTC. Lần kiểm ban đầu chạy trên `1d1ccce`. Lần kiểm theo hợp đồng bổ sung dùng `a221579`. Chính sách chạy là `restricted`, đang được thực thi, chỉ có nhóm tên miền trình quản lý gói. Không dùng khóa API.
+- Có **8 yêu cầu HTTP thực tế** (6 GET, 2 HEAD) và **5 lần mở WebSocket thực tế**. Cả 13 lần dừng tại proxy với `CONNECT 403`. Số phản hồi HTTP từ máy chủ nguồn, ACK và payload thị trường đều bằng **0 trong lần kiểm này**. Trạng thái niêm yết, số giao dịch, độ trễ và vùng phủ dữ liệu tại sàn vẫn chưa biết. Không lưu payload thô hay khóa truy cập.
+- Kết quả `200` của tài liệu chính thức chỉ xác nhận đọc được tài liệu. Nguồn tài liệu tải được gồm Binance Spot API, kho Binance Public Data, tài liệu Bybit và SDK Derive. Danh mục endpoint và topic dự kiến nằm trong [hợp đồng nguồn](configs/sources.json) và [danh mục thử bổ sung](configs/connectivity.json).
 
-## Packaging verification
-Python 3.13.5: `python scripts/check_contracts.py` PASS (18 families, 24 capabilities, 14 REST probe definitions); `python -m unittest discover -s tests -v` PASS (8 offline tests). Initial generated probe syntax error was corrected and the full offline test suite rerun. Python 3.12 / GitHub Actions / Codex Cloud / live API / data permissions / independent review: NOT_RUN.
+## Bằng chứng thực thi
+
+| Mã | Thời gian UTC | Nguồn hoặc phép kiểm | Quan sát |
+|---|---|---|---|
+| E003 | 06:59:06 | Binance Spot, USD-M, Bybit Spot; checksum Binance; danh mục Bybit; Tardis | 7 yêu cầu, proxy CONNECT 403, curl 56, không có mã HTTP từ nguồn. [URL và kết quả](evidence/phase-1-initial-rest.json) |
+| E004 | 06:59:37 | Binance Spot, Binance USD-M public, Bybit Spot, Derive mainnet | 4 kết nối WebSocket bị proxy từ chối 403, không có ACK hay payload. [URL và kết quả](evidence/phase-1-initial-ws.json) |
+| E005 | 07:05:29 | Địa chỉ Binance Spot chính thức trong hợp đồng đã đồng bộ, `data-api.binance.vision` và `data-stream.binance.vision` | Một GET metadata và một bắt tay WS đều bị proxy từ chối 403. [HTTP](evidence/phase-1-contract-rest.json) · [WS](evidence/phase-1-contract-ws.json) |
+| E006 | 06:58–07:02 | Tài liệu chính thức | Tài liệu archive trên GitHub và README Derive trả HTTP 200. Đã kiểm tài liệu Bybit trên GitHub tại `b1f090d`, tài liệu spot Binance chính thức, và cấu hình SDK Derive tại `eee1963`, API mainnet v3. Các trang developers.binance.com, bybit-exchange.github.io và docs.tardis.dev bị proxy từ chối. [Bản ghi truy cập ban đầu](evidence/phase-1-docs.json) |
+| E007 | Sau khi đồng bộ `a221579` | `uv run --locked python scripts/check_contracts.py`, `uv run --locked python -m unittest discover -s tests -v` | Python 3.12.14, websockets 16.1.1 theo khóa uv. Kiểm được 18 ID duy nhất, 24 capability, 14 cấu hình REST và 10 kiểm thử ngoại tuyến dùng fixture tổng hợp. Kết quả đóng gói Python 3.13.5 trong bản starter thuộc lần chạy trước, không dùng làm bằng chứng cho lần này. |
+| E008 | Sau khi đồng bộ `a221579` | Chạy CLI với bốn tệp bằng chứng chặn proxy | Công cụ đọc đủ 14 cấu hình REST trong hợp đồng và 6 cấu hình WebSocket đang triển khai. Tất cả được đánh dấu `SKIPPED_HOST_BLOCKED`, không gửi thêm yêu cầu. Đây là kiểm tra chức năng báo cáo và dừng, tách biệt với E003–E005. |
+
+## Kết quả theo nguồn
+
+| Nguồn | Trạng thái | Điều còn thiếu bằng chứng |
+|---|---|---|
+| Binance Spot | BLOCKED | Metadata XAUTUSDT, trade và phía chủ động, BBO, L2 snapshot/delta, bar. E003–E005. |
+| Binance USD-M | BLOCKED | Loại hợp đồng, đơn vị, mark/index, OI, funding, liquidation; nhánh WS `/market` chưa thử riêng do dùng chung máy chủ bị chặn ở `/public`. E003–E004. |
+| Bybit Spot / linear / inverse discovery | BLOCKED | Đã thử metadata spot và bắt tay spot. Linear, inverse, OI, funding, thanh lý và dữ liệu định ngày cần kiểm riêng khi mở mạng. E003–E004. |
+| Bybit Options | BLOCKED | Cùng máy chủ REST/WS với spot đã bị chặn. Chưa xác minh danh sách XAUT, phân trang, strike/expiry, OI, IV/Greeks, quotes, trade tape, L2 của mã cụ thể. E003–E004, E006. |
+| Derive mainnet | BLOCKED / NOT_RUN | Bắt tay v3 mainnet bị chặn. Lệnh lấy currencies, instruments, ticker qua SDK công khai và subscription của hợp đồng XAUT cụ thể chưa chạy. E004, E006. |
+| Binance archive | BLOCKED | Chỉ thử HEAD đối với đường dẫn checksum M1 Spot ứng viên ngày 2026-12-01 UTC. Chưa lấy ZIP/checksum, chưa kiểm spot/perp trade hay độ phủ lịch sử. E003. |
+| Bybit archive / Tardis | BLOCKED | Bybit archive giao dịch và trang danh mục, API metadata Tardis Bybit bị chặn. Tệp lịch sử L2, điều kiện mẫu miễn phí và quyền lưu trữ chưa xác minh. E003, E006. |
+| Tham chiếu sự kiện bên ngoài | NOT_RUN | Sẽ cần nguồn chính thức có thời điểm công bố, danh tính và quyền sử dụng riêng. |
+
+Thời gian kiểm kết nối trên đây không phải phạm vi ngày hoặc khoảng trống thị trường. Trang Bybit minh họa `XAUT` trong phản hồi mẫu và kho Binance ghi chú mốc timestamp spot theo microsecond từ 2025-01-01. Cả hai là đặc tả hoặc ví dụ, chưa phải mẫu XAUT xác minh trong phiên này.
+
+## Kiểm toàn vẹn và tái lập
+
+```text
+d1a6580ef5091e1cd7f69240ef46e68ae3df099fdf451656f96556ec4316870d  evidence/phase-1-contract-rest.json
+a6df7a0188fba7a0adac897e92e6df43e352b8605bb52e9c925daee5ecceaa46  evidence/phase-1-contract-ws.json
+4da2546efb62016e321f8d1f901cca0b5a5cc53d964294e014f91b9c1275b1ad  evidence/phase-1-docs.json
+5c134f6fdb2a67f99c9f7bdfa9c8661f8f682b71976992082d6b7338b390ef58  evidence/phase-1-initial-rest.json
+89d271d08f0ace287b3f4cc9952192be318c1a03935fd772db306c3bf5c77643  evidence/phase-1-initial-ws.json
+```
+
+Các giá trị băm trên thuộc tệp tổng hợp kết quả, không phải checksum thị trường. Quy trình chạy lại và tiêu chí chuyển giai đoạn ở [HANDOFF.md](HANDOFF.md). Ma trận 18 họ ở [COVERAGE.md](COVERAGE.md).
+
+## Khôi phục nhánh và triển khai kiểm thử biệt lập
+
+| Mã | Thời gian UTC | Phép kiểm | Quan sát |
+|---|---|---|---|
+| E009 | 07:29–07:37 | `git status`, `git branch -vv`, `git log -5 --oneline`, `git remote -v`, `git ls-remote --heads origin`; lần đọc chính sách Cloud mới | Đã khôi phục và xuất bản nhánh `xaut/phase-0-1` từ commit `f56957b`. `main` vẫn ở `a221579`. Máy dùng cấu hình đã xuất bản hiện hành, `restricted` và `allowed_hosts=[]`. Nháp quyền mạng revision 3 có 13 hostname, chưa có hiệu lực trên máy này. Lần khôi phục gửi 0 probe thị trường mới để tránh lặp lỗi cùng chính sách. |
+| E010 | 07:35–07:37 | `uv sync --locked --python 3.12`; `uv run --locked python scripts/check_contracts.py`; `uv run --locked python -m unittest discover -s tests -v`; CLI foundation | 23 kiểm thử ngoại tuyến đạt. HTTP và WS mô phỏng kiểm archive khớp checksum, sai checksum, duplicate, mở lại không tải lặp, giới hạn capture, snapshot/delta tách kết nối, mất chuỗi và hồi phục. SQLite, gzip JSONL, file Parquet và truy vấn DuckDB thực chạy trong thư mục tạm tổng hợp. |
+| E011 | 07:36–07:37 | Phát lại và đối chiếu fixture | Phát lại cùng đầu vào cho cùng hash. DuckDB đọc 3 checkpoint: 1 `RECOVERING`, 1 `VALID_REPLAY`, 1 `INVALID`. Parquet giao dịch giữ Decimal, tách aggregate/individual, giữ `null` cho đơn vị và thời điểm khả dụng chưa biết. Kiểm tra sửa hỏng chunk chủ động từ chối checksum lệch. |
+
+Đợt khôi phục ghi **0 payload thị trường thật**. Lịch sử P0/P1 chưa có một ngày thực xác minh. Mốc 60–120 giây và soak 15 phút chưa chạy với nguồn thật. Trạng thái đã đọc chính sách Cloud và kết quả fixture có phạm vi riêng.

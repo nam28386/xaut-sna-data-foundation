@@ -1,0 +1,38 @@
+{
+  "binance_spot": {
+    "url": "https://developers.binance.com/docs/binance-spot-api-docs",
+    "http": "000",
+    "exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  "binance_usdm": {
+    "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams",
+    "http": "000",
+    "exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  "bybit": {
+    "url": "https://bybit-exchange.github.io/docs/v5/market/instrument",
+    "http": "000",
+    "exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  "tardis": {
+    "url": "https://docs.tardis.dev/downloadable-csv-files",
+    "http": "000",
+    "exit": 56,
+    "error": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  "derive_sdk": {
+    "url": "https://raw.githubusercontent.com/derivexyz/derive-py/main/README.md",
+    "http": "200",
+    "exit": 0,
+    "error": ""
+  },
+  "binance_public_data": {
+    "url": "https://raw.githubusercontent.com/binance/binance-public-data/master/README.md",
+    "http": "200",
+    "exit": 0,
+    "error": ""
+  }
+}

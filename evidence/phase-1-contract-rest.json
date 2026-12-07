@@ -1,0 +1,11 @@
+[
+  {
+    "id": "binance_spot_meta",
+    "started_utc": "2026-12-07T07:05:29.437714+00:00",
+    "method": "GET",
+    "url": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=XAUTUSDT",
+    "status_http": null,
+    "status_connect": 403,
+    "curl_exit": 56
+  }
+]

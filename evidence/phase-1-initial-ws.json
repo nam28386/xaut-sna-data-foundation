@@ -1,0 +1,38 @@
+[
+  {
+    "id": "binance_spot",
+    "url": "wss://stream.binance.com:443/ws",
+    "started_utc": "2026-12-07T06:59:37.992520+00:00",
+    "ack_count": 0,
+    "payload_count": 0,
+    "proxy_status": 403,
+    "outcome": "PROXY_REJECTED"
+  },
+  {
+    "id": "binance_usdm",
+    "url": "wss://fstream.binance.com/public/ws",
+    "started_utc": "2026-12-07T06:59:37.998165+00:00",
+    "ack_count": 0,
+    "payload_count": 0,
+    "proxy_status": 403,
+    "outcome": "PROXY_REJECTED"
+  },
+  {
+    "id": "bybit_spot",
+    "url": "wss://stream.bybit.com/v5/public/spot",
+    "started_utc": "2026-12-07T06:59:37.998747+00:00",
+    "ack_count": 0,
+    "payload_count": 0,
+    "proxy_status": 403,
+    "outcome": "PROXY_REJECTED"
+  },
+  {
+    "id": "derive_mainnet",
+    "url": "wss://api.derive.xyz/v3/ws",
+    "started_utc": "2026-12-07T06:59:37.999470+00:00",
+    "ack_count": 0,
+    "payload_count": 0,
+    "proxy_status": 403,
+    "outcome": "PROXY_REJECTED"
+  }
+]
