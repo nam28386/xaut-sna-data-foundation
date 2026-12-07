@@ -96,3 +96,27 @@ Checkout vật lý sạch tại `/workspace/xaut-sna-data-foundation`, nhánh `x
 Probe song song Binance Spot và Bybit Spot nhận lần lượt 341 và 206 khung BBO trong 60 giây cùng 30 và 3 khung giao dịch. Giao của khoảng nhận cả bốn topic là 09:17:27,197026–09:17:37,642066 UTC. Một phép kiểm REST Bybit Spot riêng xác minh 124 nến M1 đã đóng, 60 giao dịch có phía native và 55 giao dịch nằm trong 5 nến M1 đã đóng theo timestamp sàn. Mẫu có đủ M1 cho 24 khoảng M5, 8 khoảng M15 và 1 khoảng H1. Chưa xuất các nến đa khung.
 
 Phiên chỉ lưu số đếm, trường schema, timestamp tổng hợp, checksum và định danh công cụ khi lập bằng chứng. Bước dùng `--storage-authorized` đang đợi phê duyệt kho tạm. Chưa sinh Parquet hay SQLite từ thị trường thật và chưa chạy DuckDB trên đầu ra thật. Các kết quả nguồn không thay cho nghiệm thu pipeline.
+
+## Nghiệm thu dữ liệu thật đầu-cuối ngày 07-12-2026
+
+Kho tạm được người vận hành phê duyệt cho phiên Cloud này, ở `/workspace/scratch/xaut-real-acceptance/store` ngoài Git. Hạn mức 1.073.741.824 byte gồm raw nén, SQLite, journal, staging và Parquet. Kết quả công bố chỉ chứa số đếm, phạm vi, checksum, đường dẫn cục bộ và thống kê tổng hợp.
+
+| Mã | Phép kiểm | Quan sát |
+|---|---|---|
+| E022 | Backfill và chuẩn hóa lịch sử Binance, 2026-12-01 UTC | Khớp đủ bốn SHA-256 ZIP chính thức. Spot có 1.440 nến và 27.471 aggTrade, timestamp µs. USD-M có 1.440 nến và 55.685 aggTrade, timestamp ms. Cả hai có đủ 1.440 phút, không lặp thời điểm mở nến hay ID aggTrade. Đồng hồ nhận và khả dụng lịch sử để null. |
+| E023 | Đối chiếu volume bằng DuckDB | Spot khớp 1.410/1.410 phút có aggTrade. 30 phút còn lại có volume nến bằng 0. USD-M khớp 1.436/1.440 phút. Chênh lệch nến trừ tape theo XAUT là −0,401/+0,401 ở 02:27/02:28 và −0,346/+0,346 ở 12:45/12:46 UTC. Hai cặp bù nhau tại phút liền kề. Giữ nguyên sai khác ở M1 và chưa xác định nguyên nhân. |
+| E024 | Smoke Spot và Perpetual đồng thời trên Binance và Bybit | Tám tuyến trade/depth, giới hạn 90 giây. Binance Spot 37 giao dịch, Binance USD-M 53 aggTrade, Bybit Spot 14 và Bybit Perpetual 50 bản ghi. Binance Spot có 296 cập nhật sổ hợp lệ sau cầu nối, USD-M 442. Bybit Spot L50 có 564 cập nhật hợp lệ. Bybit Perpetual ngắt một lần, khởi tạo lại từ snapshot mới và giữ hai cửa sổ hợp lệ tách biệt. |
+| E025 | Replay và truy vấn Parquet thật | Phát lại hai lần trên mỗi kết nối lưu trữ, đối chiếu nội dung Parquet và hash dòng. Bảng `book_updates`, `book_checkpoints`, `book_levels`, `bbo`, `quality_intervals` và `trades` có lineage tới raw đã kiểm hash. Độ sâu Binance chỉ bao gồm mức từng thấy qua snapshot và delta. Bybit dùng thứ tự update ID native và chấp nhận bước nhảy hợp lệ. |
+| E026 | Phái sinh Binance và Bybit | Đã ghi mark, index, OI, funding và kỳ funding 4 giờ ở hai sàn. Binance premium có nguồn kline riêng. Bybit `XAUTUSDT-11DEC26` đang Trading, đáo hạn 11-12-2026 08:00 UTC, settle USDT và có một quan sát quote hai phía. Metadata chưa xác định multiplier. |
+| E027 | Bybit Options và Derive | Bybit duyệt hết 5 trang, 486 bản ghi trong đó 420 đang Trading và chưa đáo hạn, khớp 420 ticker. Có 365 báo giá hai phía và 227 OI dương. Hai mã put gần ATM có phiên L25 gồm snapshot và delta, thu cùng phiên trade/depth Bybit Perpetual. Tape quyền chọn ghi nhận một giao dịch ở strike khác. Derive xác minh XAUT/USDC và kỳ hạn của một mã, chuẩn hóa ticker và 25 bản ghi giao dịch, kiểm 13 khung snapshot sổ hai phía trong mẫu độc lập. |
+| E028 | Độ phủ đồng thời và L2 lịch sử | Ghép as-of 294 báo giá BBO Binance Spot/Bybit Spot theo đồng hồ nhận, ngưỡng một giây, độ lệch cặp lớn nhất khoảng 358 ms. Có 37/14 giao dịch tương ứng trong cửa sổ. Tardis trả redirect HTTPS từ endpoint mẫu đủ điều kiện sang đích ngoài allowlist. Người vận hành chọn tiếp tục các nguồn hiện có. Bybit public không có danh mục orderbook ở đường dẫn đã thử. |
+
+Phiên smoke đầu gặp tranh chấp SQLite khi có tiến trình ghi khác. Các chunk đã commit được giữ và phiên chính được chạy lại với một tiến trình ghi. Bản sửa cô lập lỗi khóa ở tuyến gặp lỗi. Kiểm schema thật cũng phát hiện Bybit Option WS dùng `bidPrice`, `bidSize`, `bidIv` và các trường phía bán tương ứng, khác tên trường REST. Sau bản sửa, hai ticker stream có 126 và 144 hàng với giá/lượng hai phía. Không có timestamp riêng cho tuổi của từng báo giá. Đồng hồ publication, receive và availability lưu riêng.
+
+Các họ quan sát cơ chế vẫn chịu giới hạn hợp đồng v1. Sổ MBP tổng hợp không xác định hủy lệnh cá nhân, hàng đợi MBO hay thanh khoản ẩn. Dữ liệu quyền chọn và OI công khai không xác định vị thế có dấu hay giao dịch hedge của dealer.
+
+[Manifest nghiệm thu](evidence/real-data-acceptance-2026-12-07.json) · [Độ phủ nghiệm thu](evidence/accepted-coverage-2026-12-07.json)
+
+**E029 — Nghiệm thu bổ sung và bàn giao.** Bybit Perpetual có 72252 dòng archive ngày 2026-12-01 UTC, timestamp giây thập phân, 0 ID trùng, 0 lần timestamp lùi theo thứ tự tệp. CRC gzip và SHA-256 cục bộ đã kiểm. Nguồn không cung cấp checksum archive. Chuẩn hóa 420 hàng chain Bybit từ raw đã lưu. Tổng cộng 9/9 kết nối cho cùng kết quả phát lại. SQLite integrity check đạt. Kiểm 10457 chunk, 12460 envelope và lineage của toàn bộ Parquet, dùng 33256230 byte trên hạn mức 1073741824 byte.
+
+Soak Binance USD-M có elapsed 902.476 giây theo trình điều phối. Manifest ghi thời gian thực, payload, trạng thái và stop reason riêng từng tuyến. Thanh lý ghi nhận SUBSCRIBED_NO_EVENT_OBSERVED. 21/24 năng lực có mẫu thật, 20/24 qua pipeline và 13/18 họ có đủ đầu vào nghiệm thu trùng cửa sổ. G7/G8 giữ NOT_RUN.

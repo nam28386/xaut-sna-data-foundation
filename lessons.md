@@ -18,3 +18,7 @@
 - Bybit Option gửi ACK `COMMAND_RESP` với danh sách `successTopics`. So đối chiếu từng topic yêu cầu và gửi heartbeat ứng dụng như trình thu thập hiện có.
 - Đích redirect của tệp mẫu có thể nằm ngoài allowlist dù metadata và endpoint ban đầu truy cập được. Chỉ ghi hostname đích, không lưu URL có chữ ký.
 - Khi Bybit Option trả pong ứng dụng mà client vẫn tự ngắt, đối chiếu mã đóng và ping giao thức. Thử đối chứng với heartbeat ứng dụng trên riêng tuyến này trước khi đổi cài đặt capture.
+- Hạn chế một tiến trình ghi vào namespace SQLite khi capture sống đang chạy. Trong tiến trình, dùng `collect-streams` để thu các topic đồng thời và giữ cửa sổ chung.
+- Giữ chênh lệch volume ở phút native. Hai chênh lệch bằng nhau và ngược dấu ở hai phút liền kề chỉ mô tả hình thái sai khác.
+- Chỉ ghép thời gian của dữ liệu qua các cửa sổ có cùng cơ sở đồng hồ và phạm vi instrument đã xác minh. Dùng as-of theo đồng hồ nhận cho BBO hai sàn và giữ giới hạn của phép ghép.
+- Bybit Option dùng trường giá/lượng/IV khác nhau giữa ticker WebSocket và REST. Giữ tuổi riêng của quote là null nếu chỉ có thời gian xuất bản.
