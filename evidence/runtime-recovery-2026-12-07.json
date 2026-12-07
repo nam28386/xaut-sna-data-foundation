@@ -1,0 +1,2286 @@
+{
+  "schema_version": 1,
+  "time_basis": "UTC",
+  "checkout": {
+    "path": "/workspace/xaut-sna-data-foundation",
+    "branch": "xaut/real-data-integration",
+    "baseline": "553bb09ae7b78aeef108feaaf3b11be920da62ec",
+    "remote_branch_head": "553bb09ae7b78aeef108feaaf3b11be920da62ec"
+  },
+  "network_policy": {
+    "mode": "restricted",
+    "state": "enforced",
+    "observations_current": true,
+    "spec_revision": "1",
+    "market_allowed_hosts": [
+      "api.bybit.com",
+      "api.derive.xyz",
+      "api.tardis.dev",
+      "data-api.binance.vision",
+      "data-stream.binance.vision",
+      "data.binance.vision",
+      "datasets.tardis.dev",
+      "docs.tardis.dev",
+      "fapi.binance.com",
+      "fstream.binance.com",
+      "public.bybit.com",
+      "stream.bybit.com",
+      "www.bybit.com"
+    ]
+  },
+  "offline": {
+    "locked_sync": true,
+    "contracts": {
+      "families": 18,
+      "capabilities": 24,
+      "rest_probes": 14
+    },
+    "unit_tests": {
+      "baseline_passed": 30,
+      "after_fix_passed": 31,
+      "failed": 0,
+      "synthetic": true
+    }
+  },
+  "connectivity": {
+    "schema_version": 1,
+    "finished_utc": "2026-12-07T09:15:54.725230+00:00",
+    "python": "3.12.14",
+    "websockets": "16.1.1",
+    "revision": "553bb09ae7b78aeef108feaaf3b11be920da62ec",
+    "observation_seconds_per_ws": 60,
+    "rest_requests_attempted": 14,
+    "rest": [
+      {
+        "id": "binance_spot_meta",
+        "method": "GET",
+        "url": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=XAUTUSDT",
+        "started_utc": "2026-12-07T09:09:43.093605+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 5376,
+            "sha256": "9ec6ac19a2440417c5c7dd258ad3b115c630910adf0da30974649e357521445d",
+            "fields": [
+              "exchangeFilters",
+              "rateLimits",
+              "serverTime",
+              "symbols",
+              "timezone"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "exchangeFilters",
+              "rateLimits",
+              "serverTime",
+              "symbols",
+              "timezone"
+            ],
+            "records": 1,
+            "record_fields": [
+              "allowTrailingStop",
+              "allowedSelfTradePreventionModes",
+              "amendAllowed",
+              "baseAsset",
+              "baseAssetPrecision",
+              "baseCommissionPrecision",
+              "cancelReplaceAllowed",
+              "defaultSelfTradePreventionMode",
+              "filters",
+              "icebergAllowed",
+              "isMarginTradingAllowed",
+              "isSpotTradingAllowed",
+              "limitQuoteNotionalLimitAllowed",
+              "marketQuoteNotionalLimitAllowed",
+              "ocoAllowed",
+              "opoAllowed",
+              "orderTypes",
+              "otoAllowed",
+              "pegInstructionsAllowed",
+              "permissionSets",
+              "permissions",
+              "quoteAsset",
+              "quoteAssetPrecision",
+              "quoteCommissionPrecision",
+              "quoteOrderQtyMarketAllowed",
+              "quotePrecision",
+              "status",
+              "symbol"
+            ],
+            "xaut_instrument_count": 1,
+            "identity_examples": [
+              {
+                "symbol": "XAUTUSDT",
+                "baseAsset": "XAUT",
+                "status": "TRADING"
+              }
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_spot_depth",
+        "method": "GET",
+        "url": "https://data-api.binance.vision/api/v3/depth?symbol=XAUTUSDT&limit=50",
+        "started_utc": "2026-12-07T09:09:44.340621+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 3148,
+            "sha256": "2ac5f4bb5e3fb006ddb540f28841f6ada7229d75b2cf39fadcac27e4dee20865",
+            "fields": [
+              "asks",
+              "bids",
+              "lastUpdateId"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "asks",
+              "bids",
+              "lastUpdateId"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_spot_bars",
+        "method": "GET",
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+        "started_utc": "2026-12-07T09:09:45.442697+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 796,
+            "sha256": "b64cb625204c51ced90fea6d8f7d83aa7af7f33053c80f0f22e3bbdb5dd34729",
+            "fields": [],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "records": 5,
+            "record_fields": [],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_perp_meta",
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+        "started_utc": "2026-12-07T09:09:46.222424+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 1195701,
+            "sha256": "d1daa3aedcf28b3612b97fccb5de531dc48e52064feb29f37bb126464629ed38",
+            "fields": [
+              "assets",
+              "exchangeFilters",
+              "futuresType",
+              "rateLimits",
+              "serverTime",
+              "symbols",
+              "timezone"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "assets",
+              "exchangeFilters",
+              "futuresType",
+              "rateLimits",
+              "serverTime",
+              "symbols",
+              "timezone"
+            ],
+            "records": 961,
+            "record_fields": [
+              "baseAsset",
+              "baseAssetPrecision",
+              "contractType",
+              "deliveryDate",
+              "filters",
+              "liquidationFee",
+              "maintMarginPercent",
+              "marginAsset",
+              "marketTakeBound",
+              "maxMoveOrderLimit",
+              "onboardDate",
+              "orderTypes",
+              "pair",
+              "permissionSets",
+              "pricePrecision",
+              "quantityPrecision",
+              "quoteAsset",
+              "quotePrecision",
+              "requiredMarginPercent",
+              "status",
+              "symbol",
+              "timeInForce",
+              "triggerProtect",
+              "underlyingSubType",
+              "underlyingType"
+            ],
+            "xaut_instrument_count": 1,
+            "identity_examples": [
+              {
+                "symbol": "XAUTUSDT",
+                "baseAsset": "XAUT",
+                "status": "TRADING",
+                "contractType": "PERPETUAL",
+                "deliveryDate": 4133404800000
+              }
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_perp_depth",
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/depth?symbol=XAUTUSDT&limit=50",
+        "started_utc": "2026-12-07T09:09:47.514353+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 2095,
+            "sha256": "d24b73f4c8efdb0b361aa12383640ce5d25b1976a5666de9ae6c95f702fe4b8f",
+            "fields": [
+              "E",
+              "T",
+              "asks",
+              "bids",
+              "lastUpdateId"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "E",
+              "T",
+              "asks",
+              "bids",
+              "lastUpdateId"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_perp_bars",
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+        "started_utc": "2026-12-07T09:09:48.149762+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 599,
+            "sha256": "f0da75c8f6909d45493820226170cbd88d3ae327a6bd2071cf9fc5b0d6348fee",
+            "fields": [],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "records": 5,
+            "record_fields": [],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_perp_oi",
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=XAUTUSDT",
+        "started_utc": "2026-12-07T09:09:49.072909+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 69,
+            "sha256": "d1c94d9f9b20a581d10b0409f2de74c0d053dad12724579fd7570d72366b8770",
+            "fields": [
+              "openInterest",
+              "symbol",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "openInterest",
+              "symbol",
+              "time"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "binance_perp_mark",
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XAUTUSDT",
+        "started_utc": "2026-12-07T09:09:50.198596+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 229,
+            "sha256": "86a75eec6ca908e8cb67d4a071393f87ada03eb3f37a72d194b0de8be29ee22b",
+            "fields": [
+              "estimatedSettlePrice",
+              "indexPrice",
+              "interestRate",
+              "lastFundingRate",
+              "markPrice",
+              "nextFundingTime",
+              "symbol",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "estimatedSettlePrice",
+              "indexPrice",
+              "interestRate",
+              "lastFundingRate",
+              "markPrice",
+              "nextFundingTime",
+              "symbol",
+              "time"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_spot_meta",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=XAUTUSDT",
+        "started_utc": "2026-12-07T09:09:50.955253+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 639,
+            "sha256": "51aa658d9e27ce2ec0c7b1cbcfd7a1d7f78cdb5d3601b5e6d9d767d074f952ff",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "category",
+              "list"
+            ],
+            "records": 1,
+            "record_fields": [
+              "baseCoin",
+              "innovation",
+              "lotSizeFilter",
+              "marginTrading",
+              "priceFilter",
+              "quoteCoin",
+              "riskParameters",
+              "stTag",
+              "status",
+              "symbol",
+              "symbolId",
+              "symbolType",
+              "xstockMultiplier"
+            ],
+            "xaut_instrument_count": 1,
+            "identity_examples": [
+              {
+                "symbol": "XAUTUSDT",
+                "baseCoin": "XAUT",
+                "status": "Trading"
+              }
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_linear_meta",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/instruments-info?category=linear&baseCoin=XAUT",
+        "started_utc": "2026-12-07T09:09:52.130638+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 5766,
+            "sha256": "dab6f8d383e9fd4898976b5808413a6f61937ea9aaae4d0a906b2a5e23bd41ab",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "category",
+              "list",
+              "nextPageCursor"
+            ],
+            "records": 6,
+            "record_fields": [
+              "baseCoin",
+              "contractType",
+              "copyTrading",
+              "deliveryFeeRate",
+              "deliveryTime",
+              "displayName",
+              "forbidUplWithdrawal",
+              "fullName",
+              "fundingInterval",
+              "isPreListing",
+              "launchTime",
+              "leverageFilter",
+              "lotSizeFilter",
+              "lowerFundingRate",
+              "marketRegion",
+              "preListingInfo",
+              "priceFilter",
+              "priceScale",
+              "quoteCoin",
+              "riskParameters",
+              "settleCoin",
+              "status",
+              "symbol",
+              "symbolId",
+              "symbolType",
+              "tags",
+              "underlyingTicker",
+              "unifiedMarginTrade",
+              "upperFundingRate"
+            ],
+            "xaut_instrument_count": 6,
+            "identity_examples": [
+              {
+                "symbol": "XAUTPERP",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "contractType": "LinearPerpetual",
+                "deliveryTime": "0"
+              },
+              {
+                "symbol": "XAUTUSDT",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "contractType": "LinearPerpetual",
+                "deliveryTime": "0"
+              },
+              {
+                "symbol": "XAUTUSDT-11DEC26",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "contractType": "LinearFutures",
+                "deliveryTime": "1796976000000"
+              }
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_linear_depth",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/orderbook?category=linear&symbol=XAUTUSDT&limit=50",
+        "started_utc": "2026-12-07T09:09:53.258696+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 2175,
+            "sha256": "850deb41016930627b493c36f05681decad7f5fda0f6515deba46f94b25bbb79",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "a",
+              "b",
+              "cts",
+              "s",
+              "seq",
+              "ts",
+              "u"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_linear_ticker",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=XAUTUSDT",
+        "started_utc": "2026-12-07T09:09:54.174606+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 864,
+            "sha256": "abb76916d50026fbe16ba394a293195cbfa40f5cdc96b41caac522f94911b9c9",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "category",
+              "list"
+            ],
+            "records": 1,
+            "record_fields": [
+              "ask1Price",
+              "ask1Size",
+              "basis",
+              "basisRate",
+              "basisRateYear",
+              "bid1Price",
+              "bid1Size",
+              "curPreListingPhase",
+              "deliveryFeeRate",
+              "deliveryTime",
+              "fundingCap",
+              "fundingIntervalHour",
+              "fundingRate",
+              "highPrice24h",
+              "indexPrice",
+              "lastPrice",
+              "lowPrice24h",
+              "markPrice",
+              "nextFundingTime",
+              "openInterest",
+              "openInterestValue",
+              "preOpenPrice",
+              "preQty",
+              "predictedDeliveryPrice",
+              "prevPrice1h",
+              "prevPrice24h",
+              "price24hPcnt",
+              "singleOpenInterest",
+              "singleOpenInterestValue",
+              "symbol",
+              "turnover24h",
+              "volume24h"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_option_meta",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/instruments-info?category=option&baseCoin=XAUT",
+        "started_utc": "2026-12-07T09:09:55.066609+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 206254,
+            "sha256": "130ff008973661f0281b2c37a27721a0dea0fcdd5833fc29fdc45763e9f46c4b",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "category",
+              "list",
+              "nextPageCursor"
+            ],
+            "records": 486,
+            "record_fields": [
+              "baseCoin",
+              "deliveryFeeRate",
+              "deliveryTime",
+              "displayName",
+              "launchTime",
+              "lotSizeFilter",
+              "optionsType",
+              "priceFilter",
+              "quoteCoin",
+              "settleCoin",
+              "status",
+              "symbol",
+              "symbolId"
+            ],
+            "xaut_instrument_count": 486,
+            "identity_examples": [
+              {
+                "symbol": "XAUT-29JAN27-4800-P-USDT",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "deliveryTime": "1801209600000",
+                "optionsType": "Put"
+              },
+              {
+                "symbol": "XAUT-29JAN27-4800-C-USDT",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "deliveryTime": "1801209600000",
+                "optionsType": "Call"
+              },
+              {
+                "symbol": "XAUT-29JAN27-4600-P-USDT",
+                "baseCoin": "XAUT",
+                "status": "Trading",
+                "deliveryTime": "1801209600000",
+                "optionsType": "Put"
+              }
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "bybit_option_chain",
+        "method": "GET",
+        "url": "https://api.bybit.com/v5/market/tickers?category=option&baseCoin=XAUT",
+        "started_utc": "2026-12-07T09:09:55.997206+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 226536,
+            "sha256": "246b045e2ba79c2558af72bcdd31dc4f24c37e77a38fa7764bb86f9ddf335e16",
+            "fields": [
+              "result",
+              "retCode",
+              "retExtInfo",
+              "retMsg",
+              "time"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "category",
+              "list"
+            ],
+            "records": 420,
+            "record_fields": [
+              "ask1Iv",
+              "ask1Price",
+              "ask1Size",
+              "bid1Iv",
+              "bid1Price",
+              "bid1Size",
+              "change24h",
+              "delta",
+              "gamma",
+              "highPrice24h",
+              "indexPrice",
+              "lastPrice",
+              "lowPrice24h",
+              "markIv",
+              "markPrice",
+              "openInterest",
+              "predictedDeliveryPrice",
+              "symbol",
+              "theta",
+              "totalTurnover",
+              "totalVolume",
+              "turnover24h",
+              "underlyingPrice",
+              "vega",
+              "volume24h"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      }
+    ],
+    "websocket": [
+      {
+        "id": "binance_spot_ws",
+        "url": "wss://data-stream.binance.vision/ws",
+        "started_utc": "2026-12-07T09:09:56.984843+00:00",
+        "topics": [
+          "xautusdt@trade",
+          "xautusdt@bookTicker",
+          "xautusdt@depth@100ms"
+        ],
+        "acks": 1,
+        "messages": 557,
+        "subscription_errors": 0,
+        "payloads": {
+          "xautusdt@trade": 14,
+          "xautusdt@bookTicker": 284,
+          "xautusdt@depth@100ms": 258
+        },
+        "book_message_types": {
+          "snapshot": 0,
+          "delta": 0
+        },
+        "sample_fields": {
+          "xautusdt@depth@100ms": [
+            "E",
+            "U",
+            "a",
+            "b",
+            "e",
+            "s",
+            "u"
+          ],
+          "xautusdt@bookTicker": [
+            "A",
+            "B",
+            "a",
+            "b",
+            "s",
+            "u"
+          ],
+          "xautusdt@trade": [
+            "E",
+            "M",
+            "T",
+            "e",
+            "m",
+            "p",
+            "q",
+            "s",
+            "t"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "xautusdt@depth@100ms": {
+            "first": "2026-12-07T09:09:58.363554+00:00",
+            "last": "2026-12-07T09:10:57.964256+00:00"
+          },
+          "xautusdt@bookTicker": {
+            "first": "2026-12-07T09:09:58.503308+00:00",
+            "last": "2026-12-07T09:10:57.073157+00:00"
+          },
+          "xautusdt@trade": {
+            "first": "2026-12-07T09:10:05.619722+00:00",
+            "last": "2026-12-07T09:10:55.294471+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.001,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "dd610fbae01cb734203b7a3f88188e01741af2c2fd50fa5b1982dcd4144e2196"
+      },
+      {
+        "id": "binance_usdm_public_ws",
+        "url": "wss://fstream.binance.com/public/ws",
+        "started_utc": "2026-12-07T09:10:59.969823+00:00",
+        "topics": [
+          "xautusdt@bookTicker",
+          "xautusdt@depth@100ms"
+        ],
+        "acks": 1,
+        "messages": 1275,
+        "subscription_errors": 0,
+        "payloads": {
+          "xautusdt@bookTicker": 979,
+          "xautusdt@depth@100ms": 295
+        },
+        "book_message_types": {
+          "snapshot": 0,
+          "delta": 0
+        },
+        "sample_fields": {
+          "xautusdt@bookTicker": [
+            "A",
+            "B",
+            "E",
+            "T",
+            "a",
+            "b",
+            "e",
+            "ps",
+            "s",
+            "st",
+            "u"
+          ],
+          "xautusdt@depth@100ms": [
+            "E",
+            "T",
+            "U",
+            "a",
+            "b",
+            "e",
+            "ps",
+            "pu",
+            "s",
+            "st",
+            "u"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "xautusdt@bookTicker": {
+            "first": "2026-12-07T09:11:00.950972+00:00",
+            "last": "2026-12-07T09:12:00.648385+00:00"
+          },
+          "xautusdt@depth@100ms": {
+            "first": "2026-12-07T09:11:00.999426+00:00",
+            "last": "2026-12-07T09:12:00.706591+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.002,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "1de69d8dffdbb9ed9638afd4cd88db816b190fc663792e87d9fc6f361c2939f1"
+      },
+      {
+        "id": "binance_usdm_market_ws",
+        "url": "wss://fstream.binance.com/market/ws",
+        "started_utc": "2026-12-07T09:12:02.785354+00:00",
+        "topics": [
+          "xautusdt@aggTrade",
+          "xautusdt@markPrice@1s",
+          "xautusdt@forceOrder"
+        ],
+        "acks": 1,
+        "messages": 89,
+        "subscription_errors": 0,
+        "payloads": {
+          "xautusdt@aggTrade": 28,
+          "xautusdt@markPrice@1s": 60,
+          "xautusdt@forceOrder": 0
+        },
+        "book_message_types": {
+          "snapshot": 0,
+          "delta": 0
+        },
+        "sample_fields": {
+          "xautusdt@markPrice@1s": [
+            "E",
+            "P",
+            "T",
+            "ap",
+            "e",
+            "i",
+            "p",
+            "r",
+            "s",
+            "st"
+          ],
+          "xautusdt@aggTrade": [
+            "E",
+            "T",
+            "a",
+            "e",
+            "f",
+            "l",
+            "m",
+            "nq",
+            "p",
+            "q",
+            "s",
+            "st"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "xautusdt@markPrice@1s": {
+            "first": "2026-12-07T09:12:04.174282+00:00",
+            "last": "2026-12-07T09:13:03.188135+00:00"
+          },
+          "xautusdt@aggTrade": {
+            "first": "2026-12-07T09:12:07.737240+00:00",
+            "last": "2026-12-07T09:12:59.416125+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.001,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "b5b896b7da7d6d26893594c52d4772313fe8bfb5edd5964170597c4107cb06ad"
+      },
+      {
+        "id": "bybit_spot_ws",
+        "url": "wss://stream.bybit.com/v5/public/spot",
+        "started_utc": "2026-12-07T09:13:05.692821+00:00",
+        "topics": [
+          "publicTrade.XAUTUSDT",
+          "orderbook.1.XAUTUSDT",
+          "orderbook.50.XAUTUSDT",
+          "tickers.XAUTUSDT"
+        ],
+        "acks": 1,
+        "messages": 964,
+        "subscription_errors": 0,
+        "payloads": {
+          "publicTrade.XAUTUSDT": 13,
+          "orderbook.1.XAUTUSDT": 199,
+          "orderbook.50.XAUTUSDT": 682,
+          "tickers.XAUTUSDT": 69
+        },
+        "book_message_types": {
+          "snapshot": 200,
+          "delta": 681
+        },
+        "sample_fields": {
+          "orderbook.1.XAUTUSDT": [
+            "cts",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "orderbook.50.XAUTUSDT": [
+            "cts",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "tickers.XAUTUSDT": [
+            "cs",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "publicTrade.XAUTUSDT": [
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "orderbook.1.XAUTUSDT": {
+            "first": "2026-12-07T09:13:06.830041+00:00",
+            "last": "2026-12-07T09:14:06.602262+00:00"
+          },
+          "orderbook.50.XAUTUSDT": {
+            "first": "2026-12-07T09:13:06.830113+00:00",
+            "last": "2026-12-07T09:14:06.599676+00:00"
+          },
+          "tickers.XAUTUSDT": {
+            "first": "2026-12-07T09:13:06.830428+00:00",
+            "last": "2026-12-07T09:14:06.494280+00:00"
+          },
+          "publicTrade.XAUTUSDT": {
+            "first": "2026-12-07T09:13:29.690466+00:00",
+            "last": "2026-12-07T09:14:06.460480+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.0,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "1253a4e54f8b18d1b7fa874759cb28d74c18116affe86f16a3943691ba5f0c5b"
+      },
+      {
+        "id": "bybit_linear_ws",
+        "url": "wss://stream.bybit.com/v5/public/linear",
+        "started_utc": "2026-12-07T09:14:07.829899+00:00",
+        "topics": [
+          "publicTrade.XAUTUSDT",
+          "orderbook.1.XAUTUSDT",
+          "orderbook.50.XAUTUSDT",
+          "tickers.XAUTUSDT",
+          "allLiquidation.XAUTUSDT"
+        ],
+        "acks": 1,
+        "messages": 1534,
+        "subscription_errors": 0,
+        "payloads": {
+          "publicTrade.XAUTUSDT": 6,
+          "orderbook.1.XAUTUSDT": 285,
+          "orderbook.50.XAUTUSDT": 1053,
+          "tickers.XAUTUSDT": 189,
+          "allLiquidation.XAUTUSDT": 0
+        },
+        "book_message_types": {
+          "snapshot": 286,
+          "delta": 1052
+        },
+        "sample_fields": {
+          "orderbook.1.XAUTUSDT": [
+            "cts",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "orderbook.50.XAUTUSDT": [
+            "cts",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "tickers.XAUTUSDT": [
+            "cs",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "publicTrade.XAUTUSDT": [
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "orderbook.1.XAUTUSDT": {
+            "first": "2026-12-07T09:14:11.553903+00:00",
+            "last": "2026-12-07T09:15:10.455873+00:00"
+          },
+          "orderbook.50.XAUTUSDT": {
+            "first": "2026-12-07T09:14:11.553959+00:00",
+            "last": "2026-12-07T09:15:11.219828+00:00"
+          },
+          "tickers.XAUTUSDT": {
+            "first": "2026-12-07T09:14:11.554087+00:00",
+            "last": "2026-12-07T09:15:10.459877+00:00"
+          },
+          "publicTrade.XAUTUSDT": {
+            "first": "2026-12-07T09:14:27.730346+00:00",
+            "last": "2026-12-07T09:15:04.075461+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.001,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "1908ac18ecd0808b85a652a7092f9ff7ea5be35f370af546021227307a9b2bbc"
+      },
+      {
+        "id": "bybit_option_ws",
+        "url": "wss://stream.bybit.com/v5/public/option",
+        "started_utc": "2026-12-07T09:15:12.562569+00:00",
+        "topics": [
+          "publicTrade.XAUT",
+          "tickers.XAUT-10DEC26-3525-C-USDT",
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT"
+        ],
+        "acks": 0,
+        "messages": 52,
+        "subscription_errors": 0,
+        "payloads": {
+          "publicTrade.XAUT": 1,
+          "tickers.XAUT-10DEC26-3525-C-USDT": 49,
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": 1
+        },
+        "book_message_types": {
+          "snapshot": 1,
+          "delta": 0
+        },
+        "sample_fields": {
+          "tickers.XAUT-10DEC26-3525-C-USDT": [
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": [
+            "cts",
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "publicTrade.XAUT": [
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "tickers.XAUT-10DEC26-3525-C-USDT": {
+            "first": "2026-12-07T09:15:13.673213+00:00",
+            "last": "2026-12-07T09:15:53.232379+00:00"
+          },
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": {
+            "first": "2026-12-07T09:15:13.673288+00:00",
+            "last": "2026-12-07T09:15:13.673288+00:00"
+          },
+          "publicTrade.XAUT": {
+            "first": "2026-12-07T09:15:48.347305+00:00",
+            "last": "2026-12-07T09:15:48.347305+00:00"
+          }
+        },
+        "observation_seconds": 41.256,
+        "outcome": "ConnectionClosedError",
+        "selected_messages_sha256": "7f4a95d1d82bb9fdd15d313fb58173f32d4b0892846d764863b1711f4d55dba8"
+      }
+    ],
+    "bybit_selected_option": "XAUT-10DEC26-3525-C-USDT"
+  },
+  "supplemental": {
+    "schema_version": 1,
+    "finished_utc": "2026-12-07T09:10:12.025208+00:00",
+    "python": "3.12.14",
+    "websockets": "16.1.1",
+    "revision": "553bb09ae7b78aeef108feaaf3b11be920da62ec",
+    "observation_seconds_per_ws": 60,
+    "rest_requests_attempted": 9,
+    "rest": [
+      {
+        "id": "binance_archive_spot_klines",
+        "method": "HEAD",
+        "url": "https://data.binance.vision/data/spot/daily/klines/XAUTUSDT/1m/XAUTUSDT-1m-2026-12-01.zip.CHECKSUM",
+        "started_utc": "2026-12-07T09:10:03.531476+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HEADERS_ONLY"
+          }
+        ],
+        "outcome": "HEADERS_ONLY"
+      },
+      {
+        "id": "binance_archive_spot_aggTrades",
+        "method": "HEAD",
+        "url": "https://data.binance.vision/data/spot/daily/aggTrades/XAUTUSDT/XAUTUSDT-aggTrades-2026-12-01.zip.CHECKSUM",
+        "started_utc": "2026-12-07T09:10:04.461103+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HEADERS_ONLY"
+          }
+        ],
+        "outcome": "HEADERS_ONLY"
+      },
+      {
+        "id": "binance_archive_usdm_klines",
+        "method": "HEAD",
+        "url": "https://data.binance.vision/data/futures/um/daily/klines/XAUTUSDT/1m/XAUTUSDT-1m-2026-12-01.zip.CHECKSUM",
+        "started_utc": "2026-12-07T09:10:05.048417+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HEADERS_ONLY"
+          }
+        ],
+        "outcome": "HEADERS_ONLY"
+      },
+      {
+        "id": "binance_archive_usdm_aggTrades",
+        "method": "HEAD",
+        "url": "https://data.binance.vision/data/futures/um/daily/aggTrades/XAUTUSDT/XAUTUSDT-aggTrades-2026-12-01.zip.CHECKSUM",
+        "started_utc": "2026-12-07T09:10:06.102918+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HEADERS_ONLY"
+          }
+        ],
+        "outcome": "HEADERS_ONLY"
+      },
+      {
+        "id": "bybit_archive_trade_catalog",
+        "method": "HEAD",
+        "url": "https://public.bybit.com/trading/XAUTUSDT/",
+        "started_utc": "2026-12-07T09:10:07.030158+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HEADERS_ONLY"
+          }
+        ],
+        "outcome": "HEADERS_ONLY"
+      },
+      {
+        "id": "bybit_archive_book_catalog",
+        "method": "HEAD",
+        "url": "https://www.bybit.com/en/market-data",
+        "started_utc": "2026-12-07T09:10:08.394078+00:00",
+        "pages": [
+          {
+            "http_status": 301,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "outcome": "HTTP_ERROR"
+          }
+        ],
+        "outcome": "HTTP_ERROR"
+      },
+      {
+        "id": "tardis_bybit_metadata",
+        "method": "GET",
+        "url": "https://api.tardis.dev/v1/exchanges/bybit",
+        "started_utc": "2026-12-07T09:10:09.146974+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 791264,
+            "sha256": "02ba1d3ad83c085c2b868ee5233336fe700a6e6d889631dd871283d26e50b4f6",
+            "fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "tardis_binance_metadata",
+        "method": "GET",
+        "url": "https://api.tardis.dev/v1/exchanges/binance",
+        "started_utc": "2026-12-07T09:10:09.985086+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 1123010,
+            "sha256": "cac01e0c566606cc7c03458ff5281c9c1ea59cc6e9d33c14244062131f8393b9",
+            "fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      },
+      {
+        "id": "tardis_binance_usdm_metadata",
+        "method": "GET",
+        "url": "https://api.tardis.dev/v1/exchanges/binance-futures",
+        "started_utc": "2026-12-07T09:10:11.066153+00:00",
+        "pages": [
+          {
+            "http_status": 200,
+            "proxy_connect_status": 200,
+            "curl_exit": 0,
+            "bytes": 396722,
+            "sha256": "5c29e71c9611cca15b51f375cdcb0f6d60ee1711b33a6c937041b111891ff38c",
+            "fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "outcome": "RESPONSE_SHAPE_ONLY",
+            "result_fields": [
+              "apiDocsUrl",
+              "availableChannels",
+              "availableSince",
+              "availableSymbols",
+              "channelDetails",
+              "dataCollectionDetails",
+              "datasets",
+              "enabled",
+              "id",
+              "incidentReports",
+              "name"
+            ],
+            "has_next_page": false
+          }
+        ],
+        "outcome": "RESPONSE_SHAPE_ONLY"
+      }
+    ],
+    "websocket": [],
+    "bybit_selected_option": null
+  },
+  "public_discovery": {
+    "derive": [
+      {
+        "url": "https://api.derive.xyz/v3/public/get_all_currencies",
+        "method": "POST",
+        "params": {},
+        "http_status": 200,
+        "bytes": 45472,
+        "sha256": "9c130ea5c1c6acb02304c5324776072f81a7a6c02e924a89177db914848f694d",
+        "count": 40,
+        "outcome": "XAUT_IDENTITY",
+        "matches_count": 1,
+        "matched_currency": "XAUT"
+      },
+      {
+        "url": "https://api.derive.xyz/v3/public/get_all_instruments",
+        "method": "POST",
+        "params": {
+          "currency": "XAUT",
+          "expired": false,
+          "instrument_type": "option",
+          "page": 1,
+          "page_size": 100
+        },
+        "http_status": 200,
+        "bytes": 76823,
+        "sha256": "17c499d3ba5af196ac274eb9b92b0aa80b2390462c7d58e2327de340717548e6",
+        "count": 100,
+        "outcome": "XAUT_IDENTITY",
+        "matches_count": 100,
+        "active_matches_count": 40,
+        "inactive_matches_count": 60
+      },
+      {
+        "url": "wss://api.derive.xyz/v3/ws",
+        "rpc": "public/get_all_currencies",
+        "bytes": 45448,
+        "sha256": "7abbcfa95d0c81379abae3647a154295fdcceb3eead3a35487b03eb9d3785460",
+        "count": 40,
+        "outcome": "XAUT_IDENTITY",
+        "matches_count": 1,
+        "matched_currency": "XAUT"
+      }
+    ],
+    "tardis_catalog": [
+      {
+        "url": "https://api.tardis.dev/v1/exchanges/binance",
+        "http_status": 200,
+        "availableSymbols": [
+          {
+            "id": "xautusdt",
+            "type": "spot",
+            "availableSince": "2026-03-26T00:00:00.000Z"
+          }
+        ],
+        "datasets": [
+          {
+            "id": "XAUTUSDT",
+            "type": "spot",
+            "dataTypes": [
+              "trades",
+              "incremental_book_L2",
+              "quotes",
+              "book_snapshot_5",
+              "book_snapshot_25",
+              "book_ticker"
+            ],
+            "availableSince": "2026-03-26T00:00:00.000Z",
+            "availableTo": "2026-12-07T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "url": "https://api.tardis.dev/v1/exchanges/binance-futures",
+        "http_status": 200,
+        "availableSymbols": [
+          {
+            "id": "xautusdt",
+            "type": "perpetual",
+            "availableSince": "2026-03-26T00:00:00.000Z"
+          }
+        ],
+        "datasets": [
+          {
+            "id": "XAUTUSDT",
+            "type": "perpetual",
+            "dataTypes": [
+              "trades",
+              "incremental_book_L2",
+              "quotes",
+              "book_snapshot_5",
+              "book_snapshot_25",
+              "derivative_ticker",
+              "liquidations",
+              "book_ticker"
+            ],
+            "availableSince": "2026-03-26T00:00:00.000Z",
+            "availableTo": "2026-12-07T00:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "url": "https://api.tardis.dev/v1/exchanges/bybit",
+        "http_status": 200,
+        "availableSymbols": [
+          {
+            "id": "XAUTUSDT",
+            "type": "perpetual",
+            "availableSince": "2025-04-03T00:00:00.000Z"
+          }
+        ],
+        "datasets": [
+          {
+            "id": "XAUTUSDT",
+            "type": "perpetual",
+            "dataTypes": [
+              "trades",
+              "incremental_book_L2",
+              "quotes",
+              "book_snapshot_5",
+              "book_snapshot_25",
+              "derivative_ticker",
+              "liquidations",
+              "book_ticker"
+            ],
+            "availableSince": "2025-04-03T00:00:00.000Z",
+            "availableTo": "2026-12-07T00:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "bybit_archive_catalog": {
+      "url": "https://public.bybit.com/trading/XAUTUSDT/",
+      "http_status": 200,
+      "files": 613,
+      "newest": "XAUTUSDT2026-12-06.csv.gz",
+      "day_2026_12_01": true
+    },
+    "finished_utc": "2026-12-07T09:11:15.519096+00:00"
+  },
+  "archives": {
+    "finished_utc": "2026-12-07T09:12:43.964168+00:00",
+    "samples": [
+      {
+        "name": "tardis_bybit_l2",
+        "url": "https://datasets.tardis.dev/v1/bybit/incremental_book_L2/2026/12/01/XAUTUSDT.csv.gz",
+        "http_status": 302,
+        "outcome": "HTTP_ERROR"
+      },
+      {
+        "name": "tardis_binance_spot_l2",
+        "url": "https://datasets.tardis.dev/v1/binance/incremental_book_L2/2026/12/01/XAUTUSDT.csv.gz",
+        "http_status": 302,
+        "outcome": "HTTP_ERROR"
+      },
+      {
+        "name": "tardis_binance_perp_l2",
+        "url": "https://datasets.tardis.dev/v1/binance-futures/incremental_book_L2/2026/12/01/XAUTUSDT.csv.gz",
+        "http_status": 302,
+        "outcome": "HTTP_ERROR"
+      },
+      {
+        "name": "bybit_public_trades",
+        "url": "https://public.bybit.com/trading/XAUTUSDT/XAUTUSDT2026-12-01.csv.gz",
+        "http_status": 206,
+        "records_read": 100,
+        "fields": [
+          "timestamp",
+          "symbol",
+          "side",
+          "size",
+          "price",
+          "tickDirection",
+          "trdMatchID",
+          "grossValue",
+          "homeNotional",
+          "foreignNotional",
+          "RPI"
+        ],
+        "valid_rows": 100,
+        "snapshot_rows": 0,
+        "outcome": "VALID_SAMPLE",
+        "timestamp_min_utc": "2026-12-01T00:00:00.067800+00:00",
+        "timestamp_max_utc": "2026-12-01T00:00:28.903900+00:00"
+      }
+    ],
+    "tardis_redirect": {
+      "host": "s3.us-east-1.wasabisys.com",
+      "allowed": false,
+      "followed": false
+    }
+  },
+  "binance_checksum_manifests": {
+    "finished_utc": "2026-12-07T09:13:20.918185+00:00",
+    "checksums": [
+      {
+        "market": "spot",
+        "kind": "klines",
+        "url": "https://data.binance.vision/data/spot/daily/klines/XAUTUSDT/1m/XAUTUSDT-1m-2026-12-01.zip.CHECKSUM",
+        "outcome": "VALID_CHECKSUM_MANIFEST",
+        "manifest_sha256": "ad3b3359077bf61254dab7d888c0bf017f1d3824e1285543682e272dc86fdb2e",
+        "provider_zip_sha256": "4e1a72074c3207ff51d5a73b5c9d0194a31799a4689538580ccccc4d4f4925cc"
+      },
+      {
+        "market": "spot",
+        "kind": "aggTrades",
+        "url": "https://data.binance.vision/data/spot/daily/aggTrades/XAUTUSDT/XAUTUSDT-aggTrades-2026-12-01.zip.CHECKSUM",
+        "outcome": "VALID_CHECKSUM_MANIFEST",
+        "manifest_sha256": "c09c7334441e139949800bfdc32ad2e5008b76d41c52ca055c90593843c9f827",
+        "provider_zip_sha256": "9f00982b346972d5f0f637812420c1849a7a0372ad9440d05885d07e910b32ec"
+      },
+      {
+        "market": "perpetual",
+        "kind": "klines",
+        "url": "https://data.binance.vision/data/futures/um/daily/klines/XAUTUSDT/1m/XAUTUSDT-1m-2026-12-01.zip.CHECKSUM",
+        "outcome": "VALID_CHECKSUM_MANIFEST",
+        "manifest_sha256": "3c71ced1465c035a4db0d86a572ff971fb675f96dafe6bfdd1859a14f9f75567",
+        "provider_zip_sha256": "729686dbb1992f0a5119b89cf351f578c848aec80d8aacd5ae6916b0bbd2057a"
+      },
+      {
+        "market": "perpetual",
+        "kind": "aggTrades",
+        "url": "https://data.binance.vision/data/futures/um/daily/aggTrades/XAUTUSDT/XAUTUSDT-aggTrades-2026-12-01.zip.CHECKSUM",
+        "outcome": "VALID_CHECKSUM_MANIFEST",
+        "manifest_sha256": "68efa35b953b425634f03ec836f90f73471da6f82775832b2246c3018074bf7e",
+        "provider_zip_sha256": "17b6fd4455862fc77a397946247ea4bf71014fcd9c595e710973342a45736bf6"
+      }
+    ]
+  },
+  "derive_options": {
+    "rest": [
+      {
+        "url": "https://api.derive.xyz/v3/public/get_tickers",
+        "params": {
+          "instrument_type": "option",
+          "currency": "XAUT",
+          "expiry_date": 20261225
+        },
+        "http": 200,
+        "sha256": "4d7c971ca032aa8e64d7ada24b265032bb2e292b47fa4a9b8d2e9607ec945e95",
+        "result_fields": [
+          "tickers"
+        ],
+        "count": 52,
+        "by_quote": {
+          "empty": 17,
+          "one_sided": 7,
+          "two_sided": 28
+        },
+        "timestamp_min": 1796634717909,
+        "timestamp_max": 1796634720002,
+        "field_counts": {
+          "option_pricing.d": 52,
+          "option_pricing.t": 52,
+          "option_pricing.g": 52,
+          "option_pricing.v": 52,
+          "option_pricing.i": 52,
+          "option_pricing.r": 52,
+          "option_pricing.f": 52,
+          "option_pricing.m": 52,
+          "option_pricing.df": 52,
+          "option_pricing.bi": 52,
+          "option_pricing.ai": 52,
+          "stats.c": 52,
+          "stats.v": 52,
+          "stats.pr": 52,
+          "stats.n": 52,
+          "stats.oi": 52,
+          "stats.h": 52,
+          "stats.l": 52,
+          "stats.p": 52
+        },
+        "positive_oi": 34,
+        "selected": "XAUT-20261225-3700-C"
+      },
+      {
+        "url": "https://api.derive.xyz/v3/public/get_trade_history",
+        "params": {
+          "instrument_type": "option",
+          "currency": "XAUT",
+          "page_size": 50
+        },
+        "http": 200,
+        "sha256": "4dfbb731eeb606b8ebdca0c19b1bd1c3be63c3f87c55f0229e80e5ab8fb32159",
+        "result_fields": [
+          "pagination",
+          "trades"
+        ],
+        "count": 50,
+        "fields": [
+          "batch_status",
+          "block_trade_id",
+          "direction",
+          "expected_rebate",
+          "extra_fee",
+          "index_price",
+          "instrument_name",
+          "liquidity_role",
+          "mark_price",
+          "quote_id",
+          "realized_pnl",
+          "realized_pnl_excl_fees",
+          "rfq_id",
+          "subaccount_id",
+          "timestamp",
+          "trade_amount",
+          "trade_fee",
+          "trade_id",
+          "trade_price",
+          "tx_hash",
+          "wallet"
+        ],
+        "timestamp_range": [
+          1796598859929,
+          1796633377623
+        ]
+      }
+    ],
+    "websocket": {
+      "url": "wss://api.derive.xyz/v3/ws",
+      "channel": "orderbook.XAUT-20261225-3700-C.1.10",
+      "acks": 1,
+      "frames": 22,
+      "priced_books": 22,
+      "both_sides": 22,
+      "fields": [
+        "asks",
+        "bids",
+        "instrument_name",
+        "publish_id",
+        "timestamp"
+      ]
+    },
+    "finished_utc": "2026-12-07T09:12:29.373031+00:00"
+  },
+  "semantic_rest": {
+    "finished_utc": "2026-12-07T09:16:28.915322+00:00",
+    "rest": [
+      {
+        "id": "binance_spot_bars",
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=XAUTUSDT&interval=1m&limit=5",
+        "observed_utc": "2026-12-07T09:15:56.586707+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "closed_valid_rows": 4,
+        "oldest_open_ms": 1796634660000,
+        "latest_open_ms": 1796634840000,
+        "nonempty_rows": 5
+      },
+      {
+        "id": "binance_spot_trades",
+        "url": "https://data-api.binance.vision/api/v3/aggTrades?limit=10&symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:15:58.464893+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_rows": 10,
+        "signed_rows": 10,
+        "min_ms": 1796634954636,
+        "max_ms": 1796634954672
+      },
+      {
+        "id": "binance_spot_bbo",
+        "url": "https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:00.294423+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_two_sided": true
+      },
+      {
+        "id": "binance_spot_depth",
+        "url": "https://data-api.binance.vision/api/v3/depth?symbol=XAUTUSDT&limit=50",
+        "observed_utc": "2026-12-07T09:16:02.127395+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_book": true,
+        "bids": 50,
+        "asks": 50,
+        "sequence_present": true
+      },
+      {
+        "id": "binance_usdm_bars",
+        "url": "https://fapi.binance.com/fapi/v1/klines?interval=1m&limit=5&symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:03.370993+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "closed_valid_rows": 5,
+        "oldest_open_ms": 1796634660000,
+        "latest_open_ms": 1796634900000,
+        "nonempty_rows": 5
+      },
+      {
+        "id": "binance_usdm_trades",
+        "url": "https://fapi.binance.com/fapi/v1/aggTrades?limit=10&symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:05.087637+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_rows": 10,
+        "signed_rows": 10,
+        "min_ms": 1796634954634,
+        "max_ms": 1796634961355
+      },
+      {
+        "id": "binance_usdm_bbo",
+        "url": "https://fapi.binance.com/fapi/v1/ticker/bookTicker?symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:06.607312+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_two_sided": true
+      },
+      {
+        "id": "binance_usdm_depth",
+        "url": "https://fapi.binance.com/fapi/v1/depth?limit=20&symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:08.155927+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_book": true,
+        "bids": 20,
+        "asks": 20,
+        "sequence_present": true
+      },
+      {
+        "id": "binance_usdm_oi",
+        "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:09.450238+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 1,
+        "fields_by_count": {
+          "openInterest": 1
+        }
+      },
+      {
+        "id": "binance_usdm_mark_index",
+        "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:10.715924+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 1,
+        "fields_by_count": {
+          "markPrice": 1,
+          "indexPrice": 1,
+          "lastFundingRate": 1
+        }
+      },
+      {
+        "id": "binance_usdm_funding",
+        "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=XAUTUSDT&limit=5",
+        "observed_utc": "2026-12-07T09:16:12.077516+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 5,
+        "fields_by_count": {
+          "fundingRate": 5
+        }
+      },
+      {
+        "id": "bybit_spot_bars",
+        "url": "https://api.bybit.com/v5/market/kline?category=spot&symbol=XAUTUSDT&interval=1&limit=5",
+        "observed_utc": "2026-12-07T09:16:13.306158+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "closed_valid_rows": 4,
+        "oldest_open_ms": 1796634720000,
+        "latest_open_ms": 1796634900000,
+        "nonempty_rows": 5
+      },
+      {
+        "id": "bybit_spot_trades",
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=spot&symbol=XAUTUSDT&limit=10",
+        "observed_utc": "2026-12-07T09:16:14.938750+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_rows": 10,
+        "signed_rows": 10,
+        "min_ms": 1796634896516,
+        "max_ms": 1796634968297
+      },
+      {
+        "id": "bybit_spot_depth",
+        "url": "https://api.bybit.com/v5/market/orderbook?category=spot&symbol=XAUTUSDT&limit=10",
+        "observed_utc": "2026-12-07T09:16:16.219151+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_book": true,
+        "bids": 10,
+        "asks": 10,
+        "sequence_present": true
+      },
+      {
+        "id": "bybit_linear_bars",
+        "url": "https://api.bybit.com/v5/market/kline?category=linear&symbol=XAUTUSDT&interval=1&limit=5",
+        "observed_utc": "2026-12-07T09:16:17.746207+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "closed_valid_rows": 4,
+        "oldest_open_ms": 1796634720000,
+        "latest_open_ms": 1796634900000,
+        "nonempty_rows": 5
+      },
+      {
+        "id": "bybit_linear_trades",
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=linear&symbol=XAUTUSDT&limit=10",
+        "observed_utc": "2026-12-07T09:16:19.120741+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_rows": 10,
+        "signed_rows": 10,
+        "min_ms": 1796634954621,
+        "max_ms": 1796634978763
+      },
+      {
+        "id": "bybit_linear_ticker",
+        "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=XAUTUSDT",
+        "observed_utc": "2026-12-07T09:16:20.599656+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 1,
+        "fields_by_count": {
+          "markPrice": 1,
+          "indexPrice": 1,
+          "fundingRate": 1,
+          "openInterest": 1
+        }
+      },
+      {
+        "id": "bybit_linear_funding",
+        "url": "https://api.bybit.com/v5/market/funding/history?category=linear&symbol=XAUTUSDT&limit=5",
+        "observed_utc": "2026-12-07T09:16:21.856008+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 5,
+        "fields_by_count": {
+          "fundingRate": 5
+        }
+      },
+      {
+        "id": "bybit_linear_oi",
+        "url": "https://api.bybit.com/v5/market/open-interest?category=linear&symbol=XAUTUSDT&intervalTime=5min&limit=5",
+        "observed_utc": "2026-12-07T09:16:23.218389+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 5,
+        "fields_by_count": {
+          "openInterest": 5
+        }
+      },
+      {
+        "id": "bybit_option_ticker",
+        "url": "https://api.bybit.com/v5/market/tickers?category=option&baseCoin=XAUT",
+        "observed_utc": "2026-12-07T09:16:24.729764+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "result_time_ms": 1796634985115,
+        "xaut_rows": 420,
+        "two_sided": 364,
+        "fields_by_count": {
+          "bid1Iv": 420,
+          "ask1Iv": 420,
+          "markIv": 420,
+          "delta": 420,
+          "gamma": 420,
+          "vega": 420,
+          "theta": 420,
+          "openInterest": 420
+        },
+        "positive_oi": 226
+      },
+      {
+        "id": "bybit_option_trades",
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=option&baseCoin=XAUT&limit=10",
+        "observed_utc": "2026-12-07T09:16:26.255731+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "valid_rows": 10,
+        "signed_rows": 10,
+        "min_ms": 1796634648804,
+        "max_ms": 1796634961589
+      },
+      {
+        "id": "bybit_dated_inverse_discovery",
+        "url": "https://api.bybit.com/v5/market/instruments-info?category=inverse&baseCoin=XAUT&limit=100",
+        "observed_utc": "2026-12-07T09:16:27.603903+00:00",
+        "http_status": 200,
+        "outcome": "PARSED",
+        "xaut_rows": 6,
+        "dated": 4,
+        "has_next_page": false
+      }
+    ]
+  },
+  "websocket_followup": {
+    "finished_utc": "2026-12-07T09:18:00.764455+00:00",
+    "probe_script_sha256": "7f510a407917449f1fea71bac00eb861569c5697047642d6cc2d908c2bdd9ecc",
+    "websocket": [
+      {
+        "id": "binance_spot_ws",
+        "url": "wss://data-stream.binance.vision/ws",
+        "started_utc": "2026-12-07T09:16:57.856891+00:00",
+        "topics": [
+          "xautusdt@bookTicker",
+          "xautusdt@trade"
+        ],
+        "acks": 1,
+        "messages": 372,
+        "subscription_errors": 0,
+        "payloads": {
+          "xautusdt@bookTicker": 341,
+          "xautusdt@trade": 30
+        },
+        "book_message_types": {
+          "snapshot": 0,
+          "delta": 0
+        },
+        "sample_fields": {
+          "xautusdt@bookTicker": [
+            "A",
+            "B",
+            "a",
+            "b",
+            "s",
+            "u"
+          ],
+          "xautusdt@trade": [
+            "E",
+            "M",
+            "T",
+            "e",
+            "m",
+            "p",
+            "q",
+            "s",
+            "t"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "xautusdt@bookTicker": {
+            "first": "2026-12-07T09:16:59.224638+00:00",
+            "last": "2026-12-07T09:17:56.310976+00:00"
+          },
+          "xautusdt@trade": {
+            "first": "2026-12-07T09:17:01.675904+00:00",
+            "last": "2026-12-07T09:17:52.613844+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.002,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "99946c43501090a9ad850a768b58d4b43623dcc61a32bf28470e81cca5a129d5"
+      },
+      {
+        "id": "bybit_spot_ws",
+        "url": "wss://stream.bybit.com/v5/public/spot",
+        "started_utc": "2026-12-07T09:16:57.861008+00:00",
+        "topics": [
+          "orderbook.1.XAUTUSDT",
+          "publicTrade.XAUTUSDT"
+        ],
+        "acks": 1,
+        "messages": 212,
+        "subscription_errors": 0,
+        "payloads": {
+          "orderbook.1.XAUTUSDT": 206,
+          "publicTrade.XAUTUSDT": 3
+        },
+        "book_message_types": {
+          "snapshot": 206,
+          "delta": 0
+        },
+        "sample_fields": {
+          "orderbook.1.XAUTUSDT": [
+            "cts",
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "publicTrade.XAUTUSDT": [
+            "data",
+            "topic",
+            "ts",
+            "type"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "orderbook.1.XAUTUSDT": {
+            "first": "2026-12-07T09:16:58.926440+00:00",
+            "last": "2026-12-07T09:17:56.346247+00:00"
+          },
+          "publicTrade.XAUTUSDT": {
+            "first": "2026-12-07T09:17:27.197026+00:00",
+            "last": "2026-12-07T09:17:37.642066+00:00"
+          }
+        },
+        "stop": "DEADLINE",
+        "observation_seconds": 60.004,
+        "outcome": "ACK_AND_SHAPED_PAYLOAD",
+        "selected_messages_sha256": "507f730072b8e507c42a29511fc55003d629c0dda88783745703d354915b5794"
+      },
+      {
+        "id": "bybit_option_ws",
+        "url": "wss://stream.bybit.com/v5/public/option",
+        "started_utc": "2026-12-07T09:16:57.861822+00:00",
+        "topics": [
+          "publicTrade.XAUT",
+          "tickers.XAUT-10DEC26-3525-C-USDT",
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT"
+        ],
+        "acks": 1,
+        "messages": 59,
+        "subscription_errors": 0,
+        "payloads": {
+          "publicTrade.XAUT": 2,
+          "tickers.XAUT-10DEC26-3525-C-USDT": 54,
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": 1
+        },
+        "book_message_types": {
+          "snapshot": 1,
+          "delta": 0
+        },
+        "sample_fields": {
+          "tickers.XAUT-10DEC26-3525-C-USDT": [
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": [
+            "cts",
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ],
+          "publicTrade.XAUT": [
+            "data",
+            "id",
+            "topic",
+            "ts",
+            "type"
+          ]
+        },
+        "malformed_messages": 0,
+        "receive_clock_utc": {
+          "tickers.XAUT-10DEC26-3525-C-USDT": {
+            "first": "2026-12-07T09:16:58.912713+00:00",
+            "last": "2026-12-07T09:17:38.469601+00:00"
+          },
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT": {
+            "first": "2026-12-07T09:16:58.912837+00:00",
+            "last": "2026-12-07T09:16:58.912837+00:00"
+          },
+          "publicTrade.XAUT": {
+            "first": "2026-12-07T09:17:09.949620+00:00",
+            "last": "2026-12-07T09:17:12.249843+00:00"
+          }
+        },
+        "ack_topics": [
+          "orderbook.25.XAUT-10DEC26-3525-C-USDT",
+          "publicTrade.XAUT",
+          "tickers.XAUT-10DEC26-3525-C-USDT"
+        ],
+        "observation_seconds": 41.205,
+        "outcome": "ConnectionClosedError",
+        "selected_messages_sha256": "f33f4840a6009e66f115b6eb2e71520291e17c8f0f4ba794bcfec75d0f836ea4"
+      }
+    ]
+  },
+  "closed_minute_overlap": {
+    "started_utc": "2026-12-07T09:17:42.877831+00:00",
+    "finished_utc": "2026-12-07T09:17:43.531314+00:00",
+    "urls": {
+      "bars": "https://api.bybit.com/v5/market/kline?category=spot&symbol=XAUTUSDT&interval=1&limit=125",
+      "trades": "https://api.bybit.com/v5/market/recent-trade?category=spot&symbol=XAUTUSDT&limit=60"
+    },
+    "http_status": {
+      "bars": 200,
+      "trades": 200
+    },
+    "response_sha256": {
+      "bars": "d602426c6762244ab595af2b47717b3a02e77f41da60289a3a9f2155d1a4a14a",
+      "trades": "849fd39445400c7fdd0f65fe195ee1d0c3c6a71c7a8819fa763ca80ebcc7302f"
+    },
+    "valid_closed_m1": 124,
+    "complete_native_m1_windows": {
+      "5": 24,
+      "15": 8,
+      "60": 1
+    },
+    "first_closed_m1_ms": 1796627580000,
+    "last_closed_m1_ms": 1796634960000,
+    "valid_signed_trade_rows": 60,
+    "trade_rows_in_closed_bars": 55,
+    "overlapping_closed_m1": 5,
+    "overlap_min_ms": 1796634738364,
+    "overlap_max_ms": 1796635011805
+  },
+  "option_transport_diagnostic": {
+    "results": [
+      {
+        "native_ping_interval": 20,
+        "received_ticker": 53,
+        "app_pongs": 1,
+        "ack": true,
+        "stop": "ConnectionClosedError",
+        "recv_close_code": null,
+        "sent_close_code": 1011,
+        "sent_reason": "keepalive ping timeout",
+        "seconds": 42.16
+      },
+      {
+        "native_ping_interval": null,
+        "received_ticker": 80,
+        "app_pongs": 2,
+        "ack": true,
+        "stop": "DEADLINE",
+        "seconds": 62.05
+      }
+    ],
+    "finished_utc": "2026-12-07T09:19:50.576022+00:00"
+  },
+  "option_final_probe": {
+    "finished_utc": "2026-12-07T09:21:15.415605+00:00",
+    "probe_script_sha256": "1a9a2e07afd5d27742e0b648a4c96a6d93dbd4ad2d21685cf048449d6f513a2e",
+    "websocket": {
+      "id": "bybit_option_ws",
+      "url": "wss://stream.bybit.com/v5/public/option",
+      "started_utc": "2026-12-07T09:20:13.305237+00:00",
+      "topics": [
+        "publicTrade.XAUT",
+        "tickers.XAUT-10DEC26-3525-C-USDT",
+        "orderbook.25.XAUT-10DEC26-3525-C-USDT"
+      ],
+      "acks": 1,
+      "messages": 79,
+      "subscription_errors": 0,
+      "payloads": {
+        "publicTrade.XAUT": 1,
+        "tickers.XAUT-10DEC26-3525-C-USDT": 74,
+        "orderbook.25.XAUT-10DEC26-3525-C-USDT": 1
+      },
+      "book_message_types": {
+        "snapshot": 1,
+        "delta": 0
+      },
+      "sample_fields": {
+        "tickers.XAUT-10DEC26-3525-C-USDT": [
+          "data",
+          "id",
+          "topic",
+          "ts",
+          "type"
+        ],
+        "orderbook.25.XAUT-10DEC26-3525-C-USDT": [
+          "cts",
+          "data",
+          "id",
+          "topic",
+          "ts",
+          "type"
+        ],
+        "publicTrade.XAUT": [
+          "data",
+          "id",
+          "topic",
+          "ts",
+          "type"
+        ]
+      },
+      "malformed_messages": 0,
+      "receive_clock_utc": {
+        "tickers.XAUT-10DEC26-3525-C-USDT": {
+          "first": "2026-12-07T09:20:14.400228+00:00",
+          "last": "2026-12-07T09:21:13.275117+00:00"
+        },
+        "orderbook.25.XAUT-10DEC26-3525-C-USDT": {
+          "first": "2026-12-07T09:20:14.400305+00:00",
+          "last": "2026-12-07T09:20:14.400305+00:00"
+        },
+        "publicTrade.XAUT": {
+          "first": "2026-12-07T09:20:19.046745+00:00",
+          "last": "2026-12-07T09:20:19.046745+00:00"
+        }
+      },
+      "ack_topics": [
+        "orderbook.25.XAUT-10DEC26-3525-C-USDT",
+        "publicTrade.XAUT",
+        "tickers.XAUT-10DEC26-3525-C-USDT"
+      ],
+      "stop": "DEADLINE",
+      "observation_seconds": 60.003,
+      "outcome": "ACK_AND_SHAPED_PAYLOAD",
+      "selected_messages_sha256": "ad2e82b2c99ce990de91e43467cf4c443a4e52bf8cf294199cf25cb1d8b2e780"
+    }
+  }
+}

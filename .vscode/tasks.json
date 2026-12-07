@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "options": {"cwd": "${workspaceFolder}"},
+  "tasks": [
+    {
+      "label": "XAUT · Cài môi trường từ lock",
+      "type": "process",
+      "command": "bash",
+      "args": ["setup.sh"],
+      "problemMatcher": []
+    },
+    {
+      "label": "XAUT · Kiểm hợp đồng",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "scripts/check_contracts.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "XAUT · Test offline",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "XAUT · Tạo fixture",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "-m", "observatory", "demo", "--fixture"],
+      "problemMatcher": []
+    },
+    {
+      "label": "XAUT · Mở terminal fixture",
+      "type": "process",
+      "command": "bash",
+      "args": ["start.sh", "fixture"],
+      "problemMatcher": []
+    },
+    {
+      "label": "XAUT · Kiểm kê dataset cục bộ",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "-m", "observatory", "inventory", "--profile", "${input:xautProfile}"],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "xautProfile",
+      "type": "promptString",
+      "description": "Đường dẫn tới profile cục bộ đã có quyền",
+      "default": "profile.local.json"
+    }
+  ]
+}

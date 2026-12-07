@@ -1,0 +1,3016 @@
+{
+  "schema_version": 2,
+  "time_basis": "UTC",
+  "run_id": "xaut-real-acceptance-2026-12-07",
+  "observed_at": "2026-12-07T09:54:21.183155+00:00",
+  "sample_verified_capabilities": 21,
+  "pipeline_accepted_capabilities": 20,
+  "families_with_overlapping_accepted_inputs": 13,
+  "capabilities": [
+    {
+      "capability": "instrument_meta",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "instrument_meta",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:b237b32cdd4a122223425abd4962e371b9b7ac43bd2141629bc8dd8e1bbb06ff"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "instrument_meta",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:a37206aa840f8fd00bb2fb476e59fca3a37a874f89f5e19cc0b22772e741fcf8"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "instrument_meta",
+          "source": "bybit:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:b806ab40815d7fd8e7e4555f84444ed50b2c759bcc80fce6ba07aef105ddb642"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "instrument_meta",
+          "source": "bybit:linear",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 6,
+          "artifact_refs": [
+            "parquet:a7db862e1559c49f84ccfc8a400368b4ffcfb1ec7b054a02c07866764a588446",
+            "parquet:498e7e32ce4f63f333caa3b9e58e8779b3229758180b76d1588d5f426209538b"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "bars",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [
+        {
+          "utc_day": "2026-12-01",
+          "market": "spot",
+          "kind": "klines"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "klines"
+        }
+      ],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "bars",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1440,
+          "artifact_refs": [
+            "parquet:97721f12664515cdc93887d4a586567c83f027ee047153978c49cb26f56e11c5",
+            "archive:spot:klines"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:2026-12-01",
+              "clock": "event_utc_ns",
+              "start_ns": 1796083200000000000,
+              "end_ns": 1796169600000000000
+            }
+          ],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "spot",
+              "kind": "klines"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bars",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1440,
+          "artifact_refs": [
+            "parquet:09572b7bf423fd76ff2ab1cd245e37cafb590e617d633ca1932fe021ec5e95bd",
+            "archive:perpetual:klines"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "klines"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Volume USD-M lệch ở 4 phút; không dùng cửa sổ USD-M cho độ phủ họ.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "trades",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [
+        {
+          "utc_day": "2026-12-01",
+          "market": "spot",
+          "kind": "aggTrades"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "aggTrades"
+        }
+      ],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "trades",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 27471,
+          "artifact_refs": [
+            "parquet:0d69490af1d189a169e081a1b7cabf001131517c2f6ac8fa40d684fc8afcaa0c",
+            "archive:spot:aggTrades"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:2026-12-01",
+              "clock": "event_utc_ns",
+              "start_ns": 1796083200052063000,
+              "end_ns": 1796169595175907000
+            }
+          ],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "spot",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 55685,
+          "artifact_refs": [
+            "parquet:8fe97ec56bb922f7ce184e05ba0d4491bdcda5fc68632ec3364ccc08d0a44773",
+            "archive:perpetual:aggTrades"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Volume USD-M lệch ở 4 phút; không dùng cửa sổ USD-M cho độ phủ họ.",
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 37,
+          "artifact_refs": [
+            "parquet:c93dc8f38d96fe4f54cabf1569c4a99d08a0b37414b6bf082c58e6517e082b4b"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635888825739180,
+              "end_ns": 1796635936951181728
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 37,
+          "artifact_refs": [
+            "parquet:c93dc8f38d96fe4f54cabf1569c4a99d08a0b37414b6bf082c58e6517e082b4b"
+          ],
+          "windows": [
+            {
+              "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635888825739180,
+              "end_ns": 1796635936951181728
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 53,
+          "artifact_refs": [
+            "parquet:c946a14e1bc66c7ffc98f80014946440e19159b565b5ea7e4c3c7f4ab314c3cf"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635881747445927,
+              "end_ns": 1796635969203855409
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 14,
+          "artifact_refs": [
+            "parquet:2c8bdfeef3760e610ad37db077c70a0ca2d6d3c94839f23f4b5d6572e8534e2c"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635891299118757,
+              "end_ns": 1796635960698522140
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 14,
+          "artifact_refs": [
+            "parquet:2c8bdfeef3760e610ad37db077c70a0ca2d6d3c94839f23f4b5d6572e8534e2c"
+          ],
+          "windows": [
+            {
+              "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635891299118757,
+              "end_ns": 1796635960698522140
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 50,
+          "artifact_refs": [
+            "parquet:b868cfeee96057822cf8d97cec97d1a02ff6daa74d2b332c7cdabbd475851969"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635883464262070,
+              "end_ns": 1796635969044612702
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 39,
+          "artifact_refs": [
+            "parquet:5b1409af7f702901f144c0c380ddfda24f508db767e6bd063630ecc91215c4ef"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635775139618000,
+              "end_ns": 1796635859865325657
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "trades",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 566,
+          "artifact_refs": [
+            "parquet:678c38f67e0fcdf9d7437b25d5f794509bbdc8dd57aa06ffe5fa81c8da98184a"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796636257249502703,
+              "end_ns": 1796637150540424343
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "signed_trades",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [
+        {
+          "utc_day": "2026-12-01",
+          "market": "spot",
+          "kind": "aggTrades"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "aggTrades"
+        }
+      ],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "signed_trades",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 27471,
+          "artifact_refs": [
+            "parquet:0d69490af1d189a169e081a1b7cabf001131517c2f6ac8fa40d684fc8afcaa0c",
+            "archive:spot:aggTrades"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:2026-12-01",
+              "clock": "event_utc_ns",
+              "start_ns": 1796083200052063000,
+              "end_ns": 1796169595175907000
+            }
+          ],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "spot",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 55685,
+          "artifact_refs": [
+            "parquet:8fe97ec56bb922f7ce184e05ba0d4491bdcda5fc68632ec3364ccc08d0a44773",
+            "archive:perpetual:aggTrades"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Volume USD-M lệch ở 4 phút; không dùng cửa sổ USD-M cho độ phủ họ.",
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 37,
+          "artifact_refs": [
+            "parquet:c93dc8f38d96fe4f54cabf1569c4a99d08a0b37414b6bf082c58e6517e082b4b"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635888825739180,
+              "end_ns": 1796635936951181728
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 53,
+          "artifact_refs": [
+            "parquet:c946a14e1bc66c7ffc98f80014946440e19159b565b5ea7e4c3c7f4ab314c3cf"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635881747445927,
+              "end_ns": 1796635969203855409
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 14,
+          "artifact_refs": [
+            "parquet:2c8bdfeef3760e610ad37db077c70a0ca2d6d3c94839f23f4b5d6572e8534e2c"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635891299118757,
+              "end_ns": 1796635960698522140
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 50,
+          "artifact_refs": [
+            "parquet:b868cfeee96057822cf8d97cec97d1a02ff6daa74d2b332c7cdabbd475851969"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635883464262070,
+              "end_ns": 1796635969044612702
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 39,
+          "artifact_refs": [
+            "parquet:5b1409af7f702901f144c0c380ddfda24f508db767e6bd063630ecc91215c4ef"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635775139618000,
+              "end_ns": 1796635859865325657
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "signed_trades",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 566,
+          "artifact_refs": [
+            "parquet:678c38f67e0fcdf9d7437b25d5f794509bbdc8dd57aa06ffe5fa81c8da98184a"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796636257249502703,
+              "end_ns": 1796637150540424343
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "bbo",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": true,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [
+        {
+          "scope": "bounded_soak",
+          "seconds": 902.473489,
+          "stop_reason": "DEADLINE"
+        }
+      ],
+      "observations": [
+        {
+          "capability": "bbo",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 296,
+          "artifact_refs": [
+            "parquet:7b0af5b5ba321e7ee6445803ea1af55ce8e6d84bad72309a0ccb1ba39808511a"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635883932142855,
+              "end_ns": 1796635971092585468
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 442,
+          "artifact_refs": [
+            "parquet:822b3f1cd96352a58828e1084146a4c5b549178b275e55571705c971f82f6bbc"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882392858597,
+              "end_ns": 1796635971036338732
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 564,
+          "artifact_refs": [
+            "parquet:5aa009814c0afd16bcf87c1bd0fcc06c53fa8d9b36cc47a99720f456cd825781"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635881924911831,
+              "end_ns": 1796635970932729034
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 368,
+          "artifact_refs": [
+            "parquet:af3b6bae5690f21870e252d83b976a06b3415bcc3635b3d4e1c63b9cca5383e2"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882102844774,
+              "end_ns": 1796635933416516717
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 166,
+          "artifact_refs": [
+            "parquet:bf29539cf7e7543cf0eb4d39172fdb1952cf3b5a023b92d8c8f15fa19ceaadca"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635938221415407,
+              "end_ns": 1796635970985180627
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1702,
+          "artifact_refs": [
+            "parquet:a72f7201aa41c4f222ea64fea08d3620fc84dc9b5296aead4ffdf95a3d069d0f"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635772203284110,
+              "end_ns": 1796635861168871030
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 4668,
+          "artifact_refs": [
+            "parquet:0e7753cce31a252f9b855628364d9f8cc6e7e14acf3ebbc644f19416d66b90ae"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796636255418415086,
+              "end_ns": 1796637153782744454
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [
+            {
+              "scope": "bounded_soak",
+              "seconds": 902.473489,
+              "stop_reason": "DEADLINE"
+            }
+          ],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "bbo",
+          "source": "binance+bybit:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 294,
+          "artifact_refs": [
+            "parquet:7b0af5b5ba321e7ee6445803ea1af55ce8e6d84bad72309a0ccb1ba39808511a",
+            "parquet:5aa009814c0afd16bcf87c1bd0fcc06c53fa8d9b36cc47a99720f456cd825781"
+          ],
+          "windows": [
+            {
+              "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635884085739103,
+              "end_ns": 1796635970879348853
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "l2_snapshot",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": true,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [
+        {
+          "scope": "bounded_soak",
+          "seconds": 902.473489,
+          "stop_reason": "DEADLINE"
+        }
+      ],
+      "observations": [
+        {
+          "capability": "l2_snapshot",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:fddb3c91eadeb042e3b58671fffe36ccfd0418ffeaca92fe6b780f9629966e23",
+            "parquet:7efa9690755e41ec8f7f59a4d7bb19b11acf803aa799d2ecd99aa4937b83bfbb"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635883932142855,
+              "end_ns": 1796635971092585468
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:d3298e38d2a6ad2c3c914ea6d70af95e38898bdb3e395099e6195ee41ce3c052",
+            "parquet:5b9082bfbaac733863404df0380e181588f14e6b54d3628282bc1c7e3491aad3"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882392858597,
+              "end_ns": 1796635971036338732
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:61cb59c042fa02f1881cd6d54f8b19e93c0fb07f82e404d26e1bc177543676bd",
+            "parquet:a16f0a186169237967d7bd44b3d3aca86b7bff90bdfd409f926a6f7a4861fd59"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635881924911831,
+              "end_ns": 1796635970932729034
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:6a0c5b02b99f09d4d46e7e8a04952412fd27bf96f6601b23f20dba573f60958b",
+            "parquet:904908f6888c7cc509c2046487025362a7e6f56750639fcec09ab839efc6fb16"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882102844774,
+              "end_ns": 1796635933416516717
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:c350583891b8e21826d2dd9e99b3444fc9992fcb0f06167f29ed06cf4e361a3d",
+            "parquet:8d0d4eacb94846af452da590a20b25a6af83b850f3d1ff9603ad3ebf89295f2d"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635938221415407,
+              "end_ns": 1796635970985180627
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:5a8622f3181f1b29a9b06504e59bb33deb350a3e59e574fa916e275e216c0bfd",
+            "parquet:69050d97044368613fc00c33eb9ce56fa1239fa61d509e83377be8560e591f87"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635772203284110,
+              "end_ns": 1796635861168871030
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_snapshot",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:2aa7ed6fc3cea40466100cd3c8e9b1b809673c456572367e038650a57943788b",
+            "parquet:90cc39b96a50599663d3c5b5e30203b1eb00b24f48c0a4387dca5f78a95c4cbb"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796636255418415086,
+              "end_ns": 1796637153782744454
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [
+            {
+              "scope": "bounded_soak",
+              "seconds": 902.473489,
+              "stop_reason": "DEADLINE"
+            }
+          ],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "l2_delta",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": true,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [
+        {
+          "scope": "bounded_soak",
+          "seconds": 902.473489,
+          "stop_reason": "DEADLINE"
+        }
+      ],
+      "observations": [
+        {
+          "capability": "l2_delta",
+          "source": "binance:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 301,
+          "artifact_refs": [
+            "parquet:fddb3c91eadeb042e3b58671fffe36ccfd0418ffeaca92fe6b780f9629966e23",
+            "parquet:7efa9690755e41ec8f7f59a4d7bb19b11acf803aa799d2ecd99aa4937b83bfbb"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635883932142855,
+              "end_ns": 1796635971092585468
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 445,
+          "artifact_refs": [
+            "parquet:d3298e38d2a6ad2c3c914ea6d70af95e38898bdb3e395099e6195ee41ce3c052",
+            "parquet:5b9082bfbaac733863404df0380e181588f14e6b54d3628282bc1c7e3491aad3"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882392858597,
+              "end_ns": 1796635971036338732
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "bybit:spot:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 563,
+          "artifact_refs": [
+            "parquet:61cb59c042fa02f1881cd6d54f8b19e93c0fb07f82e404d26e1bc177543676bd",
+            "parquet:a16f0a186169237967d7bd44b3d3aca86b7bff90bdfd409f926a6f7a4861fd59"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635881924911831,
+              "end_ns": 1796635970932729034
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 367,
+          "artifact_refs": [
+            "parquet:6a0c5b02b99f09d4d46e7e8a04952412fd27bf96f6601b23f20dba573f60958b",
+            "parquet:904908f6888c7cc509c2046487025362a7e6f56750639fcec09ab839efc6fb16"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635882102844774,
+              "end_ns": 1796635933416516717
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 165,
+          "artifact_refs": [
+            "parquet:c350583891b8e21826d2dd9e99b3444fc9992fcb0f06167f29ed06cf4e361a3d",
+            "parquet:8d0d4eacb94846af452da590a20b25a6af83b850f3d1ff9603ad3ebf89295f2d"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635938221415407,
+              "end_ns": 1796635970985180627
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "bybit:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 1701,
+          "artifact_refs": [
+            "parquet:5a8622f3181f1b29a9b06504e59bb33deb350a3e59e574fa916e275e216c0bfd",
+            "parquet:69050d97044368613fc00c33eb9ce56fa1239fa61d509e83377be8560e591f87"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635772203284110,
+              "end_ns": 1796635861168871030
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "l2_delta",
+          "source": "binance:perpetual:XAUTUSDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 4670,
+          "artifact_refs": [
+            "parquet:2aa7ed6fc3cea40466100cd3c8e9b1b809673c456572367e038650a57943788b",
+            "parquet:90cc39b96a50599663d3c5b5e30203b1eb00b24f48c0a4387dca5f78a95c4cbb"
+          ],
+          "windows": [
+            {
+              "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796636255418415086,
+              "end_ns": 1796637153782744454
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [
+            {
+              "scope": "bounded_soak",
+              "seconds": 902.473489,
+              "stop_reason": "DEADLINE"
+            }
+          ],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "mark_index",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "mark_index",
+          "source": "binance_usdm_mark_index",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:271b665e4b7ee9f538752d6ebfd610a4a6302a8fc368e27b258a329710703e12"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "mark_index",
+          "source": "bybit_linear_ticker",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:0fa34117b6e29f96f298fff1d46281727fd0bb9ed6ac4b927cea575ed9404e18"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "oi",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "oi",
+          "source": "binance_usdm_oi",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:448f98a86c8a2cf01cac07a2fc3cb6c0fbde81661c0e1469fdb6df967617b077"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "oi",
+          "source": "bybit_linear_oi",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 5,
+          "artifact_refs": [
+            "parquet:8d9b0cc192d061bb309842a35e65ce49d4ca4bacbc57bcb930b085b78561296c"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "oi",
+          "source": "bybit_linear_ticker",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:0fa34117b6e29f96f298fff1d46281727fd0bb9ed6ac4b927cea575ed9404e18"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "funding",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "funding",
+          "source": "binance_usdm_mark_index",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:271b665e4b7ee9f538752d6ebfd610a4a6302a8fc368e27b258a329710703e12"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "funding",
+          "source": "binance_usdm_funding",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 5,
+          "artifact_refs": [
+            "parquet:063b864d65d9612668f1a8e8c2a28b010b5757b458da7a26afb3209690694886"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "funding",
+          "source": "bybit_linear_funding",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 5,
+          "artifact_refs": [
+            "parquet:779b6088ed30ff5ebf2234eaadda4af61ad8904e06ad3942ab311c2798c95828"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "funding",
+          "source": "bybit_linear_ticker",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:0fa34117b6e29f96f298fff1d46281727fd0bb9ed6ac4b927cea575ed9404e18"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "funding",
+          "source": "binance_funding_info",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:fba56254cefe15754dd406b4a536b325edbe4042683fd8e27e06a1746179d916"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "liquidations",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": false,
+      "pipeline_accepted": false,
+      "raw_persisted": false,
+      "schema_normalized": false,
+      "integrity_verified": false,
+      "replay_verified": false,
+      "status": "SUBSCRIBED_NO_EVENT_OBSERVED",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "liquidations",
+          "source": "binance+bybit:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": false,
+          "raw_persisted": false,
+          "schema_normalized": false,
+          "integrity_verified": false,
+          "replay_verified": false,
+          "record_count": 0,
+          "artifact_refs": [],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": "SUBSCRIBED_NO_EVENT_OBSERVED",
+          "note_vi": null,
+          "pipeline_accepted": false
+        }
+      ]
+    },
+    {
+      "capability": "cross_venue_quotes",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": true,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "cross_venue_quotes",
+          "source": "binance+bybit:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 294,
+          "artifact_refs": [
+            "parquet:7b0af5b5ba321e7ee6445803ea1af55ce8e6d84bad72309a0ccb1ba39808511a",
+            "parquet:5aa009814c0afd16bcf87c1bd0fcc06c53fa8d9b36cc47a99720f456cd825781"
+          ],
+          "windows": [
+            {
+              "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635884085739103,
+              "end_ns": 1796635970879348853
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Cặp BBO as-of đồng hồ nhận, ngưỡng 1 giây, không suy ra độ trễ truyền dẫn.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_meta",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_meta",
+          "source": "bybit:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 486,
+          "artifact_refs": [
+            "parquet:a2fe7f7892767e9c85911b7fd5d7bc7c4555e2c034a62d6e5e5c8ff7bd436ffe"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "option_meta",
+          "source": "derive:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:6ba5cbc208104a3bc14f2ee38c79ec70e2f9eb720ae363a00b1b09e7c1fa7ff4"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_chain",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_chain",
+          "source": "bybit:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 420,
+          "artifact_refs": [
+            "parquet:639d70664bd14981a0877a79501f40cdc296bab3d621048c9826a057cdc711db"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "option_chain",
+          "source": "derive:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:cfea1e7228858e88df4d12c264c132fceeb1b07f09f6d0cdc89b08356d6c3fca"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_quotes",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": false,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": false,
+      "replay_verified": false,
+      "status": "VERIFIED_SOURCE_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_quotes",
+          "source": "bybit:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": false,
+          "replay_verified": false,
+          "record_count": 365,
+          "artifact_refs": [
+            "parquet:639d70664bd14981a0877a79501f40cdc296bab3d621048c9826a057cdc711db"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Giá/lượng và spread hợp lệ; age từng báo giá không có ở REST hoặc WS.",
+          "pipeline_accepted": false
+        }
+      ]
+    },
+    {
+      "capability": "option_iv_greeks",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_iv_greeks",
+          "source": "bybit:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 420,
+          "artifact_refs": [
+            "parquet:639d70664bd14981a0877a79501f40cdc296bab3d621048c9826a057cdc711db"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_oi",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_oi",
+          "source": "bybit:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 227,
+          "artifact_refs": [
+            "parquet:639d70664bd14981a0877a79501f40cdc296bab3d621048c9826a057cdc711db"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_trades",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_trades",
+          "source": "bybit:option:XAUT-8DEC26-3750-C-USDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1,
+          "artifact_refs": [
+            "parquet:9587d323bfec46846b2e86a4b184aeb1af17c8e039f063ce81dc4a990be614be"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Tape thực; strike có giao dịch khác hai strike chọn cho sổ L25.",
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "option_trades",
+          "source": "derive:option",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 25,
+          "artifact_refs": [
+            "parquet:7a1929e4c20614d3cfaf2f3736e56318ebbc161f0a8e31903c1327278f5dc44d"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Scope một mã, giữ phía chủ động và đơn vị chưa xác minh là UNKNOWN/null.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "option_l2",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": true,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "option_l2",
+          "source": "bybit:option:XAUT-9DEC26-3760-P-USDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 73,
+          "artifact_refs": [
+            "parquet:80e5455f0cb6e379ce13862b1ba9d8be2c05cb0e0e9accc85a4ff95c21b1ff7e",
+            "parquet:0642c07401070d1d55170961d06b5cab6de2fc1c735d4a8eebd54eff1f6bc7ba"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:option:XAUT-9DEC26-3760-P-USDT:c12f9c78b72bce95885deb32a3a87579494318f2e000ca5c1a2055dcd25b41e2",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635772153625659,
+              "end_ns": 1796635859763571164
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Snapshot và delta L25 qua kiểm sequence.",
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "option_l2",
+          "source": "bybit:option:XAUT-8DEC26-3760-P-USDT",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": true,
+          "record_count": 162,
+          "artifact_refs": [
+            "parquet:ed4f6a1659157e835f57d9d9f5a8cd2a1d52a83b07fa6b00ce1c6def22c0e460",
+            "parquet:3d8fd83e784f2e33417994cc6ca0166c2782fbeca284e8cd4d154f87ee613762"
+          ],
+          "windows": [
+            {
+              "scope": "bybit:option:XAUT-8DEC26-3760-P-USDT:24364e1c0d5076af1e869df790788bd5a51eae1e28d354e316c443edb8c4b675",
+              "clock": "local_receive_utc_ns",
+              "start_ns": 1796635772353143979,
+              "end_ns": 1796635859657954579
+            }
+          ],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Snapshot và delta L25 qua kiểm sequence.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "dated_futures_discovery",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "dated_futures_discovery",
+          "source": "bybit:linear",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 4,
+          "artifact_refs": [
+            "parquet:a7db862e1559c49f84ccfc8a400368b4ffcfb1ec7b054a02c07866764a588446"
+          ],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "XAUTUSDT-11DEC26 Trading; USDT; còn thiếu multiplier.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "historical_bars",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [
+        {
+          "utc_day": "2026-12-01",
+          "market": "spot",
+          "kind": "klines"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "klines"
+        }
+      ],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "historical_bars",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1440,
+          "artifact_refs": [
+            "parquet:97721f12664515cdc93887d4a586567c83f027ee047153978c49cb26f56e11c5",
+            "archive:spot:klines"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:2026-12-01",
+              "clock": "event_utc_ns",
+              "start_ns": 1796083200000000000,
+              "end_ns": 1796169600000000000
+            }
+          ],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "spot",
+              "kind": "klines"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "historical_bars",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 1440,
+          "artifact_refs": [
+            "parquet:09572b7bf423fd76ff2ab1cd245e37cafb590e617d633ca1932fe021ec5e95bd",
+            "archive:perpetual:klines"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "klines"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Volume USD-M lệch ở 4 phút; không dùng cửa sổ USD-M cho độ phủ họ.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "historical_trades",
+      "configured": true,
+      "source_reachable": true,
+      "real_sample_observed": true,
+      "pipeline_accepted": true,
+      "raw_persisted": true,
+      "schema_normalized": true,
+      "integrity_verified": true,
+      "replay_verified": false,
+      "status": "ACCEPTED_SAMPLE",
+      "historical_coverage": [
+        {
+          "utc_day": "2026-12-01",
+          "market": "spot",
+          "kind": "aggTrades"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "aggTrades"
+        },
+        {
+          "utc_day": "2026-12-01",
+          "market": "perpetual",
+          "kind": "bybit_trade_archive"
+        }
+      ],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "historical_trades",
+          "source": "binance:spot",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 27471,
+          "artifact_refs": [
+            "parquet:0d69490af1d189a169e081a1b7cabf001131517c2f6ac8fa40d684fc8afcaa0c",
+            "archive:spot:aggTrades"
+          ],
+          "windows": [
+            {
+              "scope": "binance:spot:XAUTUSDT:2026-12-01",
+              "clock": "event_utc_ns",
+              "start_ns": 1796083200052063000,
+              "end_ns": 1796169595175907000
+            }
+          ],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "spot",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": null,
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "historical_trades",
+          "source": "binance:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 55685,
+          "artifact_refs": [
+            "parquet:8fe97ec56bb922f7ce184e05ba0d4491bdcda5fc68632ec3364ccc08d0a44773",
+            "archive:perpetual:aggTrades"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "aggTrades"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Volume USD-M lệch ở 4 phút; không dùng cửa sổ USD-M cho độ phủ họ.",
+          "pipeline_accepted": true
+        },
+        {
+          "capability": "historical_trades",
+          "source": "bybit:perpetual",
+          "source_reachable": true,
+          "real_sample_observed": true,
+          "raw_persisted": true,
+          "schema_normalized": true,
+          "integrity_verified": true,
+          "replay_verified": false,
+          "record_count": 72252,
+          "artifact_refs": [
+            "parquet:07e281a0a61fe913fb792f439088bb84e5099dbe8836243281f199d2f3c6c05e",
+            "archive:bybit:trades"
+          ],
+          "windows": [],
+          "historical_coverage": [
+            {
+              "utc_day": "2026-12-01",
+              "market": "perpetual",
+              "kind": "bybit_trade_archive"
+            }
+          ],
+          "operational_coverage": [],
+          "status": null,
+          "note_vi": "Kiểm CRC gzip và SHA-256 cục bộ; nguồn không cung cấp checksum chính thức cho mẫu này.",
+          "pipeline_accepted": true
+        }
+      ]
+    },
+    {
+      "capability": "historical_l2",
+      "configured": true,
+      "source_reachable": false,
+      "real_sample_observed": false,
+      "pipeline_accepted": false,
+      "raw_persisted": false,
+      "schema_normalized": false,
+      "integrity_verified": false,
+      "replay_verified": false,
+      "status": "BLOCKED_PENDING_HOST_APPROVAL",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "historical_l2",
+          "source": "tardis/bybit",
+          "source_reachable": false,
+          "real_sample_observed": false,
+          "raw_persisted": false,
+          "schema_normalized": false,
+          "integrity_verified": false,
+          "replay_verified": false,
+          "record_count": 0,
+          "artifact_refs": [],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": "BLOCKED_PENDING_HOST_APPROVAL",
+          "note_vi": null,
+          "pipeline_accepted": false
+        }
+      ]
+    },
+    {
+      "capability": "external_event_reference",
+      "configured": false,
+      "source_reachable": null,
+      "real_sample_observed": false,
+      "pipeline_accepted": false,
+      "raw_persisted": false,
+      "schema_normalized": false,
+      "integrity_verified": false,
+      "replay_verified": false,
+      "status": "NOT_RUN",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "observations": [
+        {
+          "capability": "external_event_reference",
+          "source": "unconfigured",
+          "source_reachable": null,
+          "real_sample_observed": false,
+          "raw_persisted": false,
+          "schema_normalized": false,
+          "integrity_verified": false,
+          "replay_verified": false,
+          "record_count": 0,
+          "artifact_refs": [],
+          "windows": [],
+          "historical_coverage": [],
+          "operational_coverage": [],
+          "status": "NOT_RUN",
+          "note_vi": null,
+          "pipeline_accepted": false
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "F01",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo",
+        "cross_venue_quotes"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [],
+      "status": "PARTIAL",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Repricing vs local liquidity shock; causal catalyst requires external timestamped evidence."
+    },
+    {
+      "id": "F02",
+      "required_capabilities": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635882392858597,
+          "end_ns": 1796635969203855409
+        },
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796636257249502703,
+          "end_ns": 1796637150540424343
+        },
+        {
+          "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635775139618000,
+          "end_ns": 1796635859865325657
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635883464262070,
+          "end_ns": 1796635933416516717
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635938221415407,
+          "end_ns": 1796635969044612702
+        },
+        {
+          "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Depth withdrawal/recovery not individual cancels."
+    },
+    {
+      "id": "F03",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635882392858597,
+          "end_ns": 1796635969203855409
+        },
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796636257249502703,
+          "end_ns": 1796637150540424343
+        },
+        {
+          "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635775139618000,
+          "end_ns": 1796635859865325657
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635883464262070,
+          "end_ns": 1796635933416516717
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635938221415407,
+          "end_ns": 1796635969044612702
+        },
+        {
+          "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Persistence not parent order identity."
+    },
+    {
+      "id": "F04",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635882392858597,
+          "end_ns": 1796635969203855409
+        },
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796636257249502703,
+          "end_ns": 1796637150540424343
+        },
+        {
+          "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635775139618000,
+          "end_ns": 1796635859865325657
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635883464262070,
+          "end_ns": 1796635933416516717
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635938221415407,
+          "end_ns": 1796635969044612702
+        },
+        {
+          "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "High aggression/low impact/refill vs seller pause; hidden liquidity unknown."
+    },
+    {
+      "id": "F05",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "liquidations"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [],
+      "status": "PARTIAL",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Breach and expansion, not proof of stops."
+    },
+    {
+      "id": "F06",
+      "required_capabilities": [
+        "bars",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200052063000,
+          "end_ns": 1796169595175907000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Reference and time beyond level."
+    },
+    {
+      "id": "F07",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "oi"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635882392858597,
+          "end_ns": 1796635969203855409
+        },
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796636257249502703,
+          "end_ns": 1796637150540424343
+        },
+        {
+          "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635775139618000,
+          "end_ns": 1796635859865325657
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635883464262070,
+          "end_ns": 1796635933416516717
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635938221415407,
+          "end_ns": 1796635969044612702
+        },
+        {
+          "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Two-sided rotation proxy, private inventory unknown."
+    },
+    {
+      "id": "F08",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "option_l2",
+        "mark_index",
+        "l2_delta"
+      ],
+      "missing_accepted_capabilities": [
+        "option_quotes"
+      ],
+      "observation_windows": [],
+      "status": "PARTIAL",
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "frozen_caveat": "No signed dealer positions or causal hedging identification."
+    },
+    {
+      "id": "F09",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "option_l2"
+      ],
+      "missing_accepted_capabilities": [
+        "option_quotes"
+      ],
+      "observation_windows": [],
+      "status": "PARTIAL",
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "frozen_caveat": "Do not infer net gamma from OI."
+    },
+    {
+      "id": "F10",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "oi",
+        "liquidations"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635882392858597,
+          "end_ns": 1796635969203855409
+        },
+        {
+          "scope": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796636257249502703,
+          "end_ns": 1796637150540424343
+        },
+        {
+          "scope": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635775139618000,
+          "end_ns": 1796635859865325657
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635883464262070,
+          "end_ns": 1796635933416516717
+        },
+        {
+          "scope": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635938221415407,
+          "end_ns": 1796635969044612702
+        },
+        {
+          "scope": "bybit:spot:XAUTUSDT:a0c0fc7ca9fcb7030c363b840d4e8703e44966a823f7beb0af110c1ba1c37e1c",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Execution pause vs absorption vs opposing flow."
+    },
+    {
+      "id": "F11",
+      "required_capabilities": [
+        "cross_venue_quotes",
+        "bbo",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635888825739180,
+          "end_ns": 1796635936951181728
+        },
+        {
+          "scope": "binance+bybit:spot:XAUTUSDT:matched_receive",
+          "clock": "local_receive_utc_ns",
+          "start_ns": 1796635891299118757,
+          "end_ns": 1796635960698522140
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Synchronized spot/perp is local proxy; external lead-lag causal attribution unresolved."
+    },
+    {
+      "id": "F12",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200052063000,
+          "end_ns": 1796169595175907000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Causal multi-scale context, no future swing confirmation."
+    },
+    {
+      "id": "F13",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "signed_trades"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200000000000,
+          "end_ns": 1796169600000000000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Direction not determined by compression."
+    },
+    {
+      "id": "F14",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "bbo",
+        "l2_delta"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200052063000,
+          "end_ns": 1796169595175907000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Compare parent/child paths with prior information only."
+    },
+    {
+      "id": "F15",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200052063000,
+          "end_ns": 1796169595175907000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Reclaim and retest, no hindsight pivots."
+    },
+    {
+      "id": "F16",
+      "required_capabilities": [
+        "trades",
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200052063000,
+          "end_ns": 1796169595175907000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Volume-at-price and migration, no private auction participant data."
+    },
+    {
+      "id": "F17",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "signed_trades",
+        "cross_venue_quotes"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [
+        {
+          "scope": "binance:spot:XAUTUSDT:2026-12-01",
+          "clock": "event_utc_ns",
+          "start_ns": 1796083200000000000,
+          "end_ns": 1796169600000000000
+        }
+      ],
+      "status": "OVERLAPPING_ACCEPTED_INPUTS",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Closed M1/M5/M15/H1; same feed not independent evidence."
+    },
+    {
+      "id": "F18",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "missing_accepted_capabilities": [],
+      "observation_windows": [],
+      "status": "PARTIAL",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Marginal progress and efficiency; maturity not known final peak."
+    }
+  ]
+}

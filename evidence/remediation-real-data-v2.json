@@ -1,0 +1,376 @@
+{
+  "run_id": "remediation-v2-bb012a5648474b448dc85e88bc9dc369",
+  "finished_utc": "2026-12-07T11:56:34.861266+00:00",
+  "implementation_base": "08027b2b63602af270bf8f12879088e398df278c",
+  "input_manifest_sha256": "c64ff927264f4dbe7539fcc7aa0ad16d03d89e0f68909dd3ad5195ff5f8828d7",
+  "storage_bytes_before": 77521059,
+  "storage_bytes_after": 83964207,
+  "budget_bytes": 1073741824,
+  "previous_manifests_unchanged": true,
+  "sessions": [
+    {
+      "connection_id": "b3773f574c2844a9b07797c56e2898c2",
+      "protocol": "binance_usdm",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 4209,
+        "book_levels": 44824
+      },
+      "rows": {
+        "book_checkpoints": 24,
+        "book_updates": 41366,
+        "quality_intervals": 3,
+        "bbo": 4209,
+        "book_levels": 44824
+      },
+      "artifacts": {
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=binance/market_type=perpetual/date=2026-12-07/174f0e912d4d7707b70df5345404da0798821c663cb1f7674484ff75720cee9d.parquet",
+            "sha256": "174f0e912d4d7707b70df5345404da0798821c663cb1f7674484ff75720cee9d",
+            "rows_sha256": "1d74515d4cb869e897d635d908931dcad45f13e90afa3b1d86f1ef5d26227041"
+          }
+        ],
+        "book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_updates/venue=binance/market_type=perpetual/date=2026-12-07/5813155c9b3fde8b245ea327678a1cbff3488881d37d95bb5f803f24e28d45fb.parquet",
+            "sha256": "5813155c9b3fde8b245ea327678a1cbff3488881d37d95bb5f803f24e28d45fb",
+            "rows_sha256": "1e73964d54818d0bc3b21cd295ce6f234d47e9c74f87179a3d9311732a3e15a7"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=binance/market_type=perpetual/date=2026-12-07/16b70b176397e4bb7ab63601725d061f8d54d518a6d845f88b6ce6702934d4c5.parquet",
+            "sha256": "16b70b176397e4bb7ab63601725d061f8d54d518a6d845f88b6ce6702934d4c5",
+            "rows_sha256": "5808891b6031d5e8b1dee8d1bdb9274b09d9da5872921be30989f3695eed764f"
+          }
+        ],
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=binance/market_type=perpetual/date=2026-12-07/900d7b7de3ed6cadec06a3be95fa00973f1294877f58d765e58aebbddfae8df6.parquet",
+            "sha256": "900d7b7de3ed6cadec06a3be95fa00973f1294877f58d765e58aebbddfae8df6",
+            "rows_sha256": "e5cce476f19db31a230c99194ee86c39a0ffaa07df7af620ba065a0b94a1aa14"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=binance/market_type=perpetual/date=2026-12-07/b7f448480e04581ff23558e02020346eb78e9f346a895c8fffb5d8278bb62ea9.parquet",
+            "sha256": "b7f448480e04581ff23558e02020346eb78e9f346a895c8fffb5d8278bb62ea9",
+            "rows_sha256": "62fc38d92dd68f03bb8f5274d3139deeb4839d04d6c14f4ec181a08d8f332efd"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    },
+    {
+      "connection_id": "aed0cb4f900b4d73b7cfcfabb7d0490d",
+      "protocol": "bybit",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 9971,
+        "book_levels": 5000
+      },
+      "rows": {
+        "bbo": 9971,
+        "book_checkpoints": 51,
+        "book_levels": 5000,
+        "book_updates": 37286,
+        "quality_intervals": 4
+      },
+      "artifacts": {
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=bybit/market_type=perpetual/date=2026-12-07/e24765817155f711f37572b9c75df3b7f62ff30427f4f11bf5236e2dfaa443d2.parquet",
+            "sha256": "e24765817155f711f37572b9c75df3b7f62ff30427f4f11bf5236e2dfaa443d2",
+            "rows_sha256": "76183faaa922d8bf854bf864de6375f06c45a0dd6053f423ae07c98566bea7a8"
+          }
+        ],
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=bybit/market_type=perpetual/date=2026-12-07/726c39cb26df838a3ba3b0260eabc1115e89201598a6e1d5113e7797a1e76e3a.parquet",
+            "sha256": "726c39cb26df838a3ba3b0260eabc1115e89201598a6e1d5113e7797a1e76e3a",
+            "rows_sha256": "8c53ccfb32a5bc5a5169b599ef422a2c29d709d40492d53dc57110dec2d4e03c"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=bybit/market_type=perpetual/date=2026-12-07/5e7223562bcae95ba44110b84ae3f0eddf6685193b8a8dde79898cf49a639a41.parquet",
+            "sha256": "5e7223562bcae95ba44110b84ae3f0eddf6685193b8a8dde79898cf49a639a41",
+            "rows_sha256": "c6f24bc332442034b6b33f5a19da0ba1101c65d9207b555d7858936615e79b41"
+          }
+        ],
+        "book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_updates/venue=bybit/market_type=perpetual/date=2026-12-07/f13546057dd4854c6a51c43e7e4f6245e9becef81cc2b00becf336e1c6ee0c21.parquet",
+            "sha256": "f13546057dd4854c6a51c43e7e4f6245e9becef81cc2b00becf336e1c6ee0c21",
+            "rows_sha256": "e492a029e723d83390f1c1ca58f96ccbbe15aec3397ef1411e32b12d7763fbc2"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=bybit/market_type=perpetual/date=2026-12-07/8982cafdc5a821027be80967c2f705f50e000ede4fb05b0c3b4b90d36840357b.parquet",
+            "sha256": "8982cafdc5a821027be80967c2f705f50e000ede4fb05b0c3b4b90d36840357b",
+            "rows_sha256": "f8c695507e2d41ecc47abbc0e4b53357d1e79144f621e22a1925d1290d911489"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    },
+    {
+      "connection_id": "436a841480d14b338ae828a8bad76d49",
+      "protocol": "bybit",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 751,
+        "book_levels": 62
+      },
+      "rows": {
+        "bbo": 751,
+        "book_checkpoints": 5,
+        "book_levels": 62,
+        "option_book_updates": 1931,
+        "quality_intervals": 114
+      },
+      "artifacts": {
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=bybit/market_type=option/date=2026-12-07/ac6040978d3d972b53d370831cbfc02f1de232ac3b2271b09301c638bd37e9ee.parquet",
+            "sha256": "ac6040978d3d972b53d370831cbfc02f1de232ac3b2271b09301c638bd37e9ee",
+            "rows_sha256": "b50ce38559de123d0b10784cdb360e1c128ac1a7b368a6a0f4a7f30ee9395aaf"
+          }
+        ],
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=bybit/market_type=option/date=2026-12-07/473487cb336fc6f6bd2baa928cb5ce29fd86b43cdb212ab4f3e9e0c580164a29.parquet",
+            "sha256": "473487cb336fc6f6bd2baa928cb5ce29fd86b43cdb212ab4f3e9e0c580164a29",
+            "rows_sha256": "b89bd7c24cd560f965577a3912a39b44b38dd69086864268e1c253c0b76cd23f"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=bybit/market_type=option/date=2026-12-07/16f4fd4db140398264028d968c7c0bbc0987375f9405a467a0a30c40f49dd129.parquet",
+            "sha256": "16f4fd4db140398264028d968c7c0bbc0987375f9405a467a0a30c40f49dd129",
+            "rows_sha256": "16c5c8791af027b73177a602d49041bfb141a81c1bb725f9044f85ee79866253"
+          }
+        ],
+        "option_book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/option_book_updates/venue=bybit/market_type=option/date=2026-12-07/26cb67135cf313adf76c685effa9629232205997f1d8ac007ee30699d68dfa16.parquet",
+            "sha256": "26cb67135cf313adf76c685effa9629232205997f1d8ac007ee30699d68dfa16",
+            "rows_sha256": "2452a0f78bd3487c5dca25bbe8d76e36aed84c08e1233bed1ea52a5af3609970"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=bybit/market_type=option/date=2026-12-07/c8fc21da65f2ec498a06e3d23395b2a282e3421733270b32382ebb812744ab2c.parquet",
+            "sha256": "c8fc21da65f2ec498a06e3d23395b2a282e3421733270b32382ebb812744ab2c",
+            "rows_sha256": "5b56f8c532a2a4f620db41bac93c16f5da94e5f0064ab6b299eb4472a5c3c8d2"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    },
+    {
+      "connection_id": "a2f3788752ac475cbf5b7bf270aa0645",
+      "protocol": "bybit",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 251,
+        "book_levels": 34
+      },
+      "rows": {
+        "bbo": 251,
+        "book_checkpoints": 3,
+        "book_levels": 34,
+        "option_book_updates": 659,
+        "quality_intervals": 17
+      },
+      "artifacts": {
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=bybit/market_type=option/date=2026-12-07/c931014ede36dc825baf7ec4dd213f277caf54e56eeef37de47c6bab46026635.parquet",
+            "sha256": "c931014ede36dc825baf7ec4dd213f277caf54e56eeef37de47c6bab46026635",
+            "rows_sha256": "d105a7dc7385606ab88b05e244e2be0e93df8734eb7d6ec019a498bd435d5dff"
+          }
+        ],
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=bybit/market_type=option/date=2026-12-07/fb2a5e58debe6889a4424265187236fc86aa3afd87f3f4d6071dadbf36e441d3.parquet",
+            "sha256": "fb2a5e58debe6889a4424265187236fc86aa3afd87f3f4d6071dadbf36e441d3",
+            "rows_sha256": "283c73dbdece07b4995ac32ff39f0afe5eda2468da6c8fe213e43525e1e2774a"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=bybit/market_type=option/date=2026-12-07/dfeb7c3804baa17b1490cc5ff8ec698cebe5b2a8641cf8e772243d8b19898e50.parquet",
+            "sha256": "dfeb7c3804baa17b1490cc5ff8ec698cebe5b2a8641cf8e772243d8b19898e50",
+            "rows_sha256": "df82ad823243fe7084adaa9a82ea183762409bc84775977dbcd1488a058d5d4d"
+          }
+        ],
+        "option_book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/option_book_updates/venue=bybit/market_type=option/date=2026-12-07/e013186c1c417dd326cdd21ede23c1485eca112e44e05bcb2e8a464213b31953.parquet",
+            "sha256": "e013186c1c417dd326cdd21ede23c1485eca112e44e05bcb2e8a464213b31953",
+            "rows_sha256": "63862336a1f944ad9303784a414a646e6802712ae1c8416e357d340c4d2e261a"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=bybit/market_type=option/date=2026-12-07/e2ae73edd7eb9737a2857bc7c55c95e98b4d0a21dd0740e61938f9475d2f6b0e.parquet",
+            "sha256": "e2ae73edd7eb9737a2857bc7c55c95e98b4d0a21dd0740e61938f9475d2f6b0e",
+            "rows_sha256": "add104341eb4b378362d5f57f386e2b7fd180a1663ec71e18f25a2c402cc1593"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    },
+    {
+      "connection_id": "5431e72a51f04da59accf12548be2941",
+      "protocol": "binance_spot",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 296,
+        "book_levels": 19792
+      },
+      "rows": {
+        "book_checkpoints": 5,
+        "book_updates": 8445,
+        "quality_intervals": 4,
+        "bbo": 296,
+        "book_levels": 19792
+      },
+      "artifacts": {
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=binance/market_type=spot/date=2026-12-07/a525343ab518dd472e562e0f3350103339af4a2f8c0531541b5a3b2a3c14f189.parquet",
+            "sha256": "a525343ab518dd472e562e0f3350103339af4a2f8c0531541b5a3b2a3c14f189",
+            "rows_sha256": "7943f6c44a2cb911a728cf813059b48e7bcaafcc786b08d9d434d6e44ef87863"
+          }
+        ],
+        "book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_updates/venue=binance/market_type=spot/date=2026-12-07/ee7c53439013b8e9ccb1d3b4490e59781ac876224bca0fbae7cf5bdf29904501.parquet",
+            "sha256": "ee7c53439013b8e9ccb1d3b4490e59781ac876224bca0fbae7cf5bdf29904501",
+            "rows_sha256": "db53698e9639fd0f4f54c78580fd4040426968106d52223bf3b17dfe9c044cd2"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=binance/market_type=spot/date=2026-12-07/3629f4da3ba224faab3fdf4c91fff1327f289e3a45349726ead3874429d18706.parquet",
+            "sha256": "3629f4da3ba224faab3fdf4c91fff1327f289e3a45349726ead3874429d18706",
+            "rows_sha256": "2ea6413f6f84eee5dd3c4d4c737ed9794068cc6ddcfbe99a6c8927a6068f78fe"
+          }
+        ],
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=binance/market_type=spot/date=2026-12-07/b569e021d0cbd3b5ac1df14260128becfb5cd2232a4f1463bcf51981b743f7d3.parquet",
+            "sha256": "b569e021d0cbd3b5ac1df14260128becfb5cd2232a4f1463bcf51981b743f7d3",
+            "rows_sha256": "55dc0d6b33eb9bf06a6e19b13849070de9dc038ff7f06563746beac97d9d1d36"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=binance/market_type=spot/date=2026-12-07/1926ef6a2543b0566f6666f973cb3ef9d334e3c163ce538b68dbba16e4a74d6d.parquet",
+            "sha256": "1926ef6a2543b0566f6666f973cb3ef9d334e3c163ce538b68dbba16e4a74d6d",
+            "rows_sha256": "624f82257482a688d1c7db102b4f0dd8baeaa2024875b9eeab81d25db5a05c6c"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    },
+    {
+      "connection_id": "7ef0dd9a9ee34e07b458341009927af9",
+      "protocol": "binance_usdm",
+      "clock": "local_receive_utc_ns",
+      "matching_previous_rows": {
+        "bbo": 4668,
+        "book_levels": 97554
+      },
+      "rows": {
+        "book_checkpoints": 49,
+        "book_updates": 43292,
+        "quality_intervals": 3,
+        "bbo": 4668,
+        "book_levels": 97554
+      },
+      "artifacts": {
+        "book_checkpoints": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_checkpoints/venue=binance/market_type=perpetual/date=2026-12-07/7dfa599186619bf1b31d86142a8cf773bad47ed92e55bb18d16a94591f92fae9.parquet",
+            "sha256": "7dfa599186619bf1b31d86142a8cf773bad47ed92e55bb18d16a94591f92fae9",
+            "rows_sha256": "225cd443295d0bf1d5f669370865250795ecb1344f2d69965f570d9e8e1d28c8"
+          }
+        ],
+        "book_updates": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_updates/venue=binance/market_type=perpetual/date=2026-12-07/ea5d90c66be6059a95543e4716d714512ad62f6b104224a4e605da4bc45336a1.parquet",
+            "sha256": "ea5d90c66be6059a95543e4716d714512ad62f6b104224a4e605da4bc45336a1",
+            "rows_sha256": "736bbd9b71e1fa4787e245a18c104810187e641373245bd0e42e2065b9179134"
+          }
+        ],
+        "quality_intervals": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/quality_intervals/venue=binance/market_type=perpetual/date=2026-12-07/6be32362d2eed6460df0aca14315e4a4c0168fd4c950a399625d490ffa3194e4.parquet",
+            "sha256": "6be32362d2eed6460df0aca14315e4a4c0168fd4c950a399625d490ffa3194e4",
+            "rows_sha256": "47e82c58a38cfccfa308e0229562815bb4bd28b0b8869b13483594267321fd1c"
+          }
+        ],
+        "bbo": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/bbo/venue=binance/market_type=perpetual/date=2026-12-07/deb81bb371eac36101a097a775e6a822ae0c4750e5fd830baf3786286ed6187b.parquet",
+            "sha256": "deb81bb371eac36101a097a775e6a822ae0c4750e5fd830baf3786286ed6187b",
+            "rows_sha256": "4f1520d0dbf3b721a298d413c3970c2267516308d5c21eeeff3f800caf6aa52a"
+          }
+        ],
+        "book_levels": [
+          {
+            "path": "/workspace/scratch/xaut-real-acceptance/store/remediation-v2-bb012a5648474b448dc85e88bc9dc369/real/normalized/book_levels/venue=binance/market_type=perpetual/date=2026-12-07/5fde7c10c88a87dd5ab3bcc584703a0c1f1d9c491194fcdd358ccce79400cbfa.parquet",
+            "sha256": "5fde7c10c88a87dd5ab3bcc584703a0c1f1d9c491194fcdd358ccce79400cbfa",
+            "rows_sha256": "d75eef4f0f75a3422f859606f8f616f9b1acef2f3fedafe8922483d2c38ba038"
+          }
+        ]
+      },
+      "recovering_intervals_with_open_end": 0,
+      "feature_availability_known": 0
+    }
+  ],
+  "options": {
+    "ticker_rows": 1166,
+    "matched_book_rows": 314,
+    "native_quote_age_rows": 0
+  },
+  "usdm": {
+    "execution_rows": 114770,
+    "aggregate_rows": 55685,
+    "bar_rows": 1440,
+    "unverified_aggregate_groups": 0,
+    "unlinked_execution_ids": 0,
+    "execution_volume_mismatches": 0,
+    "execution_count_mismatches": 0,
+    "execution_minutes_without_bars": 0
+  },
+  "usdm_discrepancy_statuses": [
+    "EXPLAINED",
+    "EXPLAINED",
+    "EXPLAINED",
+    "EXPLAINED"
+  ],
+  "generated_artifacts_expectation": "Chỉ đường dẫn, số dòng và checksum được công bố. Parquet nằm trong kho tạm của phiên được cấp quyền.",
+  "gates": {
+    "G0": "PASS",
+    "G1": "PARTIAL",
+    "G2": "PARTIAL",
+    "G3": "PARTIAL",
+    "G4": "PARTIAL",
+    "G5": "PARTIAL",
+    "G6": "PARTIAL",
+    "G7": "NOT_RUN",
+    "G8": "NOT_RUN"
+  },
+  "coverage_report": "evidence/remediation-coverage-v2.json"
+}

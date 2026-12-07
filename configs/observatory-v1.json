@@ -1,0 +1,705 @@
+{
+  "version": "1.0.0",
+  "parameters": {
+    "warmup": 4,
+    "lookback": 8,
+    "flow_seconds": 10,
+    "depth_levels": 10,
+    "depth_observation_seconds": 10,
+    "depth_band_bps": "5",
+    "live_step_seconds": 1,
+    "max_episode_observations": 12,
+    "release_after_observations": 2,
+    "max_episode_gap_steps": 2,
+    "reference_set_limit": 300,
+    "thresholds": {
+      "displacement": "0.0002",
+      "depth_deficit": "0.12",
+      "imbalance": "0.35",
+      "persistence": "0.65",
+      "weak_impact": "0.5",
+      "expansion": "1.35",
+      "value_share": "0.6",
+      "cross_bps": "0.4",
+      "compression": "0.65",
+      "pullback": "0.15",
+      "auction_bps": "0.25",
+      "maturity": "0.5"
+    }
+  },
+  "measurements": [
+    {
+      "id": "M01",
+      "version": "1.0.0",
+      "name": "Giá và VSA",
+      "required_inputs": [
+        "bars"
+      ],
+      "units": "Giá native, XAUT, ratio, return",
+      "formula": "M1 hoàn tất; M5/M15/H1 đủ M1 UTC liên tiếp; close/close trước-1; range=H-L; vị trí=(C-L)/(H-L); RV và RR chia trung bình nến trước; effort/result=RV/(|C-O|/range); σ population return trailing.",
+      "limits": "Không có Atlas gốc. Công thức VSA thử nghiệm, không hiệu chuẩn.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "8 bar đóng theo khung, warm-up 4",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M02",
+      "version": "1.0.0",
+      "name": "Dòng khớp",
+      "required_inputs": [
+        "trades",
+        "signed_trades"
+      ],
+      "units": "XAUT theo native unit, khớp hoặc aggregate, giây",
+      "formula": "Taker BUY dương, SELL âm; chỉ một tape; imbalance=(buy-sell)/(buy+sell); CVD cộng dồn theo session; đếm/giây, tỷ lệ dấu cùng chiều, burst trong giây đông nhất và khoảng liên arrival.",
+      "limits": "Aggregate là nhóm, không phải số execution. Vắng frame live không chứng minh volume bằng 0.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M03",
+      "version": "1.0.0",
+      "name": "BBO",
+      "required_inputs": [
+        "bbo"
+      ],
+      "units": "Đơn vị giá native, bps, tick, giây",
+      "formula": "Mid=(bid+ask)/2; spread=ask-bid; bps=10000*spread/mid; tick theo metadata; imbalance=(bid_qty-ask_qty)/(bid_qty+ask_qty).",
+      "limits": "Độ mới input-ready khác tuổi quote native; khóa epoch và freshness V2.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M04",
+      "version": "1.0.0",
+      "name": "Sổ lệnh",
+      "required_inputs": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "units": "XAUT nếu đã xác minh, giá native, ratio",
+      "formula": "OFI top theo chuyển giá và lượng hiện tại/trước; depth imbalance hai phía; chỉ top N quan sát; migration là thay đổi tâm lượng.",
+      "limits": "Loại snapshot, reset, gap, trạng thái thiếu phía, mức ngoài frontier và mức sâu hết cửa sổ quan sát.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M05",
+      "version": "1.0.0",
+      "name": "Thanh khoản",
+      "required_inputs": [
+        "l2_delta"
+      ],
+      "units": "Lượng hiển thị native, ratio",
+      "formula": "Depletion/replenishment là giảm/tăng lượng trong giao của các mức top N được quan sát; loại mức ra khỏi phạm vi; đo deficit so với depth trước và sự lặp refill.",
+      "limits": "Proxy MBP. Sweep-like yêu cầu cả biến động top và tape cùng phía. Không nhận dạng lệnh hủy.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M06",
+      "version": "1.0.0",
+      "name": "Tác động",
+      "required_inputs": [
+        "signed_trades",
+        "bbo"
+      ],
+      "units": "Giá, giá/XAUT, ratio",
+      "formula": "Thay đổi mid cùng epoch, tương tác dấu flow, trị tuyệt đối và chia lượng; markout, retention, decay chỉ thuộc outcomes.",
+      "limits": "Mô tả bất đồng bộ tại collector; không đo tác động nhân quả.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M07",
+      "version": "1.0.0",
+      "name": "Phục hồi",
+      "required_inputs": [
+        "l2_delta",
+        "bbo"
+      ],
+      "units": "Giây, ratio",
+      "formula": "Dùng top trước shock làm tham chiếu cố định; đồng hồ chỉ tiến; đo thời gian spread về mức cũ và độ hoàn tất depth.",
+      "limits": "Censor ở gap, reset hoặc hết horizon.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M08",
+      "version": "1.0.0",
+      "name": "Sóng",
+      "required_inputs": [
+        "bars"
+      ],
+      "units": "Giá native, ratio, giây",
+      "formula": "Dấu displacement trên nến đóng; pivot candidate khi hướng ngắn đổi; độ sâu và thời gian pullback, propagation, maturity và deceleration theo các nến đã quan sát.",
+      "limits": "Cấu trúc online. Không gán lại điểm xoay đã qua.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "8 bar đóng theo khung, warm-up 4",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M09",
+      "version": "1.0.0",
+      "name": "Đấu giá",
+      "required_inputs": [
+        "bars",
+        "trades"
+      ],
+      "units": "Giá, XAUT, ratio",
+      "formula": "VWAP, volume-at-price, vùng quanh close đã biết trước anchor, thời gian từ giao dịch đầu đến cuối trong vùng, dịch chuyển VWAP, compression và release theo RR.",
+      "limits": "Tiêu chí acceptance/rejection mô tả thử nghiệm; mẫu tape rỗng không suy vùng giá.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "8 bar đóng theo khung, warm-up 4",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M10",
+      "version": "1.0.0",
+      "name": "Futures",
+      "required_inputs": [
+        "mark_index",
+        "oi",
+        "funding",
+        "dated_futures_discovery"
+      ],
+      "units": "Giá, bps, OI native, funding tỷ lệ",
+      "formula": "Mark-index và premium native nếu có; OI thay đổi chỉ khi unit đồng nhất đã biết; funding và interval nguyên bản; expiry từ metadata.",
+      "limits": "Tách sensor, tenor và settlement. Thanh lý chỉ khi có payload.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M11",
+      "version": "1.0.0",
+      "name": "Liên sàn",
+      "required_inputs": [
+        "cross_venue_quotes",
+        "bbo"
+      ],
+      "units": "Giá native, bps, return, giây",
+      "formula": "Ghép BBO quay lùi cùng base/quote/settle và market; spread giữa mid, relative return/displacement và độ lệch nhận mô tả.",
+      "limits": "Không diễn giải truyền dẫn nhân quả hoặc exchange-level leadership.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    },
+    {
+      "id": "M12",
+      "version": "1.0.0",
+      "name": "Quyền chọn",
+      "required_inputs": [
+        "option_meta",
+        "option_chain",
+        "option_iv_greeks",
+        "option_oi",
+        "option_quotes"
+      ],
+      "units": "Premium, IV và Greeks native, OI native",
+      "formula": "Strike/expiry, IV/Greeks/OI; spread hai phía, moneyness strike/underlying-1; so sánh surface theo nhóm đồng nhất; kịch bản mô tả dấu inventory giả định.",
+      "limits": "Native quote age, lot/multiplier, signed inventory và same-strike tape có thể thiếu; không suy signed GEX.",
+      "scope": "Khóa instrument/version, venue, session/epoch; ngoại lệ cặp tương thích M11.",
+      "lookback": "Theo nhóm: 10 giây cho tape/depth; điểm quan sát gần nhất cho state",
+      "clock": "UTC replay event (archive) hoặc UTC readiness/receive (capture); availability thật giữ riêng.",
+      "masks": "Cùng epoch, nguồn đúng đơn vị và đã quan sát; quy tắc freshness V2 với book.",
+      "missing": "Null và trạng thái theo chất lượng; không điền 0 khi thiếu nguồn.",
+      "schema": "measurements v1: values decimal, attributes, clock, quality và raw/normalized refs"
+    }
+  ],
+  "families": {
+    "F01": {
+      "required": [
+        "M01",
+        "M02",
+        "M03",
+        "M11"
+      ],
+      "premise": "Dịch chuyển giá cùng chênh lệch quan sát",
+      "hypotheses": "Tin ngoài, flow và độ trễ collector",
+      "candidate": "abs(return) >= displacement và cross khác 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F02": {
+      "required": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M07"
+      ],
+      "premise": "Độ sâu suy giảm hoặc spread nới trong cùng epoch",
+      "hypotheses": "Aggression, thay đổi sổ hiển thị hoặc độ sâu bị giới hạn",
+      "candidate": "depth_deficit >= depth_deficit",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F03": {
+      "required": [
+        "M02",
+        "M03"
+      ],
+      "premise": "Flow có dấu bền",
+      "hypotheses": "Nhiều tác nhân hoặc chuỗi aggregate liên tiếp",
+      "candidate": "abs(flow_imbalance) >= imbalance và persistence >= persistence",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F04": {
+      "required": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "premise": "Flow có dấu với đáp ứng mid yếu và có refill",
+      "hypotheses": "Refill, flow đối ứng hoặc ít biến động",
+      "candidate": "abs(flow_imbalance) >= imbalance, efficiency <= weak_impact và replenishment > 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F05": {
+      "required": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "premise": "Mở rộng động lượng và range trên nến đóng",
+      "hypotheses": "Biến động nền, flow hoặc trùng thời điểm",
+      "candidate": "relative_range >= expansion và abs(acceleration) >= displacement",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F06": {
+      "required": [
+        "M01",
+        "M09"
+      ],
+      "premise": "Quan sát vùng quanh mốc giá đã biết",
+      "hypotheses": "Có giao dịch quanh mốc, hoặc giá rời mốc",
+      "candidate": "near_share >= value_share hoặc rejection_observed",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F07": {
+      "required": [
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "premise": "Flow đổi dấu trong khi depth chuyển dịch",
+      "hypotheses": "Thay đổi tồn kho là giả thuyết; nhiều tác nhân hoặc book drift",
+      "candidate": "flow_reversal và depth_migration khác 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F08": {
+      "required": [
+        "M02",
+        "M03",
+        "M12"
+      ],
+      "premise": "Kịch bản khuếch đại có điều kiện",
+      "hypotheses": "Khi giả định short gamma, phòng hộ động có thể cùng chiều; inventory chưa biết",
+      "candidate": "abstain_without_same_strike_evidence",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F09": {
+      "required": [
+        "M02",
+        "M03",
+        "M04",
+        "M12"
+      ],
+      "premise": "Kịch bản giảm chấn có điều kiện",
+      "hypotheses": "Khi giả định long gamma, phòng hộ động có thể ngược chiều; inventory chưa biết",
+      "candidate": "abstain_without_same_strike_evidence",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F10": {
+      "required": [
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "premise": "Flow suy yếu hoặc đảo chiều vẫn có thông tin sổ",
+      "hypotheses": "Ngừng khớp, flow đối ứng hoặc phục hồi",
+      "candidate": "flow_reversal hoặc flow_pause",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F11": {
+      "required": [
+        "M02",
+        "M03",
+        "M11"
+      ],
+      "premise": "Độ lệch hai sàn quan sát cùng đồng hồ nhận",
+      "hypotheses": "Tuyến mạng, bất đồng bộ công bố hoặc tham chiếu chung",
+      "candidate": "abs(cross_spread_bps) >= cross_bps",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F12": {
+      "required": [
+        "M01",
+        "M02",
+        "M08"
+      ],
+      "premise": "Ứng viên tái khởi sau nhịp kéo lại",
+      "hypotheses": "Hồi phục, nhiễu hoặc tiếp diễn đa khung",
+      "candidate": "reinitiation > 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F13": {
+      "required": [
+        "M01",
+        "M08"
+      ],
+      "premise": "Range co lại hay bung ra",
+      "hypotheses": "Volatility nền, thiếu hoạt động hoặc chuyển trạng thái",
+      "candidate": "relative_range <= compression hoặc release",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F14": {
+      "required": [
+        "M01",
+        "M02",
+        "M08"
+      ],
+      "premise": "Pullback sau dịch chuyển hướng trước",
+      "hypotheses": "Counterflow hoặc điều chỉnh cục bộ",
+      "candidate": "pullback_depth >= pullback",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F15": {
+      "required": [
+        "M01",
+        "M02",
+        "M08"
+      ],
+      "premise": "Điểm xoay ứng viên trên nến đã đóng",
+      "hypotheses": "Hồi ngắn, nhiễu hoặc đảo cấu trúc",
+      "candidate": "turn_candidate > 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F16": {
+      "required": [
+        "M01",
+        "M09"
+      ],
+      "premise": "VWAP và vùng chấp nhận thay đổi",
+      "hypotheses": "Đấu giá tiếp diễn hoặc chỉ do phân phối tape",
+      "candidate": "abs(value_migration_bps) >= auction_bps",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F17": {
+      "required": [
+        "M01",
+        "M08"
+      ],
+      "premise": "Đổi dấu giữa các khung đóng gần nhất",
+      "hypotheses": "Khác kỳ đo, warm-up hoặc hình học phân tầng",
+      "candidate": "scale_disagreement > 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    },
+    "F18": {
+      "required": [
+        "M01",
+        "M02",
+        "M03",
+        "M08"
+      ],
+      "premise": "Nhịp kéo dài với giảm tốc",
+      "hypotheses": "Chững lại, đổi flow hoặc hết phiên",
+      "candidate": "maturity >= maturity và deceleration > 0",
+      "optional": [
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "state_condition": "Phạm vi đã xác minh, mask chất lượng và inputs đúng clock.",
+      "continuation": "Điều kiện còn giữ ở lần quan sát đã đủ chất lượng.",
+      "termination": "Kết thúc sau tối đa N điểm hoặc khi premise không còn giữ.",
+      "invalidation": "Hai quan sát hợp lệ liên tiếp ngoài premise; quality gap thì censor.",
+      "warmup": 4,
+      "scales": [
+        "M1",
+        "M5",
+        "M15",
+        "H1"
+      ],
+      "limitations": "Quy tắc V1 thử nghiệm, chưa kiểm định cơ chế và không quy thuộc tác nhân."
+    }
+  }
+}

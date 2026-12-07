@@ -1,0 +1,276 @@
+{
+  "candidate_sha": "bbdef625f87be34ad9ffe2c6640b37cf81e93e81",
+  "evidence_code_sha": "31e0d3a43407057e6d800ce3d50536a2d43e9be8",
+  "review_scope": "Kiểm tra kỹ thuật chỉ đọc. Cùng tác nhân đã tham gia triển khai ứng viên, chưa đủ độc lập để ký G7.",
+  "findings": [
+    {
+      "id": "G7-01",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "references": [
+        "scripts/report_coverage.py:16-41",
+        "scripts/report_coverage.py:77-103",
+        "tests/test_final_acceptance.py:72-101"
+      ],
+      "expected": "Mỗi kết luận phải ràng buộc đúng loại và schema artifact, số bản ghi có lineage, đối tượng, clock và vai trò từng leg tại neo.",
+      "observed": "Kiểm local xác minh checksum. Tệp văn bản được gán cờ tùy ý và một leg vẫn tạo ACCEPTED_SAMPLE cho cross_venue_quotes, dù source_reachable=false.",
+      "reproduction": "adversarial.py::test_checksum_valid_wrong_content_and_single_leg_count_as_cross_venue. Artifact một dòng văn bản, record_count khai 10^9, hai neo nhận. Sáu tập neo thật được đối chứng riêng trong book.log.",
+      "capabilities": [
+        "cross_venue_quotes",
+        "bbo",
+        "l2_snapshot",
+        "l2_delta",
+        "bars",
+        "trades",
+        "tất cả năng lực do báo cáo tổng hợp"
+      ],
+      "families": [
+        "F01",
+        "F11",
+        "mọi họ phụ thuộc cờ và phạm vi khai báo"
+      ],
+      "remediation": "Ràng buộc tiêu chí nội dung và cửa sổ bằng bộ xác minh row-level có version. Chứng minh riêng hai leg đúng venue/metadata và lineage tại từng neo.",
+      "independent_retest": "Tệp sai loại, số dòng giả, clock hoặc instrument sai và thiếu leg đều bị loại. Tập neo thật giữ nguyên khi đọc raw đúng SHA."
+    },
+    {
+      "id": "G7-02",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "references": [
+        "foundation/book.py:129-159",
+        "foundation/depth.py:63-96"
+      ],
+      "expected": "BBO hai phía cần giá và lượng dương ở cả hai phía. Trạng thái sequence và chất lượng quote có nhãn riêng.",
+      "observed": "Xóa toàn bộ bid vẫn cho VALID_REPLAY và ghi một dòng bbo với best_bid/bid_size null. Sáu phiên thật đối chứng không có trạng thái một phía.",
+      "reproduction": "adversarial.py::test_zero_size_deleting_entire_side_produces_valid_bbo, snapshot Bybit rồi xóa bid cuối bằng lượng 0.",
+      "capabilities": [
+        "bbo",
+        "cross_venue_quotes",
+        "l2_delta",
+        "option_l2"
+      ],
+      "families": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F18"
+      ],
+      "remediation": "Tách validity của replay khỏi validity của BBO. Mọi quote join áp mask hai phía, lượng dương, bid < ask.",
+      "independent_retest": "Thử xóa sạch, hai phía rỗng, locked/crossed và phục hồi. Xác nhận dòng thiếu phía luôn bị chặn ở BBO consumer."
+    },
+    {
+      "id": "G7-03",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "references": [
+        "foundation/replay.py:56-98",
+        "foundation/depth.py:63-77",
+        "foundation/depth.py:106-109",
+        "foundation/alignment.py:68-84",
+        "foundation/alignment.py:20-50"
+      ],
+      "expected": "As-of chỉ chiếu trong epoch đã đồng bộ, có mask khoảng gián đoạn. Snapshot REST thuộc epoch WS tương ứng. Nến REST gắn nguồn đã xác thực.",
+      "observed": "Hai khoảng RECOVERING REST trong mẫu vẫn end=null qua bridge hợp lệ vì connection khác. As-of thuần có thể trả quote qua break ngắn. Nến Binance dạng mảng cần caller xác nhận request identity. Với fixture thực tế, phép ghép ngoài code áp đủ mask và tái tạo đúng neo.",
+      "reproduction": "book.log.rest_quality_intervals. Hai ART raw refs xem manifest old_binance_book_timing và core_and_options_soak.sessions[1].snapshot_artifact. adversarial.py::test_asof_does_not_represent_gap_and_candle_caller_owns_symbol.",
+      "capabilities": [
+        "bars",
+        "bbo",
+        "cross_venue_quotes",
+        "l2_snapshot",
+        "l2_delta",
+        "option_quotes"
+      ],
+      "families": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F18"
+      ],
+      "remediation": "Gắn stream_epoch và role cho bootstrap/WS, đóng interval tại readiness của bridge, truyền mask session/invalid/gap và metadata vào ranh giới API join. Kiểm binding REST request.",
+      "independent_retest": "Chạy trace có snapshot khác connection, delta đến sớm, break ngắn, snapshot mới và sai mã nguồn. Không phát feature trước bridge hay qua khoảng mất hiệu lực."
+    },
+    {
+      "id": "G7-04",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "references": [
+        "foundation/raw.py:29-48",
+        "foundation/raw.py:135-163",
+        "foundation/raw.py:190-215",
+        "foundation/raw.py:218-234"
+      ],
+      "expected": "Sau hỏng giữa publish và commit, recover hoặc quarantine có dấu vết. Staging, SQLite và mount chung phải ở trong tổng ngân sách.",
+      "observed": "SQL INSERT lỗi để lại chunk hoàn chỉnh không hiện trong iter_stream. Retry cùng batch phục hồi được trong fixture. Normalized write lặp tạo staging vượt quota mặc dù kết quả cuối cùng idempotent. Mỗi namespace tự kiểm ngân sách. Kho thật hiện không có orphan.",
+      "reproduction": "Hai test adversarial.py về failed insert và idempotent normalized write. raw.json chứa kết quả thực địa hai SQLite.",
+      "capabilities": [
+        "mọi năng lực phải lưu raw hoặc Parquet"
+      ],
+      "families": [
+        "F01–F18"
+      ],
+      "remediation": "Khôi phục catalog và quarantine ở startup với integrity check. Thêm quota reservation toàn root kể cả staging/journal và xử lý tệp đích đã khớp trước khi ghi staging.",
+      "independent_retest": "Fault injection ở các bước write/fsync/link/insert/commit, crash giữa rollback và retry, nhiều tiến trình và hai namespace dưới thêm staging. Giữ giới hạn và đủ audit trail."
+    },
+    {
+      "id": "G7-05",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "references": [
+        "foundation/trades.py:75-112",
+        "evidence/final-data-foundation-2026-12-07.json#/book_semantic_audit/cross_connection_trade_audit",
+        "foundation/book.py:133-149",
+        "evidence/final-data-foundation-2026-12-07.json#/book_semantic_audit"
+      ],
+      "expected": "Một classification rõ cho lặp giao dịch xuyên session, và mask mức L2 ngoài frontier/không xác minh tuổi.",
+      "observed": "Seen set là theo lời gọi. Đối chứng raw tìm lại 12 lần lặp có cùng ID, timestamp, giá, lượng và side giữa các kết nối Bybit linear tương thích, với 0 mâu thuẫn. Mẫu Parquet liệt kê không có duplicate ID theo key và bảng. Replay cả hai phiên USD-M có mức sâu cũ chưa nhận cập nhật, lần lượt 403/474 và 516/562 bid/ask.",
+      "reproduction": "Đối chiếu trade_rows seen set, raw.json và book.log.bybit_linear_ws_old_tape_native_duplicates. book.log.untouched_initial_levels_at_last_state trên hai kết nối USD-M.",
+      "capabilities": [
+        "trades",
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "families": [
+        "F02",
+        "F03",
+        "F04",
+        "F06",
+        "F07",
+        "F10",
+        "F12",
+        "F14",
+        "F15",
+        "F16",
+        "F18"
+      ],
+      "remediation": "Ràng buộc native ID và aggregation tại hợp nhất session, phân biệt trùng và mâu thuẫn. Giữ thông tin mức last observed, phạm vi snapshot và quy định censor sâu theo mục đích.",
+      "independent_retest": "Dùng raw của hai kết nối chồng nhau và fixture sổ vượt biên. Tái tạo số lặp, chỉ công nhận mức đã biết theo chính sách và không đếm trùng."
+    },
+    {
+      "id": "G7-06",
+      "severity": "MEDIUM",
+      "status": "SUSPECTED",
+      "references": [
+        "foundation/book.py:93-102",
+        "foundation/book.py:121-147",
+        "foundation/book.py:162-185"
+      ],
+      "expected": "Xử lý quy tắc restart và reorder theo đặc tả venue đã xác nhận cho từng channel.",
+      "observed": "Bybit seq được kiểm kiểu nhưng không so liên tiếp. Fixture tăng u nhưng seq lùi vẫn đạt VALID_REPLAY. Các delta Bybit của ba phiên thật không có seq lùi. Tác động với feed hợp lệ chưa chứng minh.",
+      "reproduction": "adversarial.py::test_bybit_regressive_cross_sequence_depends_on_u_only và book.log.bybit_delta_cross_seq_decreases.",
+      "capabilities": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo",
+        "option_l2"
+      ],
+      "families": [
+        "F02",
+        "F04",
+        "F07",
+        "F09",
+        "F10",
+        "F11",
+        "F18"
+      ],
+      "remediation": "Xác nhận invariant cặp u, seq, cts bằng tài liệu versioned và trace hợp lệ. Chỉ áp mask loại khi venue bảo đảm invariant.",
+      "independent_retest": "Fixture u nhảy hợp lệ, exact/conflicting duplicate, seq lùi, restart u=1, snapshot lại và disconnect có boundary."
+    },
+    {
+      "id": "G7-07",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "references": [
+        "foundation/derivatives.py:118-128",
+        "foundation/derivatives.py:153-181",
+        "foundation/derivatives.py:273-289",
+        "foundation/derive.py:30-70",
+        "evidence/final-data-foundation-2026-12-07.json#/core_and_options_soak/option"
+      ],
+      "expected": "Đo quote/trade cùng strike, thời điểm, currency, contract unit có xác minh và tuổi quote phù hợp với mục đích.",
+      "observed": "1.166 ticker hai phía, 314 ghép L25, 0 native quote age và 0 giao dịch đúng strike trong cửa sổ. 19 print thuộc 16 strike khác. Unit/multiplier chưa rõ. Derive là scope riêng và mẫu cuối EMPTY_QUOTE.",
+      "reproduction": "book.log.options, source.log.option_metadata, source.log.derive. Bỏ mask span sẽ cho 397 match.",
+      "capabilities": [
+        "option_quotes",
+        "option_chain",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "option_l2"
+      ],
+      "families": [
+        "F08",
+        "F09"
+      ],
+      "remediation": "Chỉ nâng cấp quote khi có semantics tuổi quote, version metadata theo thời điểm, xác định multiplier và có đồng cửa sổ tape cùng strike.",
+      "independent_retest": "Dùng nhiều expiry/strike cùng cửa sổ với quote age nguồn, kiểm null, suy hao do censor và đối chiếu trade ID với sổ đúng mã."
+    },
+    {
+      "id": "G7-08",
+      "severity": "HIGH",
+      "status": "NOT_VERIFIABLE",
+      "references": [
+        "foundation/capture.py:162-208",
+        "foundation/capture.py:218-297",
+        "foundation/capture.py:310-325",
+        "EVIDENCE.md:142-162",
+        "evidence/final-data-foundation-2026-12-07.json#/core_and_options_soak"
+      ],
+      "expected": "Có chứng cứ 24 giờ được cấp phép với replay nối lại, quota/retention, source coverage và loss/backlog quan sát được.",
+      "observed": "Soak điều phối 902,08 giây. Bybit L50 chạm 10.000 frame, option mất transport rồi nối lại. Local ingest không lỗ seq chỉ xác minh các envelope đã ghi. Chưa có telemetry end-to-end hoặc bằng chứng 24 giờ.",
+      "reproduction": "Tái dựng thời lượng theo source trong book.log. Không diễn tập 24 giờ trong nhiệm vụ này.",
+      "capabilities": [
+        "mọi capability live",
+        "historical_l2 tùy chọn"
+      ],
+      "families": [
+        "F01–F18 khi yêu cầu cửa sổ vận hành 24 giờ"
+      ],
+      "remediation": "Khi có phép, chạy 24 giờ có kiểm độ lệch clock, backlog, lost frame, reconnect/resnapshot, retention và quota tổng. Định nghĩa alert/stop và journal backlog.",
+      "independent_retest": "Bộ raw riêng phiên 24 giờ với trạng thái mỗi source, sequence invariants, publication lag, writable scratch, quarantine và tổng dung lượng."
+    },
+    {
+      "id": "G7-09",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "references": [
+        "evidence/final-data-foundation-2026-12-07.json#/clock_uncertainty_samples",
+        "foundation/alignment.py:11-17",
+        "foundation/replay.py:83-87",
+        "docs/RECOVERY.md:19-26",
+        "COVERAGE.md:10-21"
+      ],
+      "expected": "Giới hạn sử dụng theo clock thật có và theo phạm vi nguồn.",
+      "observed": "500 ms là recency trên clock collector, 1,5 giây là publication lag và 700 ms là guard sơ bộ. Feature availability null. Historical L2 bị chặn. Thanh lý không có payload, thiếu tham chiếu sự kiện ngoài.",
+      "reproduction": "raw.json, book.log, sáu mẫu clock trong manifest và cấu hình Cloud restricted. Không mở host mới.",
+      "capabilities": [
+        "historical_l2",
+        "liquidations",
+        "external_event_reference",
+        "cross_venue_quotes"
+      ],
+      "families": [
+        "F01",
+        "F11",
+        "các họ cần độ sâu hồi cứu hoặc liquidation tape"
+      ],
+      "remediation": "Instrument thực tế feature-ready/decision timestamps, logging drift và nguồn sự kiện có quyền. Bổ sung Tardis theo quy trình đã bàn giao khi host được duyệt. Giữ trạng thái nguồn thiếu.",
+      "independent_retest": "Thử skew có hướng và drift, kiểm clock alignment bằng dữ liệu sự kiện độc lập và audit mask, replay historical L2 riêng khi có artifact."
+    }
+  ]
+}

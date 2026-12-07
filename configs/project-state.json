@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "XAUT SNA Observatory",
+    "repository": "https://github.com/nam28386/xaut-sna-data-foundation",
+    "branch": "xaut/sna-observatory-release-candidate",
+    "source_package_version": "0.1.0",
+    "observatory_manifest_version": "1.0.0",
+    "draft_pr": "https://github.com/nam28386/xaut-sna-data-foundation/pull/2"
+  },
+  "revisions": {
+    "handoff_starting_candidate": "584d1b33d525129c0340bae7ee58434642c28cb6",
+    "productization_evidence_code": "85547624a99b3052eb4fc748a9bd06a2f207226e",
+    "frozen_foundation_v2": "17450ba7a0621f99a9411a21eb4f469b997cfddb",
+    "frozen_observatory_v1": "46af2a31b6eac9da651316e3239659b93891f4f3"
+  },
+  "implementation_status": [
+    "SOFTWARE_READY_FOR_LOCAL_TESTING",
+    "RESEARCH_UNVALIDATED",
+    "RELEASE_REVIEW_PENDING"
+  ],
+  "platform": {
+    "linux_x86_64": "VERIFIED",
+    "windows_wsl2": "DOCUMENTED_NOT_RUN",
+    "windows_native": "UNSUPPORTED",
+    "python": "3.12.14",
+    "uv": "0.13.9"
+  },
+  "tests": {
+    "baseline_passed": 85,
+    "baseline_failed": 0,
+    "scope": "offline, Linux x86_64",
+    "evidence": "evidence/productization-v1.json"
+  },
+  "source_capabilities": {
+    "defined": 24,
+    "foundation_v2_verified_samples": 21,
+    "foundation_v2_pipeline_accepted": 20,
+    "registry": "configs/sources.json"
+  },
+  "measurement_groups": 12,
+  "family_specifications": {
+    "defined": 18,
+    "foundation_v2_overlapping_inputs": 16,
+    "observatory_case_families_in_productization_sample": 16,
+    "abstained": [
+      "F08",
+      "F09"
+    ]
+  },
+  "data_availability": {
+    "fixture": "REPRODUCIBLE_FROM_SOURCE",
+    "historical_archive": "REACQUISITION_SUBJECT_TO_PROVIDER_AND_STORAGE_PERMISSION",
+    "original_live": "ORIGINAL_LIVE_DATA_NOT_PORTABLE",
+    "cloud_temporary_store_bytes_observed": 190841483,
+    "inventory": "docs/DATA_RECOVERY_INVENTORY.md"
+  },
+  "gates": {
+    "foundation": {
+      "G0": "PASS",
+      "G1": "PARTIAL",
+      "G2": "PARTIAL",
+      "G3": "PARTIAL",
+      "G4": "PARTIAL",
+      "G5": "PARTIAL",
+      "G6": "PARTIAL",
+      "G7": "NOT_RUN",
+      "G8": "NOT_RUN"
+    },
+    "observatory": {
+      "O0": "PASS",
+      "O1": "PARTIAL",
+      "O2": "PASS",
+      "O3": "PASS",
+      "O4": "PASS",
+      "O5": "NOT_RUN",
+      "O6": "NOT_RUN"
+    }
+  },
+  "blockers": {
+    "tardis_l2": "BLOCKED_PENDING_HOST_APPROVAL",
+    "options_f08_f09": "Thiếu bằng chứng quote age và trade cùng strike.",
+    "derive_native_live": "Thiếu parser tape native đã xác minh.",
+    "bybit_book": "Bất định cross-sequence khi diễn giải chất lượng replay.",
+    "wsl2": "DOCUMENTED_NOT_RUN",
+    "independent_review": "NOT_RUN",
+    "empirical_validation": "NOT_RUN",
+    "authorized_24h_evidence": "NOT_RUN"
+  },
+  "next_actions": [
+    "Clone tag đã xác minh, kiểm lock, test và fixture trên máy cục bộ.",
+    "Trỏ profile vào kho thật được cấp quyền, hoặc dùng fixture.",
+    "Chờ mục tiêu phát triển của operator. Các lượt kiểm G7, G8, O5 và O6 cần bằng chứng riêng."
+  ],
+  "references": {
+    "agent": "AGENTS.md",
+    "handoff": "docs/LOCAL_IDE_HANDOFF.md",
+    "resume_prompt": "prompts/RESUME_LOCAL_IDE.md",
+    "productization": "evidence/productization-v1.json",
+    "foundation_coverage": "evidence/remediation-coverage-v2.json",
+    "observatory_baseline": "evidence/observatory-v1.json",
+    "contracts": [
+      "DATA_CONTRACT.md",
+      "EVAL_CONTRACT.md",
+      "docs/MEASUREMENT_CONTRACT_V1.md",
+      "docs/BEHAVIOR_CONTRACT_V1.md",
+      "configs/families.json"
+    ]
+  }
+}

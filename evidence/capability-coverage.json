@@ -1,0 +1,879 @@
+{
+  "schema_version": 1,
+  "time_basis": "UTC",
+  "observed_at": "2026-12-07T08:13:08.362805+00:00",
+  "real_data_capabilities_verified": 0,
+  "families_with_overlapping_real_inputs": 0,
+  "capabilities": [
+    {
+      "capability": "instrument_meta",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "bars",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "trades",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "signed_trades",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "bbo",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": true,
+      "replay_evidence": "synthetic_fixture",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "l2_snapshot",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": true,
+      "replay_evidence": "synthetic_fixture",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "l2_delta",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": true,
+      "replay_evidence": "synthetic_fixture",
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "mark_index",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "oi",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "funding",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "liquidations",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "cross_venue_quotes",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_meta",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_chain",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_quotes",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_iv_greeks",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_oi",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_trades",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "option_l2",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "dated_futures_discovery",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "historical_bars",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "historical_trades",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": true,
+      "schema_evidence": "synthetic_fixture",
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "historical_l2",
+      "configured": true,
+      "source_reachable": false,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "BLOCKED",
+      "evidence_refs": [
+        "E003–E006",
+        "E012"
+      ]
+    },
+    {
+      "capability": "external_event_reference",
+      "configured": false,
+      "source_reachable": null,
+      "valid_instrument_discovered": false,
+      "real_payload_observed": false,
+      "schema_normalized": false,
+      "schema_evidence": null,
+      "replay_integrity_verified": false,
+      "replay_evidence": null,
+      "historical_coverage": [],
+      "operational_coverage": [],
+      "verified_market_data": false,
+      "status": "NOT_RUN",
+      "evidence_refs": []
+    }
+  ],
+  "families": [
+    {
+      "id": "F01",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo",
+        "cross_venue_quotes"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo",
+        "cross_venue_quotes"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Repricing vs local liquidity shock; causal catalyst requires external timestamped evidence."
+    },
+    {
+      "id": "F02",
+      "required_capabilities": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "l2_snapshot",
+        "l2_delta",
+        "bbo",
+        "signed_trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Depth withdrawal/recovery not individual cancels."
+    },
+    {
+      "id": "F03",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "signed_trades",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Persistence not parent order identity."
+    },
+    {
+      "id": "F04",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "cross_venue_quotes"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "High aggression/low impact/refill vs seller pause; hidden liquidity unknown."
+    },
+    {
+      "id": "F05",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "liquidations"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Breach and expansion, not proof of stops."
+    },
+    {
+      "id": "F06",
+      "required_capabilities": [
+        "bars",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Reference and time beyond level."
+    },
+    {
+      "id": "F07",
+      "required_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "oi"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "signed_trades",
+        "l2_snapshot",
+        "l2_delta",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Two-sided rotation proxy, private inventory unknown."
+    },
+    {
+      "id": "F08",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "option_l2",
+        "mark_index",
+        "l2_delta"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "frozen_caveat": "No signed dealer positions or causal hedging identification."
+    },
+    {
+      "id": "F09",
+      "required_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "option_l2"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "option_meta",
+        "option_quotes",
+        "option_iv_greeks",
+        "option_oi",
+        "option_trades",
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "CONDITIONAL_SCENARIO",
+      "frozen_caveat": "Do not infer net gamma from OI."
+    },
+    {
+      "id": "F10",
+      "required_capabilities": [
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "optional_capabilities": [
+        "oi",
+        "liquidations"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "signed_trades",
+        "bbo",
+        "l2_delta"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Execution pause vs absorption vs opposing flow."
+    },
+    {
+      "id": "F11",
+      "required_capabilities": [
+        "cross_venue_quotes",
+        "bbo",
+        "trades"
+      ],
+      "optional_capabilities": [
+        "external_event_reference",
+        "mark_index"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "cross_venue_quotes",
+        "bbo",
+        "trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PARTIAL_MECHANISM",
+      "frozen_caveat": "Synchronized spot/perp is local proxy; external lead-lag causal attribution unresolved."
+    },
+    {
+      "id": "F12",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Causal multi-scale context, no future swing confirmation."
+    },
+    {
+      "id": "F13",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "signed_trades"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Direction not determined by compression."
+    },
+    {
+      "id": "F14",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "bbo",
+        "l2_delta"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Compare parent/child paths with prior information only."
+    },
+    {
+      "id": "F15",
+      "required_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Reclaim and retest, no hindsight pivots."
+    },
+    {
+      "id": "F16",
+      "required_capabilities": [
+        "trades",
+        "bars"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "bbo"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "trades",
+        "bars"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Volume-at-price and migration, no private auction participant data."
+    },
+    {
+      "id": "F17",
+      "required_capabilities": [
+        "bars"
+      ],
+      "optional_capabilities": [
+        "signed_trades",
+        "cross_venue_quotes"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "OBSERVABLE_GEOMETRY",
+      "frozen_caveat": "Closed M1/M5/M15/H1; same feed not independent evidence."
+    },
+    {
+      "id": "F18",
+      "required_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "optional_capabilities": [
+        "l2_delta",
+        "oi"
+      ],
+      "verified_market_data_capabilities": [],
+      "missing_capabilities": [
+        "bars",
+        "signed_trades",
+        "bbo"
+      ],
+      "observation_windows": [],
+      "data_quality": "UNOBSERVED",
+      "status": "BLOCKED",
+      "interpretation_limit": "PROXY",
+      "frozen_caveat": "Marginal progress and efficiency; maturity not known final peak."
+    }
+  ]
+}

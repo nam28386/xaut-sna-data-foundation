@@ -81,7 +81,10 @@ def trade_rows(stream, *, protocol, symbol, instrument_key, quantity_unit, max_t
     for raw_ref, envelope, bytes_ in stream:
         if envelope["channel"] != "ws_raw":
             continue
-        if envelope["instrument_key"] != instrument_key:
+        option_base_stream = (protocol == "bybit" and symbol.startswith("XAUT-") and
+                              envelope["instrument_key"] is None and
+                              envelope["provenance"].get("subscription") == ["publicTrade.XAUT"])
+        if envelope["instrument_key"] != instrument_key and not option_base_stream:
             raise ValueError("Trade stream crosses instrument identity versions")
         payload = json.loads(bytes_)
         if not isinstance(payload, dict):
@@ -108,3 +111,23 @@ def trade_rows(stream, *, protocol, symbol, instrument_key, quantity_unit, max_t
                 "taker_side": trade.side, "aggregation": trade.aggregation,
                 "quality": "NORMALIZED" if quantity_unit is not None else "UNKNOWN_QUANTITY_UNIT",
             }
+
+
+def unique_trade_rows(rows, *, max_trades):
+    """Merge compatible partitions without collapsing aggregates into executions."""
+    seen = {}
+    for row in rows:
+        identity = tuple(row[name] for name in (
+            "instrument_key", "native_id_scope", "native_trade_id", "aggregation",
+        ))
+        economics = tuple(row[name] for name in (
+            "event_ts_ns", "price", "quantity", "native_quantity_unit", "taker_side",
+        ))
+        if identity in seen:
+            if seen[identity] != economics:
+                raise ValueError("Conflicting native trade identity across partitions")
+            continue
+        if len(seen) >= max_trades:
+            raise ValueError("Merged trade row limit exceeded")
+        seen[identity] = economics
+        yield row

@@ -120,6 +120,19 @@ class WebSocketProbeTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(probe.bybit_matches("publicTrade.XAUT", option_trade("XAU-7DEC26-4100-C")))
         self.assertTrue(probe.bybit_matches("publicTrade.XAUT", option_trade("XAUT-7DEC26-4100-C")))
 
+    def test_bybit_option_command_response_accounts_for_partial_subscription(self):
+        topics = ["publicTrade.XAUT", "tickers.XAUT-10DEC26-3525-C-USDT"]
+        for accepted in (topics[:1], topics):
+            with self.subTest(accepted=accepted):
+                row = {"acks": 0, "subscription_errors": 0, "messages": 0, "payloads": dict.fromkeys(topics, 0)}
+                response = {"type": "COMMAND_RESP", "success": True, "data": {
+                    "successTopics": accepted, "failTopics": sorted(set(topics) - set(accepted)),
+                }}
+                probe.summarize_message("bybit", json_bytes(response), row, hashlib.sha256(), RECEIVED)
+                self.assertEqual(row["ack_topics"], accepted)
+                self.assertEqual(row["acks"], int(accepted == topics))
+                self.assertEqual(row["subscription_errors"], int(accepted != topics))
+
 
 if __name__ == "__main__":
     unittest.main()
