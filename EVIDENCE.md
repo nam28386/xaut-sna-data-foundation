@@ -171,3 +171,9 @@ Phiên tải đồng thời trước khi sửa ghi 3 trade đúng cùng mã quy�
 **E038 · Coverage theo artifact và điều kiện epoch.** Strict verifier đọc schema, identity, lineage và xây lại neo từ tape/L2. 83 quan sát được nghiệm thu so với 116 khai báo của bảng cũ. Tổng 21/24 mẫu, 20/24 pipeline, 16/18 họ, F01 306, F05/F18 454 neo. 1.166 ticker Bybit có 314 L25 link và 0 dòng tuổi quote native. [Coverage V2](evidence/remediation-coverage-v2.json)
 
 **E039 · Crash consistency và giới hạn quota.** 62 test đạt trong đó có kiểm crash ở bốn biên, ghi SQLite lỗi, file thiếu/hỏng, quota staging/journal, writer cạnh tranh và collector dừng khi hết quota. Kho phiên giữ hash manifest cũ. Đây là retest của tác nhân triển khai. G7/G8 giữ NOT_RUN. [Test](evidence/remediation-test-results-v2.json) · [Phát hiện](evidence/remediation-findings-v2.json)
+
+## Bằng chứng Observatory V1
+
+**OEV01 · Dataset offline**. Mười hai nhóm có 30.093 dòng đo, 5.502 state và 3.667 hồ sơ ứng viên ở 16 họ. F08/F09 abstain. Case và đường giá sau neo tách bảng. Raw input lấy từ kho được cấp phép và hash hai SQLite Foundation vẫn khớp. [Artifact summary](evidence/observatory-v1.json)
+
+**OEV02 · Temporal và terminal**. 75 test đạt, gồm 62 test cũ. Replay archive một giờ khớp 302 measurement, 81 state và 1.218 đánh giá với cùng cửa sổ của build cả ngày. Chromium kiểm bản thật và fixture qua loopback, 12 workspace, case export, con trỏ và chế độ 390 px. [Nghiệm thu](docs/OBSERVATORY_ACCEPTANCE.md)

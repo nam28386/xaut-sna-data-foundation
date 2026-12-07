@@ -38,3 +38,9 @@ Checkout /workspace/xaut-sna-data-foundation, nhánh xaut/final-data-foundation-
 Nhánh phát triển `xaut/data-foundation-remediation-v2`. Revision mã tạo bằng chứng `08027b2b63602af270bf8f12879088e398df278c`. Sau khắc phục, 62/62 test đạt. Coverage strict là 21/24 mẫu, 20/24 pipeline và 16/18 họ có overlap. Sáu phiên replay tái lập 20.146 BBO và 167.266 mức checkpoint. Dùng `BookAsOf`, mask BBO/OFI và lineage từng mức depth khi phát triển Measurement Engine offline. Trong hồ sơ V2, G0 PASS, G1–G6 PARTIAL, G7/G8 NOT_RUN. Các nội dung phía trên là bàn giao của ứng viên trước đó.
 
 [Khắc phục và quy trình retest](docs/REMEDIATION_REPORT.md) · [Test thực chạy](evidence/remediation-test-results-v2.json) · [Hồi quy](evidence/remediation-real-data-v2.json) · [Coverage](evidence/remediation-coverage-v2.json) · [Readiness](docs/MEASUREMENT_READINESS_V2.md)
+
+## Bàn giao Observatory V1
+
+Nhánh `xaut/sna-observatory-v1`, phần mã tạo bằng chứng ở `6c4045be8e53505de2f4940e75c422fcd9e15c2e`. Bộ hạ nguồn hoạt động offline với 12 nhóm đo, 18 đặc tả, episode và case, replay, terminal và kiểm schema/hash Parquet. Run thật có 30.093 dòng đo và 3.667 hồ sơ ứng viên thử nghiệm; F08/F09 abstain. Khi kho thật hết quyền, dùng fixture có nhãn riêng. Foundation và G7/G8 giữ nguyên. Chờ người đánh giá độc lập thực hiện retest.
+
+[Kiến trúc](docs/OBSERVATORY_SCOPE_V1.md) · [Cách chạy](docs/OBSERVATORY_USER_GUIDE.md) · [Nghiệm thu và quy trình kiểm](docs/OBSERVATORY_ACCEPTANCE.md) · [Evidence](evidence/observatory-v1.json)

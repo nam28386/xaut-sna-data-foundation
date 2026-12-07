@@ -1,0 +1,718 @@
+{
+  "implementation_sha": "6c4045be8e53505de2f4940e75c422fcd9e15c2e",
+  "foundation_sha": "17450ba7a0621f99a9411a21eb4f469b997cfddb",
+  "verification": "Kiểm thử của tác nhân triển khai",
+  "environment": {
+    "runtime": "Codex Cloud",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)",
+    "network": "restricted/enforced",
+    "market_requests_new": 0,
+    "http_preview": "NOT_CONFIGURED"
+  },
+  "commands": {
+    "sync": {
+      "command": "UV_OFFLINE=1 uv sync --locked --python 3.12",
+      "exit_code": 0,
+      "log_sha256": "66e8cf22f1afdb624b4e1231ca1bd8d56c162152757d8f1ecfc7380fdd7effd2"
+    },
+    "contracts": {
+      "command": "UV_OFFLINE=1 uv run --locked python scripts/check_contracts.py",
+      "exit_code": 0,
+      "log_sha256": "7d3b49c7b6345b3a0d39dccac35fac11a33767ff04b9fde21e2ef23f983032ac"
+    },
+    "suite": {
+      "command": "UV_OFFLINE=1 uv run --locked python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "log_sha256": "48ad13175a19ce69d1e623eee869663c53893693ee1dfa5d348642171839456e"
+    },
+    "real": {
+      "command": "UV_OFFLINE=1 uv run --locked python -m observatory demo",
+      "exit_code": 0,
+      "log_sha256": "826b3c8941de10c8f7a2083e33048fd053b06474830392bef41e328c863acae3"
+    },
+    "fixture": {
+      "command": "UV_OFFLINE=1 uv run --locked python -m observatory demo --fixture",
+      "exit_code": 0,
+      "log_sha256": "4bb950cdde299826532f5b84f65445307c9b061a1b7e4abd84f097eff1f4767f"
+    },
+    "replay": {
+      "command": "UV_OFFLINE=1 uv run --locked python -m observatory replay --scope archive-perpetual --start-ns 1796090400000000000 --end-ns 1796094000000000000",
+      "exit_code": 0,
+      "log_sha256": "301d8dc1e4303da60aba9ba08704f5ff49766457700e876abc7fbd39bb28e939"
+    },
+    "replay_comparison": {
+      "command": "UV_OFFLINE=1 uv run --locked python /workspace/scratch/xaut-obs-final/verify.py",
+      "exit_code": 0,
+      "log_sha256": "92b0918ab64825ff2b7474117cebd5caa71d2087c0db4cccee45d2fd93860552"
+    }
+  },
+  "tests": {
+    "executed": 75,
+    "baseline_preserved": 62,
+    "new": 13,
+    "seconds": 3.126,
+    "failures": 0,
+    "skips": 0,
+    "names": [
+      "test_each_pagination_request_uses_the_run_budget (test_connectivity.RestProbeTest.test_each_pagination_request_uses_the_run_budget)",
+      "test_empty_page_and_api_error_are_distinct (test_connectivity.RestProbeTest.test_empty_page_and_api_error_are_distinct)",
+      "test_headers_and_json_without_market_records_are_not_gate_passes (test_connectivity.RestProbeTest.test_headers_and_json_without_market_records_are_not_gate_passes)",
+      "test_pagination_stops_on_repeated_cursor_and_redacts_cursor (test_connectivity.RestProbeTest.test_pagination_stops_on_repeated_cursor_and_redacts_cursor)",
+      "test_proxy_block_stops_subsequent_requests_to_same_host (test_connectivity.RestProbeTest.test_proxy_block_stops_subsequent_requests_to_same_host)",
+      "test_source_asset_is_exact_and_cursors_are_preserved (test_connectivity.RestProbeTest.test_source_asset_is_exact_and_cursors_are_preserved)",
+      "test_ack_and_distinct_matching_shape_are_counted (test_connectivity.WebSocketProbeTest.test_ack_and_distinct_matching_shape_are_counted)",
+      "test_blocked_host_never_connects (test_connectivity.WebSocketProbeTest.test_blocked_host_never_connects)",
+      "test_bybit_option_command_response_accounts_for_partial_subscription (test_connectivity.WebSocketProbeTest.test_bybit_option_command_response_accounts_for_partial_subscription)",
+      "test_bybit_snapshot_and_delta_are_distinguished (test_connectivity.WebSocketProbeTest.test_bybit_snapshot_and_delta_are_distinguished)",
+      "test_option_trade_topic_rejects_wrong_underlying (test_connectivity.WebSocketProbeTest.test_option_trade_topic_rejects_wrong_underlying)",
+      "test_batched_book_frames_and_terminal_boundary_are_durable_in_order (test_final_acceptance.CaptureBatchRegression.test_batched_book_frames_and_terminal_boundary_are_durable_in_order)",
+      "test_book_recency_does_not_fill_native_quote_age (test_final_acceptance.FinalAcceptance.test_book_recency_does_not_fill_native_quote_age)",
+      "test_closed_candle_and_asof_exclude_unfinished_future_and_wrong_scope (test_final_acceptance.FinalAcceptance.test_closed_candle_and_asof_exclude_unfinished_future_and_wrong_scope)",
+      "test_constituent_execution_after_boundary_explains_aggregate_difference (test_final_acceptance.FinalAcceptance.test_constituent_execution_after_boundary_explains_aggregate_difference)",
+      "test_coverage_admits_only_declared_quality_checked_anchors (test_final_acceptance.FinalAcceptance.test_coverage_admits_only_declared_quality_checked_anchors)",
+      "test_duplicate_execution_is_rejected (test_final_acceptance.FinalAcceptance.test_duplicate_execution_is_rejected)",
+      "test_local_recency_cannot_admit_backlogged_publication (test_final_acceptance.FinalAcceptance.test_local_recency_cannot_admit_backlogged_publication)",
+      "test_snapshot_can_precede_delta_in_replay_but_not_in_observation_time (test_final_acceptance.FinalAcceptance.test_snapshot_can_precede_delta_in_replay_but_not_in_observation_time)",
+      "test_checksum_mismatch_leaves_no_committed_raw (test_foundation.ArchiveTest.test_checksum_mismatch_leaves_no_committed_raw)",
+      "test_perpetual_klines_reject_duplicate_time (test_foundation.ArchiveTest.test_perpetual_klines_reject_duplicate_time)",
+      "test_verified_fixture_archive_restarts_without_download (test_foundation.ArchiveTest.test_verified_fixture_archive_restarts_without_download)",
+      "test_binance_usdm_checks_bridge_and_previous_update (test_foundation.BookTest.test_binance_usdm_checks_bridge_and_previous_update)",
+      "test_bybit_snapshot_restart_and_skip_are_distinct (test_foundation.BookTest.test_bybit_snapshot_restart_and_skip_are_distinct)",
+      "test_explicit_timestamp_units_and_unknown (test_foundation.BookTest.test_explicit_timestamp_units_and_unknown)",
+      "test_spot_deletes_and_quarantines_gap_then_resync (test_foundation.BookTest.test_spot_deletes_and_quarantines_gap_then_resync)",
+      "test_wrong_asset_crossed_and_negative_levels_invalidate (test_foundation.BookTest.test_wrong_asset_crossed_and_negative_levels_invalidate)",
+      "test_raw_capture_stops_with_limit_and_keeps_ack_as_raw_frame (test_foundation.CaptureTest.test_raw_capture_stops_with_limit_and_keeps_ack_as_raw_frame)",
+      "test_snapshot_http_and_ws_are_separate_streams_then_replayed (test_foundation.CaptureTest.test_snapshot_http_and_ws_are_separate_streams_then_replayed)",
+      "test_quota_and_real_permission_are_enforced (test_foundation.StorageTest.test_quota_and_real_permission_are_enforced)",
+      "test_restart_idempotent_replay_queries_real_parquet (test_foundation.StorageTest.test_restart_idempotent_replay_queries_real_parquet)",
+      "test_scope_quantity_and_clock_survive_parquet_round_trip (test_foundation.TradeTest.test_scope_quantity_and_clock_survive_parquet_round_trip)",
+      "test_history_normalizes_and_reconciles_without_counting_aggregate_as_individual (test_integration.ArchiveIntegration.test_history_normalizes_and_reconciles_without_counting_aggregate_as_individual)",
+      "test_full_depth_zero_delete_and_gap_are_queryable_and_repeatable (test_integration.DepthIntegration.test_full_depth_zero_delete_and_gap_are_queryable_and_repeatable)",
+      "test_multiple_calendar_partitions_and_namespace_budget (test_integration.DepthIntegration.test_multiple_calendar_partitions_and_namespace_budget)",
+      "test_contended_manifest_does_not_cancel_other_streams (test_integration.MultiStreamIntegration.test_contended_manifest_does_not_cancel_other_streams)",
+      "test_raw_gap_evidence_survives_automatic_resubscription (test_integration.MultiStreamIntegration.test_raw_gap_evidence_survives_automatic_resubscription)",
+      "test_reconnect_retries_continuity_but_stops_on_network_block (test_integration.MultiStreamIntegration.test_reconnect_retries_continuity_but_stops_on_network_block)",
+      "test_futures_liquidation_keeps_native_side_and_separate_clocks (test_integration.OptionsIntegration.test_futures_liquidation_keeps_native_side_and_separate_clocks)",
+      "test_public_pages_dynamic_topics_and_quality_use_observed_identity (test_integration.OptionsIntegration.test_public_pages_dynamic_topics_and_quality_use_observed_identity)",
+      "test_bybit_option_ws_quote_names_preserve_native_values (test_integration.PublicSchemaRegression.test_bybit_option_ws_quote_names_preserve_native_values)",
+      "test_coverage_requires_same_clock_scope_and_real_lineage (test_integration.PublicSchemaRegression.test_coverage_requires_same_clock_scope_and_real_lineage)",
+      "test_derive_expiry_seconds_and_ticker_milliseconds (test_integration.PublicSchemaRegression.test_derive_expiry_seconds_and_ticker_milliseconds)",
+      "test_episode_gap_censor_and_causal_parent_link (test_observatory.BehaviorAndIntegration.test_episode_gap_censor_and_causal_parent_link)",
+      "test_fixture_pipeline_case_lineage_and_past_only_similarity (test_observatory.BehaviorAndIntegration.test_fixture_pipeline_case_lineage_and_past_only_similarity)",
+      "test_http_view_cursor_export_and_reject_invalid_scope (test_observatory.BehaviorAndIntegration.test_http_view_cursor_export_and_reject_invalid_scope)",
+      "test_multilabel_and_no_outcome_in_now_schema (test_observatory.BehaviorAndIntegration.test_multilabel_and_no_outcome_in_now_schema)",
+      "test_parquet_integrity_fails_closed (test_observatory.BehaviorAndIntegration.test_parquet_integrity_fails_closed)",
+      "test_backward_peer_masks_future_and_incompatible_terms (test_observatory.FormulaAndClock.test_backward_peer_masks_future_and_incompatible_terms)",
+      "test_bar_rollup_and_missing_minute (test_observatory.FormulaAndClock.test_bar_rollup_and_missing_minute)",
+      "test_gap_epoch_snapshot_and_stale_input (test_observatory.FormulaAndClock.test_gap_epoch_snapshot_and_stale_input)",
+      "test_missing_options_keep_quote_age_and_surface_unknown (test_observatory.FormulaAndClock.test_missing_options_keep_quote_age_and_surface_unknown)",
+      "test_ofi_and_taker_sign (test_observatory.FormulaAndClock.test_ofi_and_taker_sign)",
+      "test_prefix_and_incremental_batch_match_at_same_clock (test_observatory.FormulaAndClock.test_prefix_and_incremental_batch_match_at_same_clock)",
+      "test_registry_covers_frozen_ids (test_observatory.FormulaAndClock.test_registry_covers_frozen_ids)",
+      "test_warmup_and_zero_volume_distinguished_from_missing (test_observatory.FormulaAndClock.test_warmup_and_zero_volume_distinguished_from_missing)",
+      "test_binance_rest_requires_request_binding_for_canonical_keys (test_remediation_v2.BookRegression.test_binance_rest_requires_request_binding_for_canonical_keys)",
+      "test_dedup_merges_equal_native_ids_and_fails_on_conflict (test_remediation_v2.BookRegression.test_dedup_merges_equal_native_ids_and_fails_on_conflict)",
+      "test_final_bid_final_ask_and_both_removed_then_recovered (test_remediation_v2.BookRegression.test_final_bid_final_ask_and_both_removed_then_recovered)",
+      "test_one_sided_locked_crossed_and_reconnect (test_remediation_v2.BookRegression.test_one_sided_locked_crossed_and_reconnect)",
+      "test_quality_asof_does_not_bridge_empty_break_or_stale (test_remediation_v2.BookRegression.test_quality_asof_does_not_bridge_empty_break_or_stale)",
+      "test_rest_bootstrap_closes_recovery_on_ws_bridge (test_remediation_v2.BookRegression.test_rest_bootstrap_closes_recovery_on_ws_bridge)",
+      "test_versioned_replay_retains_bybit_cross_sequence_without_assuming_contiguous (test_remediation_v2.BookRegression.test_versioned_replay_retains_bybit_cross_sequence_without_assuming_contiguous)",
+      "test_correct_schema_but_forged_trade_value_does_not_count (test_remediation_v2.CoverageRegression.test_correct_schema_but_forged_trade_value_does_not_count)",
+      "test_single_leg_and_incompatible_cross_venue_terms (test_remediation_v2.CoverageRegression.test_single_leg_and_incompatible_cross_venue_terms)",
+      "test_unrelated_content_self_consistent_checksum_and_missing_file (test_remediation_v2.CoverageRegression.test_unrelated_content_self_consistent_checksum_and_missing_file)",
+      "test_valid_typed_trade_then_unsupported_count_and_window (test_remediation_v2.CoverageRegression.test_valid_typed_trade_then_unsupported_count_and_window)",
+      "test_wrong_instrument_missing_lineage_and_artifact_record_count (test_remediation_v2.CoverageRegression.test_wrong_instrument_missing_lineage_and_artifact_record_count)",
+      "test_archive_and_parquet_expansion_limits (test_remediation_v2.StorageRegression.test_archive_and_parquet_expansion_limits)",
+      "test_crash_boundaries_restore_or_quarantine (test_remediation_v2.StorageRegression.test_crash_boundaries_restore_or_quarantine)",
+      "test_failed_insert_and_missing_or_corrupt_manifest_content (test_remediation_v2.StorageRegression.test_failed_insert_and_missing_or_corrupt_manifest_content)",
+      "test_idempotent_normalized_publish_does_not_stage (test_remediation_v2.StorageRegression.test_idempotent_normalized_publish_does_not_stage)",
+      "test_journal_reserve_and_oversize_before_publication (test_remediation_v2.StorageRegression.test_journal_reserve_and_oversize_before_publication)",
+      "test_quota_exhausted_capture_stops_instead_of_retrying_allocation (test_remediation_v2.StorageRegression.test_quota_exhausted_capture_stops_instead_of_retrying_allocation)",
+      "test_shared_quota_serializes_concurrent_namespace_writes (test_remediation_v2.StorageRegression.test_shared_quota_serializes_concurrent_namespace_writes)"
+    ]
+  },
+  "runs": {
+    "real": {
+      "manifest_local": "/workspace/scratch/xaut-real-acceptance/store/sna-observatory-v1-f254d4852dc148c6a94448de68528e7d/real/normalized/observatory-v1/manifest.json",
+      "manifest_sha256": "58eb9eda5b34748987342ab5399312436147e6b183bc94b2a826f99b4d2f3ae7",
+      "run": "sna-observatory-v1-f254d4852dc148c6a94448de68528e7d",
+      "mode": "real",
+      "revision": "6c4045be8e53505de2f4940e75c422fcd9e15c2e",
+      "scopes": {
+        "archive-perpetual": {
+          "key": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "venue": "binance",
+          "clock": "archive_event_utc_simulated",
+          "session": "2026-12-01",
+          "first_ns": "1796083260000000000",
+          "last_ns": "1796169600000000000",
+          "measurements": 6967,
+          "capabilities": [
+            "bars",
+            "signed_trades",
+            "trades"
+          ]
+        },
+        "archive-spot": {
+          "key": "binance:spot:XAUTUSDT:438175496b484563a6fbaaa6efe552438940f567612a644420afaeb6a2cf5925",
+          "venue": "binance",
+          "clock": "archive_event_utc_simulated",
+          "session": "2026-12-01",
+          "first_ns": "1796083260000000000",
+          "last_ns": "1796169600000000000",
+          "measurements": 6937,
+          "capabilities": [
+            "bars",
+            "signed_trades",
+            "trades"
+          ]
+        },
+        "live-binance": {
+          "key": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "venue": "binance",
+          "clock": "collector_receive_utc",
+          "session": "b3773f574c2844a9b07797c56e2898c2",
+          "first_ns": "1796640236320438587",
+          "last_ns": "1796641137000000000",
+          "measurements": 8063,
+          "capabilities": [
+            "bars",
+            "bbo",
+            "cross_venue_quotes",
+            "l2_delta",
+            "l2_snapshot",
+            "signed_trades",
+            "trades"
+          ]
+        },
+        "live-bybit": {
+          "key": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "aed0cb4f900b4d73b7cfcfabb7d0490d",
+          "first_ns": "1796640237000000000",
+          "last_ns": "1796641122000000000",
+          "measurements": 4134,
+          "capabilities": [
+            "bbo",
+            "cross_venue_quotes",
+            "l2_delta",
+            "l2_snapshot",
+            "signed_trades",
+            "trades"
+          ]
+        },
+        "context-binance-XAUTUSDT": {
+          "key": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "venue": "binance",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635832375302197",
+          "last_ns": "1796637153188723802",
+          "measurements": 909,
+          "capabilities": []
+        },
+        "context-bybit-XAUTUSDT": {
+          "key": "bybit:perpetual:XAUTUSDT:1745fcc4498ba13ed25c03162ba942e74a24ca8762cda76e438a23c92cdf0c6c",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635834479730358",
+          "last_ns": "1796635835431427271",
+          "measurements": 11,
+          "capabilities": []
+        },
+        "context-bybit-XAUTUSDT-11DEC26": {
+          "key": "bybit:dated_future:XAUTUSDT-11DEC26:d192879075dfe7b0ec35366093fb0fbf60267bbc6392f0b19494d2298a752d2f",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635718557612517",
+          "last_ns": "1796640045444135590",
+          "measurements": 3,
+          "capabilities": []
+        },
+        "context-bybit-XAUTUSDT-18DEC26": {
+          "key": "bybit:dated_future:XAUTUSDT-18DEC26:bcf6d4e6299d3549019037cf7da80e14a3fc8c59384b7ec406402ae3eade9197",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635718557612517",
+          "last_ns": "1796640045444135590",
+          "measurements": 3,
+          "capabilities": []
+        },
+        "context-bybit-XAUTUSDT-25DEC26": {
+          "key": "bybit:dated_future:XAUTUSDT-25DEC26:1f4e2aaa8f55ccf0a72841a225aaef94f8982cfbb46e11e2120453bfc3d20059",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635718557612517",
+          "last_ns": "1796640045444135590",
+          "measurements": 3,
+          "capabilities": []
+        },
+        "context-bybit-XAUTUSDT-29JAN27": {
+          "key": "bybit:dated_future:XAUTUSDT-29JAN27:ecc4f83a50c7ba9f3a2d288aaab64b11a766ea00301a583cce269d8576e67e80",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-context",
+          "first_ns": "1796635718557612517",
+          "last_ns": "1796640045444135590",
+          "measurements": 3,
+          "capabilities": []
+        },
+        "options-bybit-USDT-USDT-unknown": {
+          "key": "bybit:option:XAUT-8DEC26-3760-P-USDT:24364e1c0d5076af1e869df790788bd5a51eae1e28d354e316c443edb8c4b675",
+          "venue": "bybit",
+          "clock": "collector_receive_utc",
+          "session": "retained-options",
+          "first_ns": "1796635770818734316",
+          "last_ns": "1796641135612465153",
+          "measurements": 3058,
+          "capabilities": []
+        },
+        "options-derive-USDC-unknown-XAUT-USD": {
+          "key": "derive:option:XAUT-20261225-3700-C:c345b7abcd8ac82f9019e1ca9cdc770cf04f3fab7867bb3203374c054a923557",
+          "venue": "derive",
+          "clock": "collector_receive_utc",
+          "session": "retained-options",
+          "first_ns": "1796637198805883730",
+          "last_ns": "1796637198805883730",
+          "measurements": 2,
+          "capabilities": []
+        }
+      },
+      "table_rows": {
+        "measurements": 30093,
+        "states": 5502,
+        "evaluations": 89208,
+        "cases": 3667,
+        "case_past": 3667,
+        "case_now": 3667,
+        "episodes": 18234,
+        "outcome_path": 20655,
+        "outcomes": 3667
+      },
+      "measurement_counts": {
+        "M01": 4439,
+        "M02": 5480,
+        "M09": 3721,
+        "M08": 4404,
+        "M03": 1487,
+        "M04": 1413,
+        "M05": 1413,
+        "M11": 1052,
+        "M06": 1345,
+        "M07": 1347,
+        "M10": 932,
+        "M12": 3060
+      },
+      "case_counts": {
+        "F06": 313,
+        "F12": 507,
+        "F13": 483,
+        "F15": 535,
+        "F16": 329,
+        "F14": 510,
+        "F17": 318,
+        "F03": 143,
+        "F11": 113,
+        "F04": 140,
+        "F01": 33,
+        "F10": 92,
+        "F07": 62,
+        "F02": 51,
+        "F18": 17,
+        "F05": 21
+      },
+      "parquet_bytes": 11276282
+    },
+    "fixture": {
+      "manifest_local": "/workspace/scratch/xaut-observatory-fixture/sna-observatory-v1-b90cfb784d8f495cb879915330d37c76/synthetic/normalized/observatory-v1/manifest.json",
+      "manifest_sha256": "bbd3e030dc8498d50993e8a3a20fbb6dcaa2e4df827fc9bcb9ead0197c12ee6f",
+      "run": "sna-observatory-v1-b90cfb784d8f495cb879915330d37c76",
+      "mode": "synthetic",
+      "revision": "6c4045be8e53505de2f4940e75c422fcd9e15c2e",
+      "scopes": {
+        "fixture-primary": {
+          "key": "synthetic0:perpetual:XAUTUSDT:0000000000000000000000000000000000000000000000000000000000000000",
+          "venue": "synthetic0",
+          "clock": "collector_receive_utc",
+          "session": "fixture-session",
+          "first_ns": "1800000000000000000",
+          "last_ns": "1800008400000000000",
+          "measurements": 1183,
+          "capabilities": [
+            "bars",
+            "bbo",
+            "cross_venue_quotes",
+            "l2_delta",
+            "l2_snapshot",
+            "signed_trades",
+            "trades"
+          ]
+        },
+        "fixture-peer": {
+          "key": "synthetic1:perpetual:XAUTUSDT:1111111111111111111111111111111111111111111111111111111111111111",
+          "venue": "synthetic1",
+          "clock": "collector_receive_utc",
+          "session": "fixture-session",
+          "first_ns": "1800000000000000000",
+          "last_ns": "1800008400000000000",
+          "measurements": 1183,
+          "capabilities": [
+            "bars",
+            "bbo",
+            "cross_venue_quotes",
+            "l2_delta",
+            "l2_snapshot",
+            "signed_trades",
+            "trades"
+          ]
+        }
+      },
+      "table_rows": {
+        "measurements": 2366,
+        "states": 360,
+        "evaluations": 5544,
+        "cases": 312,
+        "case_past": 312,
+        "case_now": 312,
+        "episodes": 1704,
+        "outcome_path": 1840,
+        "outcomes": 312
+      },
+      "measurement_counts": {
+        "M02": 282,
+        "M01": 358,
+        "M03": 280,
+        "M04": 280,
+        "M05": 280,
+        "M11": 280,
+        "M09": 276,
+        "M08": 330
+      },
+      "case_counts": {
+        "F03": 24,
+        "F11": 24,
+        "F07": 48,
+        "F10": 48,
+        "F01": 10,
+        "F06": 24,
+        "F16": 24,
+        "F18": 30,
+        "F14": 24,
+        "F15": 24,
+        "F17": 20,
+        "F13": 12
+      },
+      "parquet_bytes": 551411
+    },
+    "replay": {
+      "manifest_local": "/workspace/scratch/xaut-real-acceptance/store/sna-observatory-v1-79788342d52b4ff3b28ac8547c74a57d/real/normalized/observatory-v1/manifest.json",
+      "manifest_sha256": "32c11d6b82e63df18e7d619615a8144af8c40aec031abab5594ab2f68f59b13f",
+      "run": "sna-observatory-v1-79788342d52b4ff3b28ac8547c74a57d",
+      "mode": "real",
+      "revision": "6c4045be8e53505de2f4940e75c422fcd9e15c2e",
+      "scopes": {
+        "archive-perpetual": {
+          "key": "binance:perpetual:XAUTUSDT:679c787c28c731b3e05b009fb389896f5ac68b95f2298f44b8324651683366bd",
+          "venue": "binance",
+          "clock": "archive_event_utc_simulated",
+          "session": "2026-12-01",
+          "first_ns": "1796090400000000000",
+          "last_ns": "1796094000000000000",
+          "measurements": 302,
+          "capabilities": [
+            "bars",
+            "signed_trades",
+            "trades"
+          ]
+        }
+      },
+      "table_rows": {
+        "measurements": 302,
+        "states": 81,
+        "evaluations": 1218,
+        "cases": 71,
+        "case_past": 64,
+        "case_now": 71,
+        "episodes": 373,
+        "outcome_path": 341,
+        "outcomes": 71
+      },
+      "measurement_counts": {
+        "M01": 81,
+        "M02": 81,
+        "M08": 79,
+        "M09": 61
+      },
+      "case_counts": {
+        "F06": 6,
+        "F12": 11,
+        "F13": 15,
+        "F15": 14,
+        "F16": 6,
+        "F14": 11,
+        "F17": 8
+      },
+      "parquet_bytes": 207803
+    }
+  },
+  "measurement_quality_real": {
+    "M01": {
+      "INSUFFICIENT_HISTORY": 35,
+      "VERIFIED_INPUT": 4404
+    },
+    "M02": {
+      "PARTIAL": 317,
+      "VERIFIED_INPUT": 5163
+    },
+    "M09": {
+      "VERIFIED_INPUT": 3721
+    },
+    "M08": {
+      "VERIFIED_INPUT": 4404
+    },
+    "M03": {
+      "STALE": 74,
+      "VERIFIED_INPUT": 1413
+    },
+    "M04": {
+      "VERIFIED_INPUT": 1413
+    },
+    "M05": {
+      "VERIFIED_INPUT": 1413
+    },
+    "M11": {
+      "VERIFIED_INPUT": 1052
+    },
+    "M06": {
+      "VERIFIED_INPUT": 1345
+    },
+    "M07": {
+      "VERIFIED_INPUT": 1347
+    },
+    "M10": {
+      "VERIFIED_INPUT": 932
+    },
+    "M12": {
+      "PARTIAL": 3060
+    }
+  },
+  "family_results_real": {
+    "F01": {
+      "eligible_anchors": 398,
+      "candidate_anchors": 174,
+      "cases": 33,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F02": {
+      "eligible_anchors": 1155,
+      "candidate_anchors": 60,
+      "cases": 51,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F03": {
+      "eligible_anchors": 1206,
+      "candidate_anchors": 802,
+      "cases": 143,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F04": {
+      "eligible_anchors": 1152,
+      "candidate_anchors": 930,
+      "cases": 140,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F05": {
+      "eligible_anchors": 658,
+      "candidate_anchors": 168,
+      "cases": 21,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F06": {
+      "eligible_anchors": 3544,
+      "candidate_anchors": 3339,
+      "cases": 313,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F07": {
+      "eligible_anchors": 1206,
+      "candidate_anchors": 63,
+      "cases": 62,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F08": {
+      "eligible_anchors": 0,
+      "candidate_anchors": 0,
+      "cases": 0,
+      "status": "BLOCKED_BY_DATA",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F09": {
+      "eligible_anchors": 0,
+      "candidate_anchors": 0,
+      "cases": 0,
+      "status": "BLOCKED_BY_DATA",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F10": {
+      "eligible_anchors": 1206,
+      "candidate_anchors": 100,
+      "cases": 92,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F11": {
+      "eligible_anchors": 870,
+      "candidate_anchors": 726,
+      "cases": 113,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F12": {
+      "eligible_anchors": 4366,
+      "candidate_anchors": 652,
+      "cases": 507,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F13": {
+      "eligible_anchors": 4404,
+      "candidate_anchors": 1902,
+      "cases": 483,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F14": {
+      "eligible_anchors": 4357,
+      "candidate_anchors": 2007,
+      "cases": 510,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F15": {
+      "eligible_anchors": 4366,
+      "candidate_anchors": 2034,
+      "cases": 535,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F16": {
+      "eligible_anchors": 3544,
+      "candidate_anchors": 2656,
+      "cases": 329,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F17": {
+      "eligible_anchors": 3623,
+      "candidate_anchors": 2470,
+      "cases": 318,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    },
+    "F18": {
+      "eligible_anchors": 658,
+      "candidate_anchors": 142,
+      "cases": 17,
+      "status": "PROVISIONAL_OBSERVATION",
+      "empirical_validation": "NOT_RUN"
+    }
+  },
+  "parent_linked_cases": 2656,
+  "query_example": {
+    "scope": "archive-perpetual",
+    "primary_family": "F13",
+    "rows": 226
+  },
+  "replay_parity": {
+    "range": {
+      "start_ns": 1796090400000000000,
+      "end_ns": 1796094000000000000,
+      "clock": "archive_event_utc_simulated"
+    },
+    "match_excluding_processing_clock": {
+      "measurements": {
+        "rows": 302,
+        "missing": 0,
+        "extra": 0
+      },
+      "states": {
+        "rows": 81,
+        "missing": 0,
+        "extra": 0
+      },
+      "evaluations": {
+        "rows": 1218,
+        "missing": 0,
+        "extra": 0
+      }
+    }
+  },
+  "browser": {
+    "real": {
+      "mode": "real",
+      "navigation": 12,
+      "families": 18,
+      "case_export": true,
+      "cursor_masks_later_cases": true,
+      "mobile_width": 390,
+      "js_errors": 0,
+      "http_errors": 0
+    },
+    "fixture": {
+      "mode": "synthetic",
+      "navigation": 12,
+      "families": 18,
+      "case_export": true,
+      "cursor_masks_later_cases": true,
+      "mobile_width": 390,
+      "js_errors": 0,
+      "http_errors": 0
+    },
+    "fixture_screenshot": "docs/images/observatory-fixture-v1.png",
+    "real_screenshots_local": [
+      "/workspace/scratch/xaut-obs-final/overview-real.png",
+      "/workspace/scratch/xaut-obs-final/families-real.png",
+      "/workspace/scratch/xaut-obs-final/case-real.png",
+      "/workspace/scratch/xaut-obs-final/mobile-real.png"
+    ]
+  },
+  "storage": {
+    "combined_logical_bytes": 116840496,
+    "budget_bytes": 1073741824,
+    "foundation_db_sha_unchanged": true
+  },
+  "foundation_gates": {
+    "G0": "PASS",
+    "G1": "PARTIAL",
+    "G2": "PARTIAL",
+    "G3": "PARTIAL",
+    "G4": "PARTIAL",
+    "G5": "PARTIAL",
+    "G6": "PARTIAL",
+    "G7": "NOT_RUN",
+    "G8": "NOT_RUN"
+  },
+  "observatory_gates": {
+    "O0": "PASS",
+    "O1": "PARTIAL",
+    "O2": "PASS",
+    "O3": "PASS",
+    "O4": "PASS",
+    "O5": "NOT_RUN",
+    "O6": "NOT_RUN"
+  }
+}

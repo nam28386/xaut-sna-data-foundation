@@ -34,3 +34,9 @@
 - Giữ trạng thái sequence, tính đủ điều kiện BBO và quality interval theo epoch. Snapshot REST ghép vào epoch WS tương ứng và không làm input-ready lùi. Mốc input-ready của level không xác định tuổi resting quote.
 - File publish và SQLite commit có biên crash riêng. Quarantine giữ dấu vết cho file chưa commit, staging dở và catalog sai. Khóa và ngân sách chung cần áp trước khi staging, kể cả dự phòng journal.
 - Tách kết quả test của tác nhân triển khai khỏi G7 độc lập. Giữ capture 24 giờ và dữ liệu tùy chọn theo đúng quyền và trạng thái bằng chứng.
+
+## Observatory V1
+
+- Bảo toàn semantics clock khi chuyển từ Foundation sang state. Archive mô phỏng trên event/close time. Quote live chọn lùi theo epoch và freshness, không lấy dữ liệu tương lai để khẳng định trạng thái hiện tại.
+- Lưu NOW riêng với đường giá sau neo và trạng thái kết thúc. Truy vấn tương tự chuẩn hóa bằng tập mốc trước neo và tách cùng scope/scale. Số ứng viên của quy tắc thử nghiệm không đo hiệu quả thực nghiệm.
+- Báo thiếu dữ liệu ngay tại từng nhóm và từng họ. Historical L2, dữ liệu quyền chọn thực sự đồng thời và external reference có thể giới hạn một tính năng mà các lớp offline khác vẫn chạy.
